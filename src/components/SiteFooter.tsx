@@ -67,7 +67,6 @@ export function SiteFooter() {
       >
         <span>© 2026 Sunward</span>
         <span>Paintings: public domain, via Wikimedia Commons</span>
-        <span>Design based on Nature Morte by Halo Lab</span>
       </div>
     </footer>
   );
@@ -91,7 +90,6 @@ export function CompactFooter() {
       <span>
         © 2026 Sunward · <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
       </span>
-      <span>Design based on Nature Morte by Halo Lab</span>
     </footer>
   );
 }
