@@ -1,0 +1,106 @@
+/*
+ * Tailwind is loaded WITHOUT its Preflight reset: the design was built on
+ * browser defaults, and Preflight would change them (img display, heading
+ * sizes, button/input appearance...). Theme + utilities stay available.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Font families (loaded by the Google Fonts <link> in app/layout.tsx) */
+:root {
+  --font-atkinson: "Atkinson Hyperlegible";
+  --font-bodoni: "Bodoni Moda";
+}
+
+/* Equivalent of the design runtime's full-page CSS (support.js FULL_PAGE_CSS) */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/*
+ * From the pages' <helmet> styles.
+ * Note on the noise texture: the design source has
+ *   <feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/>
+ * but the Claude Design runtime rewrites camelCase attributes in that CSS
+ * (baseFrequency -> sc-camel-base-frequency, etc.), so the browser ignores them
+ * and the design as rendered shows no visible grain. To look identical we use
+ * what the browser actually rendered. To get the intended grain back, put
+ * those three attributes back in the SVG below.
+ */
+body {
+  margin: 0;
+  color: #f3eee2;
+  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-size: 19px;
+  line-height: 1.55;
+  background-color: #1c2a21;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%, #24362a 0%, #1c2a21 55%, #16221b 100%);
+}
+a {
+  color: #ff7a4d;
+  text-decoration: none;
+}
+a:hover {
+  color: #ffa27f;
+}
+* {
+  box-sizing: border-box;
+}
+:focus-visible {
+  outline: 3px solid #ff7a4d;
+  outline-offset: 3px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #6b6f63;
+}
+
+/* Smooth anchor scrolling existed only on the Home page */
+html:has(.toi-home) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.toi-home) {
+    scroll-behavior: auto;
+  }
+}
+
+/*
+ * Hover states. The design runtime compiled each `style-hover="…"` attribute
+ * into a :hover class whose declarations are !important (so they beat inline
+ * styles). These classes reproduce that one-to-one.
+ */
+.hv-accent-btn:hover {
+  background: #ff9670 !important;
+  color: #17231c !important;
+}
+.hv-accent-bg:hover {
+  background: #ff9670 !important;
+}
+.hv-outline:hover {
+  border-color: #ff7a4d !important;
+  color: #ff7a4d !important;
+}
+.hv-color:hover {
+  color: #ff7a4d !important;
+}
+.hv-suggest:hover {
+  background: #e6dfcf !important;
+  color: #17231c !important;
+}
+.hv-white:hover {
+  background: #fff !important;
+}
+.hv-gap:hover {
+  gap: 18px !important;
+}
+.hv-zoom-5:hover {
+  transform: scale(1.05) !important;
+}
+.hv-zoom-6:hover {
+  transform: scale(1.06) !important;
+}
