@@ -3,7 +3,7 @@ import { PrefsProvider } from "@/components/PrefsProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Tower of Icarus",
+  title: "Sunward",
 };
 
 /*
@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* eslint-disable-next-line @next/next/no-page-custom-font -- App Router root layout; intentional, see note above */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=DM+Serif+Display&display=swap"
         />
       </head>
       <body>

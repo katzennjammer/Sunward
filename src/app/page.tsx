@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
-import { SimpleText } from "@/components/PrefsProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SignInModal } from "@/components/SignInModal";
@@ -68,28 +67,24 @@ const STEPS = [
   {
     title: "Search a topic",
     normal: "Ask your question in your own words, the way you would ask a friend.",
-    simple: "Type your question.",
     link: "Start searching",
     href: "#hero-title",
   },
   {
     title: "See every side",
     normal: "Turn through each viewpoint and read who wrote it and why they believe it.",
-    simple: "Read what different people think, and why.",
     link: "See an example",
     href: topicHref(FEATURED_TOPIC.slug),
   },
   {
     title: "Find the hard truth",
     normal: "The part all sides agree on is pulled out and shown at the top, with the shared keyword marked.",
-    simple: "See the part that everyone agrees on.",
     link: "Read a hard truth",
     href: topicHref(FEATURED_TOPIC.slug),
   },
   {
     title: "Share your viewpoint",
     normal: "Add what you know from your own life or work. Your side sits next to everyone else's.",
-    simple: "Tell us what you know.",
     link: "Share a viewpoint",
     href: "/share",
     highlight: true,
@@ -124,7 +119,7 @@ export default function HomePage() {
               margin: 0,
               fontFamily: SERIF,
               fontWeight: 500,
-              fontSize: "clamp(60px,8.4vw,128px)",
+              fontSize: "clamp(min(60px,15vw),8.4vw,128px)",
               lineHeight: 0.92,
               letterSpacing: "-.03em",
               color: "#ff7a4d",
@@ -133,20 +128,10 @@ export default function HomePage() {
           >
             Everyone knows something <span style={tilde}>~</span>
           </h1>
-          <SimpleText
-            normal={
-              <p style={{ ...bodyCopy, margin: "28px 0 0", maxWidth: 560 }}>
-                Students, grandparents, farmers, fishermen and professors explain what they know. We put every side
-                next to the others and show you where they agree.
-              </p>
-            }
-            simple={
-              <p style={{ ...bodyCopy, margin: "28px 0 0", maxWidth: 560 }}>
-                Lots of people tell us what they know. We show all their answers together. Then we show you the part
-                they all agree on.
-              </p>
-            }
-          />
+          <p style={{ ...bodyCopy, margin: "28px 0 0", maxWidth: 560 }}>
+            Students, grandparents, farmers, fishermen and professors explain what they know. We put every side next
+            to the others and show you where they agree.
+          </p>
           <HeroSearch />
         </div>
 
@@ -259,18 +244,9 @@ export default function HomePage() {
             }}
           >
             <p style={{ ...eyebrow, margin: "0 0 10px", color: "#ff7a4d" }}>The hard truth</p>
-            <SimpleText
-              normal={
-                <p style={{ margin: 0, fontSize: 25, lineHeight: 1.4, textWrap: "pretty" }}>
-                  <Marked text={featured.hardTruth.normal} markStyle={featuredMark} />
-                </p>
-              }
-              simple={
-                <p style={{ margin: 0, fontSize: 25, lineHeight: 1.4, textWrap: "pretty" }}>
-                  <Marked text={featured.hardTruth.simple} markStyle={featuredMark} />
-                </p>
-              }
-            />
+            <p style={{ margin: 0, fontSize: 25, lineHeight: 1.4, textWrap: "pretty" }}>
+              <Marked text={featured.hardTruth.normal} markStyle={featuredMark} />
+            </p>
           </div>
           <dl style={{ margin: "32px 0 0" }}>
             <div style={dlRow}>
@@ -302,6 +278,7 @@ export default function HomePage() {
       {/* Mission */}
       <section
         aria-labelledby="mission-title"
+        className="toi-mission"
         style={{
           position: "relative",
           padding: "130px 0",
@@ -421,19 +398,10 @@ export default function HomePage() {
           <h2 id="who-title" data-reveal="" style={{ ...sectionH2, textWrap: "balance" }}>
             Who shares their knowledge <span style={tilde}>~</span>
           </h2>
-          <SimpleText
-            normal={
-              <p data-reveal="" style={{ ...bodyCopy, margin: 0 }}>
-                Anyone with something to say. A viewpoint is weighed by its explanation, never by the title of the
-                person who wrote it.
-              </p>
-            }
-            simple={
-              <p style={{ ...bodyCopy, margin: 0 }}>
-                Anyone can share. What matters is how well you explain, not who you are.
-              </p>
-            }
-          />
+          <p data-reveal="" style={{ ...bodyCopy, margin: 0 }}>
+            Anyone with something to say. A viewpoint is weighed by its explanation, never by the title of the person
+            who wrote it.
+          </p>
         </div>
         <ul
           style={{
@@ -502,7 +470,6 @@ export default function HomePage() {
             img={IMG + "pieter-bruegel-the-elder-the-tower-of-babel-vienna-google-art-project-.jpg"}
             alt="The Tower of Babel by Bruegel, shown again in full width"
             normal="In the old story, people building a tower to the sky were split apart by different languages and could no longer understand each other. Knowledge is split the same way today, between experts and everyone else, between the city and the village. We bring it back together in one place."
-            simple="In an old story, people building a tall tower started to speak different languages. They could not understand each other anymore. We want to bring what people know back together."
             credit="Pieter Bruegel the Elder, The Tower of Babel, 1563"
           />
           <NameArticle
@@ -512,8 +479,7 @@ export default function HomePage() {
             img={IMG + "pieter-bruegel-de-oude-de-val-van-icarus.jpg"}
             pos="60% 50%"
             alt="Landscape with the Fall of Icarus: a ploughman and a ship by the sea, with Icarus' legs splashing into the water"
-            normal="Icarus flew toward the sun on wings of wax. For us the sun stands for the truth: bright, hard to reach, and worth reaching for. One person flying alone falls. Many people sharing what they know can get much closer."
-            simple="Icarus tried to fly up to the sun. For us, the sun means the truth. It is hard to reach alone, but easier when many people help."
+            normal="Icarus flew toward the sun on wings of wax. For us the sun stands for the truth: bright, hard to reach, and worth reaching for. One person flying alone falls. Many people sharing what they know can get much closer. That is where our name comes from: Sunward means ‘toward the sun,’ reaching, like Icarus, for the truth."
             credit="After Pieter Bruegel the Elder, Landscape with the Fall of Icarus, c. 1560"
           />
         </div>
@@ -568,7 +534,7 @@ export default function HomePage() {
                   {`STEP ${String(i + 1).padStart(2, "0")}`}
                 </span>
                 <h3 style={stepH3}>{s.title}</h3>
-                <SimpleText normal={<p style={stepP}>{s.normal}</p>} simple={<p style={stepP}>{s.simple}</p>} />
+                <p style={stepP}>{s.normal}</p>
                 <LinkTag href={s.href} style={stepLink}>
                   {s.link} <span aria-hidden="true">→</span>
                 </LinkTag>
@@ -591,7 +557,6 @@ function NameArticle(props: {
   pos?: string;
   alt: string;
   normal: string;
-  simple: string;
   credit: string;
 }) {
   return (
@@ -605,7 +570,7 @@ function NameArticle(props: {
           <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: 44, lineHeight: 1, color: "#f3eee2" }}>
             {props.title}
           </h3>
-          <SimpleText normal={<p style={nameP}>{props.normal}</p>} simple={<p style={nameP}>{props.simple}</p>} />
+          <p style={nameP}>{props.normal}</p>
           <p style={{ margin: "14px 0 0", fontSize: 15, color: "#c9cdbf" }}>{props.credit}</p>
         </div>
       </div>

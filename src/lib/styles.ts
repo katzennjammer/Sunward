@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 
 /** Font stacks (fonts are loaded with next/font in app/layout.tsx). */
 export const SERIF = "var(--font-bodoni), serif";
+/** Header logo and main navigation. DM Serif Display only ships weight 400. */
+export const HEADER_SERIF = "var(--font-dm-serif), serif";
 
 /** Small uppercase label used above most headings. */
 export const eyebrow: CSSProperties = {

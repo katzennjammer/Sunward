@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
-import { SimpleText } from "@/components/PrefsProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { EverySide } from "@/components/topic/EverySide";
@@ -17,7 +16,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/topic/[slug]">): Promise<Metadata> {
   const topic = getTopicDetail((await params).slug);
-  return { title: topic ? `${topic.title} · Tower of Icarus` : "Tower of Icarus" };
+  return { title: topic ? `${topic.title} · Sunward` : "Sunward" };
 }
 
 const truthP: CSSProperties = {
@@ -111,18 +110,9 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
             >
               {topic.hardTruth.label}
             </p>
-            <SimpleText
-              normal={
-                <p style={truthP}>
-                  <Marked text={topic.hardTruth.normal} markStyle={truthMark} />
-                </p>
-              }
-              simple={
-                <p style={truthP}>
-                  <Marked text={topic.hardTruth.simple} markStyle={truthMark} />
-                </p>
-              }
-            />
+            <p style={truthP}>
+              <Marked text={topic.hardTruth.normal} markStyle={truthMark} />
+            </p>
           </div>
           <dl style={{ margin: 0, display: "grid", gap: 0, fontSize: 18 }}>
             {rows.map((row, i) => (

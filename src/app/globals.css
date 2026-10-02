@@ -11,6 +11,7 @@
 :root {
   --font-atkinson: "Atkinson Hyperlegible";
   --font-bodoni: "Bodoni Moda";
+  --font-dm-serif: "DM Serif Display";
 }
 
 /* Equivalent of the design runtime's full-page CSS (support.js FULL_PAGE_CSS) */
@@ -66,6 +67,21 @@ html:has(.toi-home) {
 @media (prefers-reduced-motion: reduce) {
   html:has(.toi-home) {
     scroll-behavior: auto;
+  }
+}
+
+/*
+ * Home "Our mission": below 390px the three columns leave the heading too
+ * narrow and the page scrolls sideways, so stack them. !important beats the
+ * section's inline grid; 390px and wider is unchanged.
+ */
+@media (max-width: 389.98px) {
+  .toi-mission {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .toi-mission > div:not(:nth-child(2)) {
+    justify-self: center;
+    width: min(100%, 180px);
   }
 }
 

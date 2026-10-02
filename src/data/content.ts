@@ -1,5 +1,5 @@
 /**
- * Demo content for Tower of Icarus.
+ * Demo content for Sunward.
  *
  * Everything the pages display that would normally come from a database lives
  * here. Swap these exports for DB queries later; the shapes are the contract.
@@ -46,8 +46,6 @@ export type TopicDetail = {
   hardTruth: {
     /** Normal wording; keyword in [brackets] */
     normal: string;
-    /** "Simple words" wording; keyword in [brackets] */
-    simple: string;
     /** Label shown above the hard truth on the topic page */
     label: string;
   };
@@ -189,7 +187,6 @@ const LOSE_WEIGHT: TopicDetail = {
   hardTruth: {
     normal:
       "Weight comes off when small daily [habits] keep you eating a little less than you burn, for a long time.",
-    simple: "Eat a bit less than your body uses, every day. Small [habits] work better than big diets.",
     label: "The hard truth · all 6 sides agree",
   },
   consensus: [

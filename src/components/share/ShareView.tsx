@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
-import { SimpleText, usePrefs } from "@/components/PrefsProvider";
+import { usePrefs } from "@/components/PrefsProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { SignInModal } from "@/components/SignInModal";
@@ -121,14 +121,9 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
             >
               Share a viewpoint <span style={tilde}>~</span>
             </h1>
-            <SimpleText
-              normal={
-                <p style={intro}>
-                  You don&apos;t need a title or a degree. Say what you know, then explain how you know it.
-                </p>
-              }
-              simple={<p style={intro}>Anyone can share. Tell us what you think, and why.</p>}
-            />
+            <p style={intro}>
+              You don&apos;t need a title or a degree. Say what you know, then explain how you know it.
+            </p>
 
             <form
               onSubmit={onSubmit}

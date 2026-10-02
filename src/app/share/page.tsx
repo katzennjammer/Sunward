@@ -3,7 +3,7 @@ import { ShareView } from "@/components/share/ShareView";
 import { getShareTopicTitle } from "@/data/content";
 
 export const metadata: Metadata = {
-  title: "Share a viewpoint · Tower of Icarus",
+  title: "Share a viewpoint · Sunward",
 };
 
 export default async function SharePage({ searchParams }: PageProps<"/share">) {

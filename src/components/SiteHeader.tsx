@@ -1,26 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { usePrefs } from "./PrefsProvider";
-import { SERIF } from "@/lib/styles";
-
-const toggleBtn: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  whiteSpace: "nowrap",
-  flex: "none",
-  font: "inherit",
-  fontSize: 16,
-  color: "#f3eee2",
-  background: "transparent",
-  border: "1px solid rgba(243,238,226,.35)",
-  borderRadius: 999,
-  padding: "8px 14px",
-  cursor: "pointer",
-};
-
-const onOff = (on: boolean): CSSProperties => ({ fontWeight: 700, color: on ? "#ff7a4d" : "#b9bdaf" });
+import { HEADER_SERIF } from "@/lib/styles";
 
 type Props = {
   /** Prefix for the in-page nav anchors: "" on Home, "/" elsewhere. */
@@ -32,7 +14,7 @@ type Props = {
 };
 
 export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
-  const { simple, large, user, toggleSimple, toggleLarge, openSignin } = usePrefs();
+  const { user, openSignin } = usePrefs();
   const navLink = (hash: string) => (navBase ? `${navBase}${hash}` : hash);
   const NavA = navBase ? Link : "a";
 
@@ -49,19 +31,23 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
     >
       <Link
         href="/"
-        aria-label="Tower of Icarus, home"
+        aria-label="Sunward, home"
         style={{ display: "flex", alignItems: "baseline", gap: 10, color: "#f3eee2" }}
       >
-        <span style={{ fontFamily: SERIF, fontSize: 30, fontWeight: 500, letterSpacing: "-.01em" }}>
-          Tower of Icarus
-        </span>
-        <span style={{ fontSize: 13, letterSpacing: ".14em", textTransform: "uppercase", color: "#b9bdaf" }}>
-          working title
+        <span style={{ fontFamily: HEADER_SERIF, fontSize: 30, fontWeight: 400, letterSpacing: "-.01em" }}>
+          Sunward
         </span>
       </Link>
       <nav
         aria-label="Main"
-        style={{ display: "flex", flexWrap: "wrap", gap: "8px 28px", marginLeft: "auto", fontSize: 18 }}
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "8px 28px",
+          marginLeft: "auto",
+          fontFamily: HEADER_SERIF,
+          fontSize: 18,
+        }}
       >
         <NavA href={navLink("#topics")} style={{ color: "#f3eee2" }}>
           Topics
@@ -74,19 +60,6 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
         </NavA>
       </nav>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-        <button type="button" onClick={toggleSimple} aria-pressed={simple} style={{ ...toggleBtn, gap: 10 }}>
-          Simple words <span style={onOff(simple)}>{simple ? "On" : "Off"}</span>
-        </button>
-        <button
-          type="button"
-          onClick={toggleLarge}
-          aria-pressed={large}
-          aria-label="Larger text"
-          style={{ ...toggleBtn, gap: 6 }}
-        >
-          A<span style={{ fontSize: 21, fontWeight: 700 }}>A</span>{" "}
-          <span style={onOff(large)}>{large ? "On" : "Off"}</span>
-        </button>
         {!user &&
           (signIn === "button" ? (
             <button

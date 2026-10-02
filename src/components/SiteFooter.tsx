@@ -1,6 +1,7 @@
 import { SERIF, borderTop18, eyebrow } from "@/lib/styles";
 
 const colLabel = { ...eyebrow, margin: "0 0 14px" };
+const EMAIL = "jmjumuad2@gmail.com";
 
 /** Large footer used on the Home page. */
 export function SiteFooter() {
@@ -15,7 +16,7 @@ export function SiteFooter() {
       >
         <div>
           <div style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 1, color: "#ff7a4d" }}>
-            Tower of Icarus <span style={{ fontStyle: "italic" }}>~</span>
+            Sunward <span style={{ fontStyle: "italic" }}>~</span>
           </div>
           <p style={{ margin: "18px 0 0", fontSize: 18, color: "#c9cdbf", maxWidth: 320 }}>
             Everyone knows something. Every side, one place.
@@ -23,25 +24,31 @@ export function SiteFooter() {
         </div>
         <div>
           <p style={colLabel}>Contact</p>
-          <p style={{ margin: 0, fontSize: 18 }}>[hello@yourproject.org]</p>
-          <p style={{ margin: "6px 0 0", fontSize: 18 }}>[+00 000 000 000]</p>
+          <p style={{ margin: 0, fontSize: 18 }}>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          </p>
+          <p style={{ margin: "6px 0 0", fontSize: 18 }}>
+            <a href="tel:09412324321">09412324321</a>
+          </p>
         </div>
         <div>
-          <p style={colLabel}>Address</p>
-          <p style={{ margin: 0, fontSize: 18 }}>
-            [Street and number]
-            <br />
-            [City, postcode]
-            <br />
-            [Country]
-          </p>
+          <p style={colLabel}>Location</p>
+          <p style={{ margin: 0, fontSize: 18 }}>Central, Hong Kong</p>
         </div>
         <div>
           <p style={colLabel}>Follow</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 18 }}>
-            <a href="#">[Social link 1] →</a>
-            <a href="#">[Social link 2] →</a>
-            <a href="#">[Social link 3] →</a>
+            <a href={`mailto:${EMAIL}`}>{EMAIL} →</a>
+            {/* TODO: add the real Facebook, Instagram and LinkedIn URLs as href and drop role/aria-disabled */}
+            <a role="link" aria-disabled="true">
+              Facebook →
+            </a>
+            <a role="link" aria-disabled="true">
+              Instagram →
+            </a>
+            <a role="link" aria-disabled="true">
+              LinkedIn →
+            </a>
           </div>
         </div>
       </div>
@@ -58,7 +65,7 @@ export function SiteFooter() {
           color: "#b9bdaf",
         }}
       >
-        <span>© 2026 Tower of Icarus (working title)</span>
+        <span>© 2026 Sunward</span>
         <span>Paintings: public domain, via Wikimedia Commons</span>
         <span>Design based on Nature Morte by Halo Lab</span>
       </div>
@@ -81,7 +88,9 @@ export function CompactFooter() {
         color: "#b9bdaf",
       }}
     >
-      <span>© 2026 Tower of Icarus (working title) · [hello@yourproject.org]</span>
+      <span>
+        © 2026 Sunward · <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      </span>
       <span>Design based on Nature Morte by Halo Lab</span>
     </footer>
   );
