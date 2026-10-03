@@ -15,6 +15,7 @@ const IMG = "/assets/images/";
 export type TopicSummary = {
   slug: string;
   title: string;
+  category: string;
   /** Health topics show a "this isn't medical advice" note. */
   health?: boolean;
 };
@@ -38,19 +39,25 @@ const HEALTH_TOPIC_SLUGS = new Set<string>(["lose-weight", "get-fit", "sleep", "
 /** All searchable topics (used by home search suggestions). */
 export const TOPICS: TopicSummary[] = (
   [
-    ["How do I lose weight?", "lose-weight"],
-    ["How do I get fit?", "get-fit"],
-    ["How do I sleep better?", "sleep"],
-    ["How do I study for exams?", "exams"],
-    ["How do I save money?", "money"],
-    ["How do I stop worrying?", "worry"],
-    ["Is coffee bad for me?", "coffee"],
-    ["How do I make friends?", "friends"],
-    ["How do I grow tomatoes?", "tomatoes"],
-    ["How do I learn a new language?", "language"],
-    ["How do I eat healthy on a budget?", "budget-food"],
+    ["How do I lose weight?", "lose-weight", "Health"],
+    ["How do I get fit?", "get-fit", "Health"],
+    ["How do I sleep better?", "sleep", "Health"],
+    ["How do I study for exams?", "exams", "Learning"],
+    ["How do I save money?", "money", "Money"],
+    ["How do I stop worrying?", "worry", "Health"],
+    ["Is coffee bad for me?", "coffee", "Health"],
+    ["How do I make friends?", "friends", "Life"],
+    ["How do I grow tomatoes?", "tomatoes", "Garden"],
+    ["How do I learn a new language?", "language", "Learning"],
+    ["How do I eat healthy on a budget?", "budget-food", "Health"],
   ] as const
-).map(([title, slug]) => ({ title, slug, health: HEALTH_TOPIC_SLUGS.has(slug) }));
+).map(([title, slug, category]) => ({ title, slug, category, health: HEALTH_TOPIC_SLUGS.has(slug) }));
+
+/** Categories with their topic counts, in first-seen order (header menu). Keep in sync with `category` in src/data/topics. */
+export const TOPIC_CATEGORIES: { name: string; count: number }[] = [...new Set(TOPICS.map((t) => t.category))].map((name) => ({
+  name,
+  count: TOPICS.filter((t) => t.category === name).length,
+}));
 
 export const topicHref = (slug: string) => `/topic/${slug}`;
 

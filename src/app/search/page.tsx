@@ -21,7 +21,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
   return (
     <PageShell>
-      <SiteHeader navBase="/" signIn="link" shareHref="/share" />
+      <SiteHeader navBase="/" signIn="link" shareHref="/share" search={false} />
       <section aria-labelledby="search-title" style={{ padding: "64px 0 100px" }}>
         <p style={{ ...eyebrow, margin: "0 0 16px" }}>Search</p>
         <h1 id="search-title" style={{ ...sectionH2, overflowWrap: "anywhere" }}>

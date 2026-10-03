@@ -111,7 +111,7 @@ export default function HomePage() {
   return (
     <PageShell className="toi-home" overlay={<SignInModal variant="home" />}>
       <RevealOnScroll />
-      <SiteHeader signIn="button" shareHref="/share" />
+      <SiteHeader signIn="button" shareHref="/share" search={false} />
 
       {/* Hero */}
       <section

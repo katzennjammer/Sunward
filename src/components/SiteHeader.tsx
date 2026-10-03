@@ -1,9 +1,12 @@
 "use client";
 
+import Form from "next/form";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { CreateTopicDialog, useCreatedTopics } from "./CreateTopic";
 import { usePrefs } from "./PrefsProvider";
 import { ThemeToggle } from "./ThemeToggle";
+import { TOPIC_CATEGORIES, TOPICS } from "@/data/content";
 import { HEADER_SERIF } from "@/lib/styles";
 
 type Props = {
@@ -13,51 +16,159 @@ type Props = {
   signIn: "button" | "link";
   /** Target of the "Share a viewpoint" link in the menu; omitted on the Share page. */
   shareHref?: string;
+  /** Show the header search box (off on Home and Search, which have their own big one). */
+  search?: boolean;
 };
 
 const signInStyle: CSSProperties = {
   font: "inherit",
-  fontSize: 18,
+  fontSize: 17,
   color: "var(--fg)",
   background: "transparent",
   border: 0,
-  padding: "8px 6px",
+  padding: "8px 4px",
   cursor: "pointer",
   textDecoration: "underline",
   textUnderlineOffset: 4,
+  whiteSpace: "nowrap",
+};
+const askStyle: CSSProperties = {
+  font: "inherit",
+  fontSize: 16,
+  fontWeight: 700,
+  whiteSpace: "nowrap",
+  color: "var(--on-accent)",
+  background: "var(--accent)",
+  border: 0,
+  borderRadius: 999,
+  padding: "11px 18px",
+  cursor: "pointer",
+};
+const sectionLabel: CSSProperties = {
+  margin: "4px 14px 6px",
+  fontSize: 12,
+  fontWeight: 700,
+  letterSpacing: ".14em",
+  textTransform: "uppercase",
+  color: "var(--fg3)",
+};
+const iconBtn: CSSProperties = {
+  display: "inline-grid",
+  placeItems: "center",
+  width: 44,
+  height: 44,
+  padding: 0,
+  color: "var(--fg)",
+  background: "transparent",
+  border: "1px solid rgb(var(--fg-rgb) / .3)",
+  borderRadius: "50%",
+  cursor: "pointer",
 };
 
+/** Sun mark: Sunward means "toward the sun". */
+function SunMark() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round">
+      <circle cx="12" cy="12" r="4.2" fill="var(--accent)" />
+      <path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+    </svg>
+  );
+}
+
+function SearchIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </svg>
+  );
+}
+
+function HeaderSearch({ autoFocus }: { autoFocus?: boolean }) {
+  return (
+    <Form action="/search" role="search" className="sw-header-search">
+      <SearchIcon />
+      <input
+        name="q"
+        type="search"
+        required
+        autoFocus={autoFocus}
+        aria-label="Search a topic"
+        placeholder="Search a topic…"
+        style={{
+          flex: 1,
+          minWidth: 0,
+          border: 0,
+          outline: "none",
+          background: "transparent",
+          font: "inherit",
+          fontSize: 17,
+          color: "var(--field-fg)",
+          padding: "10px 0",
+        }}
+      />
+    </Form>
+  );
+}
+
 /**
- * Site header: logo left, one centered "Explore" menu, theme + sign-in right.
- * The menu opens on hover (desktop), click or tap, and keyboard; on phones the
- * right-hand items move into the menu (see .sw-header rules in globals.css).
+ * Site header: sun mark + logo and a "Topics" drawer on the left, a search box
+ * in the middle, theme / sign in / "Ask a question" on the right. Phones get
+ * the logo, a search button and a "Menu" button that opens the same drawer
+ * (see .sw-header rules in globals.css).
  */
-export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
+export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: Props) {
   const { user, openSignin } = usePrefs();
+  const created = useCreatedTopics();
   const [open, setOpen] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [drawerLeft, setDrawerLeft] = useState(0);
   const menuId = useId();
   const headerRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // True while the menu is open only because of hover; a click "pins" it open until Escape or a click outside.
+  // True while the drawer is open only because of hover; a click "pins" it open until Escape or a click outside.
   const byHover = useRef(false);
+  // The button that opened the drawer (Topics on desktop, Menu on phones), to return focus to on Escape.
+  const openerRef = useRef<HTMLElement | null>(null);
   const navLink = (hash: string) => (navBase ? `${navBase}${hash}` : hash);
 
   const cancelClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     closeTimer.current = null;
   };
-  // Hover: open on enter, close shortly after the pointer leaves both the button and the drawer.
-  const hoverOpen = (e: React.PointerEvent) => {
+  const openAt = (btn: HTMLElement | null) => {
+    // Desktop: the drawer lines up under the button that opened it (phones override this in CSS).
+    openerRef.current = btn;
+    if (btn) setDrawerLeft(btn.offsetLeft);
+    setOpen(true);
+  };
+  const hoverOpen = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== "mouse") return;
     cancelClose();
-    if (!open) byHover.current = true;
-    setOpen(true);
+    if (!open) {
+      byHover.current = true;
+      openAt(buttonRef.current);
+    }
   };
   const hoverClose = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse" || !byHover.current) return;
     cancelClose();
     closeTimer.current = setTimeout(() => setOpen(false), 180);
+  };
+  const close = () => {
+    byHover.current = false;
+    setOpen(false);
+  };
+  const toggleFrom = (btn: HTMLElement) => {
+    cancelClose();
+    if (open && byHover.current) byHover.current = false; // hover opened it: the click pins it
+    else {
+      byHover.current = false;
+      if (open) setOpen(false);
+      else openAt(btn);
+    }
   };
 
   // Escape closes (and returns focus to the button); clicking or focusing outside closes.
@@ -67,7 +178,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
       if (e.key === "Escape") {
         byHover.current = false;
         setOpen(false);
-        buttonRef.current?.focus();
+        openerRef.current?.focus();
       }
     };
     const onOutside = (e: Event) => {
@@ -86,19 +197,8 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
   }, [open]);
   useEffect(() => cancelClose, []);
 
-  const close = () => {
-    byHover.current = false;
-    setOpen(false);
-  };
-  const items = [
-    { href: "/topics", label: "All topics", note: "Every question, with its hard truth" },
-    { href: navLink("#trending"), label: "Trending", note: "What people agree and disagree on now" },
-    { href: navLink("#how"), label: "How it works", note: "From a question to the hard truth" },
-    { href: navLink("#name"), label: "About the name", note: "Babel, Icarus and the sun" },
-  ];
-
   const signInControl = user ? (
-    <span style={{ fontSize: 16, color: "var(--fg3)" }}>Signed in as {user.name}</span>
+    <span style={{ fontSize: 15, color: "var(--fg3)", whiteSpace: "nowrap" }}>Hi, {user.name}</span>
   ) : signIn === "button" ? (
     <button
       type="button"
@@ -115,52 +215,60 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
       Sign in
     </Link>
   );
+  const askButton = (
+    <button
+      type="button"
+      className="hv-accent-bg"
+      onClick={() => {
+        close();
+        setAskOpen(true);
+      }}
+      style={askStyle}
+    >
+      <span className="sw-ask-long">Ask a question</span>
+      <span className="sw-ask-short">Ask</span>
+    </button>
+  );
 
   return (
     <header ref={headerRef} className="sw-header" style={{ borderBottom: "1px solid rgb(var(--fg-rgb) / .18)" }}>
-      <Link href="/" aria-label="Sunward, home" style={{ justifySelf: "start", color: "var(--fg)" }}>
-        <span style={{ fontFamily: HEADER_SERIF, fontSize: 30, fontWeight: 400, letterSpacing: "-.01em" }}>Sunward</span>
-      </Link>
-
-      <button
-        ref={buttonRef}
-        type="button"
-        className="sw-menu-button hv-outline"
-        aria-expanded={open}
-        aria-controls={menuId}
-        onClick={() => {
-          cancelClose();
-          if (open && byHover.current) byHover.current = false; // hover opened it: the click pins it
-          else {
-            byHover.current = false;
-            setOpen(!open);
-          }
-        }}
-        onPointerEnter={hoverOpen}
-        onPointerLeave={hoverClose}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 10,
-          font: "inherit",
-          fontFamily: HEADER_SERIF,
-          fontSize: 19,
-          color: "var(--fg)",
-          background: open ? "rgb(var(--fg-rgb) / .08)" : "transparent",
-          border: "1px solid rgb(var(--fg-rgb) / .3)",
-          borderRadius: 999,
-          padding: "9px 20px",
-          cursor: "pointer",
-        }}
-      >
-        <span className="sw-menu-label-wide">Explore</span>
-        <span className="sw-menu-label-narrow" style={{ fontFamily: "var(--font-atkinson), sans-serif", fontWeight: 700, fontSize: 17 }}>
-          Menu
-        </span>
-        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: open ? "rotate(180deg)" : undefined, transition: "transform .15s" }}>
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </button>
+      <div className="sw-header-left">
+        <Link href="/" aria-label="Sunward, home" style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "var(--fg)" }}>
+          <SunMark />
+          <span className="sw-logo-text" style={{ fontFamily: HEADER_SERIF, fontSize: 30, fontWeight: 400, letterSpacing: "-.01em", lineHeight: 1 }}>
+            Sunward
+          </span>
+        </Link>
+        <button
+          ref={buttonRef}
+          type="button"
+          className="sw-menu-button sw-topics-button"
+          aria-expanded={open}
+          aria-controls={menuId}
+          onClick={(e) => toggleFrom(e.currentTarget)}
+          onPointerEnter={hoverOpen}
+          onPointerLeave={hoverClose}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            font: "inherit",
+            fontFamily: HEADER_SERIF,
+            fontSize: 19,
+            color: "var(--fg)",
+            background: open ? "rgb(var(--fg-rgb) / .08)" : "transparent",
+            border: 0,
+            borderRadius: 999,
+            padding: "9px 14px",
+            cursor: "pointer",
+          }}
+        >
+          Topics
+          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ transform: open ? "rotate(180deg)" : undefined, transition: "transform .15s" }}>
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
+      </div>
 
       {open && (
         <nav
@@ -169,66 +277,127 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
           className="sw-drawer"
           onPointerEnter={hoverOpen}
           onPointerLeave={hoverClose}
+          style={{ left: drawerLeft }}
         >
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
-            {items.map((it) => (
-              <li key={it.label}>
-                <Link
-                  href={it.href}
-                  onClick={close}
-                  className="sw-drawer-link"
-                  style={{ display: "grid", gap: 2, padding: "12px 14px", borderRadius: 14, color: "var(--fg)" }}
-                >
-                  <span style={{ fontFamily: HEADER_SERIF, fontSize: 21, lineHeight: 1.15 }}>{it.label}</span>
-                  <span style={{ fontSize: 15, color: "var(--fg3)" }}>{it.note}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {shareHref && (
-            <div style={{ borderTop: "1px solid rgb(var(--fg-rgb) / .15)", marginTop: 10, padding: "14px 14px 4px" }}>
-              <p style={{ margin: "0 0 10px", fontSize: 15, color: "var(--fg3)" }}>Know something from your own life or work?</p>
-              <Link
-                href={shareHref}
-                onClick={close}
-                className="hv-accent-btn"
-                style={{
-                  display: "inline-block",
-                  fontSize: 17,
-                  fontWeight: 700,
-                  color: "var(--on-accent)",
-                  background: "var(--accent)",
-                  borderRadius: 999,
-                  padding: "11px 20px",
-                }}
-              >
-                Share a viewpoint →
-              </Link>
+          <div className="sw-drawer-grid">
+            <div>
+              <p style={sectionLabel}>Browse topics</p>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
+                {TOPIC_CATEGORIES.map((c) => (
+                  <li key={c.name}>
+                    <Link
+                      href={`/topics#cat-${c.name}`}
+                      onClick={close}
+                      className="sw-drawer-link"
+                      style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 14px", borderRadius: 12, color: "var(--fg)" }}
+                    >
+                      <span style={{ fontFamily: HEADER_SERIF, fontSize: 19 }}>{c.name}</span>
+                      <span style={{ fontSize: 14, color: "var(--fg3)" }}>{c.count}</span>
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/topics" onClick={close} className="sw-drawer-link" style={{ display: "block", padding: "9px 14px", borderRadius: 12, fontWeight: 700, fontSize: 16 }}>
+                    {`All ${TOPICS.length} topics →`}
+                  </Link>
+                </li>
+              </ul>
             </div>
-          )}
-          {/* On phones the top bar only has the logo and the menu button, so these live here. */}
-          <div
-            className="sw-drawer-phone-only"
-            style={{
-              borderTop: "1px solid rgb(var(--fg-rgb) / .15)",
-              marginTop: 10,
-              padding: "12px 14px 4px",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-            }}
-          >
+            <div>
+              <p style={sectionLabel}>Sunward</p>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
+                {[
+                  { href: navLink("#trending"), label: "Trending", note: "What people agree and disagree on" },
+                  { href: navLink("#how"), label: "How it works", note: "From a question to the hard truth" },
+                  { href: navLink("#name"), label: "About the name", note: "Babel, Icarus and the sun" },
+                ].map((it) => (
+                  <li key={it.label}>
+                    <Link href={it.href} onClick={close} className="sw-drawer-link" style={{ display: "grid", gap: 1, padding: "9px 14px", borderRadius: 12, color: "var(--fg)" }}>
+                      <span style={{ fontFamily: HEADER_SERIF, fontSize: 19, lineHeight: 1.2 }}>{it.label}</span>
+                      <span style={{ fontSize: 14, color: "var(--fg3)" }}>{it.note}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {shareHref && (
+                <div style={{ margin: "10px 14px 4px", paddingTop: 12, borderTop: "1px solid rgb(var(--fg-rgb) / .15)" }}>
+                  <p style={{ margin: "0 0 8px", fontSize: 14, color: "var(--fg3)" }}>Know something from your own life or work?</p>
+                  <Link href={shareHref} onClick={close} style={{ fontSize: 16, fontWeight: 700 }}>
+                    Share a viewpoint →
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+          {/* Phones: the bar only has the logo, search and menu buttons, so these live here. */}
+          <div className="sw-drawer-phone-only">
+            {askButton}
             {signInControl}
             <ThemeToggle />
           </div>
         </nav>
       )}
 
-      <div className="sw-header-actions" style={{ justifySelf: "end", display: "flex", alignItems: "center", gap: 12 }}>
+      <div className="sw-header-center">{search && <HeaderSearch />}</div>
+
+      <div className="sw-header-actions">
         <ThemeToggle />
         {signInControl}
+        {askButton}
       </div>
 
+      <div className="sw-header-phone">
+        {search && (
+          <button
+            type="button"
+            aria-label={searchOpen ? "Close search" : "Search"}
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((v) => !v)}
+            style={iconBtn}
+          >
+            <SearchIcon />
+          </button>
+        )}
+        <button
+          type="button"
+          className="sw-menu-button sw-phone-menu"
+          aria-label="Menu"
+          aria-expanded={open}
+          aria-controls={menuId}
+          onClick={(e) => toggleFrom(e.currentTarget)}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            font: "inherit",
+            fontWeight: 700,
+            fontSize: 16,
+            color: "var(--fg)",
+            background: open ? "rgb(var(--fg-rgb) / .08)" : "transparent",
+            border: "1px solid rgb(var(--fg-rgb) / .3)",
+            borderRadius: 999,
+            padding: "10px 16px",
+            cursor: "pointer",
+          }}
+        >
+          <span className="sw-menu-text">Menu</span>
+          <svg className="sw-menu-text" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" style={{ transform: open ? "rotate(180deg)" : undefined }}>
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+          {/* Very narrow screens: icon only */}
+          <svg className="sw-menu-burger" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+
+      {searchOpen && search && (
+        <div className="sw-header-phone-search">
+          <HeaderSearch autoFocus />
+        </div>
+      )}
+
+      {askOpen && <CreateTopicDialog query="" created={created} onClose={() => setAskOpen(false)} />}
     </header>
   );
 }
