@@ -255,7 +255,8 @@ export function GroupPanel({
   list: Answer[];
   limit: number;
   more: () => void;
-  pickAnswer: (i: number) => void;
+  /** Called with the answer itself (callers look up its index in whatever list they show). */
+  pickAnswer: (a: Answer) => void;
   back: () => void;
 }) {
   const grp = topic.groups[g];
@@ -309,7 +310,7 @@ export function GroupPanel({
           <li key={a.id}>
             <button
               type="button"
-              onClick={() => pickAnswer(a.id - 1)}
+              onClick={() => pickAnswer(a)}
               className="hv-color"
               style={{
                 display: "block",

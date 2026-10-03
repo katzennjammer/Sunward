@@ -31,6 +31,23 @@ export function TrendingFeed({ tabs: TRENDING }: { tabs: TrendingTab[] }) {
       <h2 id="trending-title" style={sectionH2}>
         Trending <span style={tilde}>~</span>
       </h2>
+      <Link
+        href="/play"
+        className="hv-outline"
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 10,
+          marginTop: 24,
+          padding: "10px 18px",
+          border: "1px solid rgb(255 122 77 / .6)",
+          borderRadius: 999,
+          fontSize: 17,
+          fontWeight: 700,
+        }}
+      >
+        <span aria-hidden="true">☀</span> Daily game: guess today&apos;s hard truth →
+      </Link>
       <div
         role="tablist"
         aria-label="Trending lists"

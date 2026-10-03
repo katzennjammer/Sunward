@@ -70,6 +70,14 @@ const NAMES = [
   "Noah", "Lin", "Ade", "Eva", "Arjun", "Mei", "Luis",
 ];
 
+/** "Nurse" → "nurses", "Retired" → "retired people", for labels like "from nurses". */
+export function rolePlural(role: string) {
+  if (role === "Retired") return "retired people";
+  if (role === "Fisherman") return "fishermen";
+  if (role === "Coach") return "coaches";
+  return role.toLowerCase() + "s";
+}
+
 function person(rnd: () => number) {
   let r = rnd() * ROLE_TOTAL;
   let role = ROLES[0];

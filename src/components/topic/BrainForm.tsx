@@ -106,12 +106,15 @@ export function BrainForm({
   stats,
   openGroup,
   pickAnswer,
+  mine = null,
 }: {
   topic: TopicData;
   answers: Answer[];
   stats: AnswerStats;
   openGroup: (g: number) => void;
   pickAnswer: (i: number) => void;
+  /** The visitor's own group from "Where do you stand?", marked "You". */
+  mine?: number | null;
 }) {
   const groups = topic.groups;
   const pos = nodePos(groups.length);
@@ -345,7 +348,7 @@ export function BrainForm({
                   font: "inherit",
                   color: "var(--fg)",
                   background: "var(--surface)",
-                  border: `1px solid ${isOpen ? "var(--accent)" : "rgb(var(--fg-rgb) / .3)"}`,
+                  border: `${mine === i ? 2 : 1}px solid ${isOpen || mine === i ? "var(--accent)" : "rgb(var(--fg-rgb) / .3)"}`,
                   borderRadius: 20,
                   padding: compact && !isOpen ? "8px 10px" : "12px 14px",
                   cursor: "pointer",
@@ -364,6 +367,7 @@ export function BrainForm({
                   <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
                     <span style={{ fontSize: compact ? 10 : 13, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--accent-text)" }}>
                       {v.role}
+                      {mine === i && <span style={{ marginLeft: 6, color: "var(--on-accent)", background: "var(--accent)", borderRadius: 999, padding: "1px 6px" }}>You</span>}
                     </span>
                     <span style={{ fontSize: compact ? 13 : 16, lineHeight: 1.25 }}>{v.short}</span>
                   </span>

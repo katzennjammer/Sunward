@@ -361,7 +361,7 @@ export function Explorer({
               list={groupAnswers[sel.g]}
               limit={listLimit}
               more={() => setListLimit((l) => l + 200)}
-              pickAnswer={(i) => setSel({ kind: "answer", i })}
+              pickAnswer={(a) => setSel({ kind: "answer", i: answers.indexOf(a) })}
               back={resetSelection}
             />
           ) : (

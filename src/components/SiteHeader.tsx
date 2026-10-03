@@ -307,6 +307,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
               <p style={sectionLabel}>Sunward</p>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
                 {[
+                  { href: "/play", label: "Daily game", note: "Guess today's hard truth" },
                   { href: navLink("#trending"), label: "Trending", note: "What people agree and disagree on" },
                   { href: navLink("#how"), label: "How it works", note: "From a question to the hard truth" },
                   { href: navLink("#name"), label: "About the name", note: "Babel, Icarus and the sun" },

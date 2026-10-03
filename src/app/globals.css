@@ -381,3 +381,16 @@ html:has(.toi-home) {
     padding: 0 !important;
   }
 }
+
+/* "Who says what" rows: three columns on wide screens, stacked on phones. */
+.sw-who-row {
+  grid-template-columns: minmax(150px, 1fr) minmax(160px, 1.3fr) minmax(0, 1.3fr);
+}
+.sw-who-row:hover {
+  border-color: var(--accent) !important;
+}
+@media (max-width: 699.98px) {
+  .sw-who-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
