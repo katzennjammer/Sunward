@@ -204,3 +204,81 @@ html:has(.toi-home) {
     grid-template-columns: minmax(0, 1fr) 380px;
   }
 }
+
+/*
+ * Site header: logo | centered "Explore" menu | theme + sign in.
+ * Below 700px the right-hand items move into the menu drawer.
+ */
+.sw-header {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+}
+.sw-menu-label-narrow,
+.sw-drawer-phone-only {
+  display: none;
+}
+.sw-drawer {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 100%);
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid rgb(var(--fg-rgb) / 0.2);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: sw-drop 0.16s ease-out;
+}
+/* Invisible bridge over the gap above the drawer, so moving the mouse down to it doesn't close it. */
+.sw-drawer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -32px;
+  height: 32px;
+}
+.sw-drawer-link:hover,
+.sw-drawer-link:focus-visible {
+  background: rgb(var(--fg-rgb) / 0.07);
+  color: var(--fg) !important;
+}
+@keyframes sw-drop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-drawer {
+    animation: none;
+  }
+}
+@media (max-width: 699.98px) {
+  .sw-header {
+    grid-template-columns: 1fr auto;
+  }
+  .sw-header-actions,
+  .sw-menu-label-wide {
+    display: none !important;
+  }
+  .sw-menu-label-narrow {
+    display: inline;
+  }
+  .sw-drawer-phone-only {
+    display: flex;
+  }
+  .sw-drawer {
+    width: 100%;
+  }
+}

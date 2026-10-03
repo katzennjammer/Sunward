@@ -26,7 +26,7 @@ export function TrendingFeed({ tabs: TRENDING }: { tabs: TrendingTab[] }) {
   };
 
   return (
-    <section aria-labelledby="trending-title" style={{ padding: "110px 0", borderTop: borderTop18 }}>
+    <section id="trending" aria-labelledby="trending-title" style={{ padding: "110px 0", borderTop: borderTop18, scrollMarginTop: 20 }}>
       <p style={{ ...eyebrow, margin: "0 0 16px" }}>Right now</p>
       <h2 id="trending-title" style={sectionH2}>
         Trending <span style={tilde}>~</span>
