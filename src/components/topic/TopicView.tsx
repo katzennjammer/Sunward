@@ -9,6 +9,7 @@ import {
   AnswerPanel,
   GroupPanel,
   OverviewPanel,
+  SourcePanel,
   fmt,
   segBtn,
   segWrap,
@@ -213,7 +214,7 @@ export function TopicView({ topic }: { topic: TopicData }) {
         </div>
 
         {view === "maze" ? (
-          <Explorer topic={topic} answers={shown} stats={shownStats} showTruth={showTruth} setShowTruth={setShowTruth} />
+          <Explorer topic={topic} answers={shown} stats={shownStats} size={count} showTruth={showTruth} setShowTruth={setShowTruth} />
         ) : (
           <div className="sw-explore-grid">
             <div style={{ minWidth: 0 }}>
@@ -250,6 +251,17 @@ export function TopicView({ topic }: { topic: TopicData }) {
                   answer={shown[sel.i]}
                   onTruth={false}
                   openGroup={openGroup}
+                  openSource={(name) => setSel({ kind: "source", name })}
+                  size={count}
+                  back={() => setSel({ kind: "none" })}
+                />
+              ) : sel.kind === "source" ? (
+                <SourcePanel
+                  topic={topic}
+                  name={sel.name}
+                  answers={shown}
+                  pickAnswer={(a) => setSel({ kind: "answer", i: shown.indexOf(a) })}
+                  openGroup={openGroup}
                   back={() => setSel({ kind: "none" })}
                 />
               ) : sel.kind === "group" ? (
@@ -261,6 +273,7 @@ export function TopicView({ topic }: { topic: TopicData }) {
                   limit={listLimit}
                   more={() => setListLimit((l) => l + 200)}
                   pickAnswer={(a) => setSel({ kind: "answer", i: shown.indexOf(a) })}
+                  openSource={(name) => setSel({ kind: "source", name })}
                   back={() => setSel({ kind: "none" })}
                 />
               ) : (

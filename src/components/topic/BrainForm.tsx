@@ -419,7 +419,7 @@ export function BrainForm({
             }}
           >
             <span style={{ display: "block", fontWeight: 700, fontSize: 12, letterSpacing: ".1em", color: "var(--inv-muted)" }}>
-              {hovered.role.toUpperCase()}, {hovered.age} · {groups[hovered.group].name.toUpperCase()}
+              {hovered.name.toUpperCase()} · {hovered.role.toUpperCase()}, {hovered.age} · {groups[hovered.group].name.toUpperCase()}
             </span>
             {hovered.text}
           </div>

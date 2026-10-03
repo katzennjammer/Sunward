@@ -78,6 +78,25 @@ export function rolePlural(role: string) {
   return role.toLowerCase() + "s";
 }
 
+export type Person = { id: number; name: string; role: string; age: number };
+
+/**
+ * Test person #id. Always the same name, role and age for the same id, so a
+ * person is recognisable across topics (profiles, follows).
+ */
+export function personById(id: number): Person {
+  const p = person(seededRandom(0x5eed + id * 2654435761));
+  return { id, ...p };
+}
+
+/**
+ * Who wrote the k-th answer of a topic at a given size: the people 0…count-1,
+ * in a different order per topic. Everyone in that range answers every topic
+ * exactly once (one answer per person per topic). 7919 is prime, so the
+ * stride visits every id.
+ */
+const personForAnswer = (slug: string, count: number, k: number) => (hash(slug) + k * 7919) % count;
+
 function person(rnd: () => number) {
   let r = rnd() * ROLE_TOTAL;
   let role = ROLES[0];
@@ -162,14 +181,17 @@ export function generateAnswers(topic: TopicData, count: number, seed = 20261003
     let base = w < 0 ? grp.says[s] : `${grp.says[s]} ${grp.why[w]}`;
     if (!re.test(base) && rnd() < fill[g]) base += " " + pick(rnd, topic.key0.lines);
     const text = reword(base, Math.floor(k / list.length));
-    const who = person(rnd);
+    const who = personById(personForAnswer(topic.slug, count, i));
     const source = grp.sources.length && rnd() < 0.22 ? pick(rnd, grp.sources) : null;
     return {
       id: i + 1,
       group: g,
       text,
       key0: re.test(text),
-      ...who,
+      person: who.id,
+      name: who.name,
+      role: who.role,
+      age: who.age,
       source,
       agree: Math.round(rnd() ** 3 * maxAgree),
     };

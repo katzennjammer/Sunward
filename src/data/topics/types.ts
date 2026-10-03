@@ -97,6 +97,8 @@ export type Answer = {
   text: string;
   /** Mentions the key 0 idea. */
   key0: boolean;
+  /** Test person who wrote it (see personById); each person answers a topic at most once. */
+  person: number;
   role: string;
   name: string;
   age: number;

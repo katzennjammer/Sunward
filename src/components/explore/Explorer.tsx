@@ -13,6 +13,7 @@ import {
   GroupPanel,
   LineKey,
   OverviewPanel,
+  SourcePanel,
   TruthToggle,
   accentBtn,
   fmt,
@@ -41,12 +42,15 @@ export function Explorer({
   topic,
   answers,
   stats,
+  size,
   showTruth,
   setShowTruth,
 }: {
   topic: TopicData;
   answers: Answer[];
   stats: AnswerStats;
+  /** Size of the test set (100 / 1,000 / 10,000), for profile links. */
+  size: number;
   showTruth: boolean;
   setShowTruth: (fn: (v: boolean) => boolean) => void;
 }) {
@@ -351,6 +355,17 @@ export function Explorer({
               answer={answers[sel.i]}
               onTruth={layout.onTruth.has(sel.i)}
               openGroup={(g) => goSide(g)}
+              openSource={(name) => setSel({ kind: "source", name })}
+              size={size}
+              back={resetSelection}
+            />
+          ) : sel.kind === "source" ? (
+            <SourcePanel
+              topic={topic}
+              name={sel.name}
+              answers={answers}
+              pickAnswer={(a) => setSel({ kind: "answer", i: answers.indexOf(a) })}
+              openGroup={(g) => goSide(g)}
               back={resetSelection}
             />
           ) : sel.kind === "group" ? (
@@ -362,6 +377,7 @@ export function Explorer({
               limit={listLimit}
               more={() => setListLimit((l) => l + 200)}
               pickAnswer={(a) => setSel({ kind: "answer", i: answers.indexOf(a) })}
+              openSource={(name) => setSel({ kind: "source", name })}
               back={resetSelection}
             />
           ) : (
