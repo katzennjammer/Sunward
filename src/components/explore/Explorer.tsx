@@ -21,13 +21,14 @@ import {
 } from "@/data/fitness";
 import { buildLayout, type ShapeKind } from "@/lib/maze";
 import { HEADER_SERIF, eyebrow } from "@/lib/styles";
+import { useTheme } from "@/lib/theme";
 import { ClaimBadge, ClaimLegend } from "./claims";
 import type { FaceInfo, SceneApi } from "./ExploreScene";
 
 const ExploreScene = dynamic(() => import("./ExploreScene"), {
   ssr: false,
   loading: () => (
-    <p style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", margin: 0, color: "#c9cdbf" }}>
+    <p style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", margin: 0, color: "var(--fg3)" }}>
       Loading the 3D view…
     </p>
   ),
@@ -51,7 +52,7 @@ const segWrap: CSSProperties = {
   flexWrap: "wrap",
   padding: 4,
   gap: 2,
-  border: "1px solid rgba(243,238,226,.3)",
+  border: "1px solid rgb(var(--fg-rgb) / .3)",
   borderRadius: 999,
   maxWidth: "100%",
 };
@@ -64,30 +65,30 @@ const segBtn = (on: boolean): CSSProperties => ({
   borderRadius: 999,
   padding: "9px 16px",
   cursor: "pointer",
-  background: on ? "#ff7a4d" : "transparent",
-  color: on ? "#17231c" : "#f3eee2",
+  background: on ? "var(--accent)" : "transparent",
+  color: on ? "var(--on-accent)" : "var(--fg)",
 });
 const pillBtn: CSSProperties = {
   font: "inherit",
   fontSize: 17,
   fontWeight: 700,
-  color: "#f3eee2",
+  color: "var(--fg)",
   background: "transparent",
-  border: "1px solid rgba(243,238,226,.45)",
+  border: "1px solid rgb(var(--fg-rgb) / .45)",
   borderRadius: 999,
   padding: "12px 22px",
   cursor: "pointer",
 };
-const accentBtn: CSSProperties = { ...pillBtn, color: "#17231c", background: "#ff7a4d", border: "1px solid #ff7a4d" };
+const accentBtn: CSSProperties = { ...pillBtn, color: "var(--on-accent)", background: "var(--accent)", border: "1px solid var(--accent)" };
 const zoomBtn: CSSProperties = {
   font: "inherit",
   fontSize: 24,
   lineHeight: 1,
   width: 44,
   height: 44,
-  color: "#f3eee2",
-  background: "rgba(23,35,28,.85)",
-  border: "1px solid rgba(243,238,226,.35)",
+  color: "var(--fg)",
+  background: "var(--control-bg)",
+  border: "1px solid rgb(var(--fg-rgb) / .35)",
   borderRadius: "50%",
   cursor: "pointer",
 };
@@ -95,7 +96,7 @@ const linkBtn: CSSProperties = {
   font: "inherit",
   fontSize: 16,
   fontWeight: 700,
-  color: "#ff7a4d",
+  color: "var(--accent-text)",
   background: "none",
   border: 0,
   padding: 0,
@@ -107,7 +108,7 @@ const panelH3: CSSProperties = {
   fontWeight: 400,
   fontSize: "clamp(28px,3vw,34px)",
   lineHeight: 1.1,
-  color: "#f3eee2",
+  color: "var(--fg)",
 };
 
 /* -------------------------------------------------------------- helpers */
@@ -136,7 +137,7 @@ export function TestDataBadge() {
         fontWeight: 700,
         letterSpacing: ".12em",
         textTransform: "uppercase",
-        color: "#f2b134",
+        color: "var(--warn)",
         border: "1px dashed rgba(242,177,52,.8)",
         borderRadius: 999,
         padding: "4px 11px",
@@ -160,6 +161,7 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
   const [front, setFront] = useState(0);
   const [listLimit, setListLimit] = useState(100);
   const reducedMotion = useReducedMotion();
+  const theme = useTheme();
 
   const apiRef = useRef<SceneApi | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -275,13 +277,13 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
           fontWeight: 400,
           fontSize: "clamp(36px,4.2vw,60px)",
           lineHeight: 1.02,
-          color: "#f3eee2",
+          color: "var(--fg)",
           textWrap: "balance",
         }}
       >
         Every answer, on every side
       </h2>
-      <p style={{ margin: "14px 0 0", maxWidth: 720, fontSize: 18, color: "#e4e1d6" }}>
+      <p style={{ margin: "14px 0 0", maxWidth: 720, fontSize: 18, color: "var(--fg2)" }}>
         Each side of the shape is one group of similar answers. Each short line on a side is one person&apos;s
         answer. The red line is the hard truth: it runs across every side, through answers that share it. These
         answers are generated test data, not real people.
@@ -359,8 +361,8 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
               height: "clamp(380px, 64vh, 660px)",
               borderRadius: 28,
               overflow: "hidden",
-              border: "1px solid rgba(243,238,226,.18)",
-              background: "#18251d",
+              border: "1px solid rgb(var(--fg-rgb) / .18)",
+              background: "var(--stage)",
             }}
           >
             <ExploreScene
@@ -372,6 +374,7 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
               hovered={hovered}
               selected={selected}
               reducedMotion={reducedMotion}
+              theme={theme}
               apiRef={apiRef}
               onHover={onHover}
               onPickAnswer={onPickAnswer}
@@ -389,8 +392,8 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
                 top: 0,
                 pointerEvents: "none",
                 visibility: hoveredAnswer ? "visible" : "hidden",
-                background: "#f3eee2",
-                color: "#17231c",
+                background: "var(--inv-bg)",
+                color: "var(--inv-fg)",
                 borderRadius: 14,
                 padding: "10px 14px",
                 fontSize: 15,
@@ -401,7 +404,7 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
             >
               {hoveredAnswer && (
                 <>
-                  <span style={{ display: "block", fontWeight: 700, fontSize: 12, letterSpacing: ".1em", color: "#5d6156" }}>
+                  <span style={{ display: "block", fontWeight: 700, fontSize: 12, letterSpacing: ".1em", color: "var(--inv-muted)" }}>
                     {topic.groups[hoveredAnswer.group].name.toUpperCase()}
                     {hoveredAnswer.key0 ? " · KEY 0" : ""}
                   </span>
@@ -435,7 +438,7 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
                 right: 70,
                 margin: 0,
                 fontSize: 14,
-                color: "#b9bdaf",
+                color: "var(--fg4)",
                 pointerEvents: "none",
               }}
             >
@@ -457,7 +460,7 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
             <button type="button" onClick={() => step(-1)} className="hv-outline" style={pillBtn}>
               ← Previous side
             </button>
-            <div aria-live="polite" style={{ fontSize: 17, color: "#e4e1d6", textAlign: "center", minWidth: 0 }}>
+            <div aria-live="polite" style={{ fontSize: 17, color: "var(--fg2)", textAlign: "center", minWidth: 0 }}>
               Side {front + 1} of {N} · {topic.groups[front].name}
             </div>
             <button type="button" onClick={() => step(1)} className="hv-accent-bg" style={accentBtn}>
@@ -470,9 +473,9 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
           aria-label="Details"
           style={{
             minWidth: 0,
-            border: "1px solid rgba(243,238,226,.18)",
+            border: "1px solid rgb(var(--fg-rgb) / .18)",
             borderRadius: 28,
-            background: "rgba(0,0,0,.12)",
+            background: "var(--sunk)",
             padding: "24px clamp(18px,2.4vw,28px)",
             alignSelf: "start",
           }}
@@ -513,7 +516,7 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
           gap: "24px 48px",
           marginTop: 32,
           padding: "24px clamp(18px,2.4vw,28px)",
-          border: "1px solid rgba(243,238,226,.18)",
+          border: "1px solid rgb(var(--fg-rgb) / .18)",
           borderRadius: 24,
         }}
       >
@@ -523,11 +526,11 @@ export function Explorer({ topic }: { topic: ExploreTopic }) {
         </div>
         <div>
           <p style={{ ...eyebrow, fontSize: 13, margin: "0 0 14px" }}>What the lines mean</p>
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10, fontSize: 16, color: "#e4e1d6" }}>
-            <LineKey color="#c9c4b3" label="One person's answer" />
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10, fontSize: 16, color: "var(--fg2)" }}>
+            <LineKey color="var(--maze-line)" label="One person's answer" />
             <LineKey color="#ff2d1f" thick label="The hard truth, running across every side" />
-            <LineKey color="#ff9d8a" label={`An answer that mentions ${topic.key0.word} (with “Show the hard truth” on)`} />
-            <LineKey color="#ffd166" label="The answer under your pointer" />
+            <LineKey color="var(--key0)" label={`An answer that mentions ${topic.key0.word} (with “Show the hard truth” on)`} />
+            <LineKey color="var(--maze-hover)" label="The answer under your pointer" />
           </ul>
         </div>
       </div>
@@ -563,9 +566,9 @@ function TruthToggle({ on, set }: { on: boolean; set: (fn: (v: boolean) => boole
         font: "inherit",
         fontSize: 16,
         fontWeight: 700,
-        color: "#f3eee2",
+        color: "var(--fg)",
         background: on ? "rgba(224,57,43,.18)" : "transparent",
-        border: `1px solid ${on ? "#e0392b" : "rgba(243,238,226,.3)"}`,
+        border: `1px solid ${on ? "#e0392b" : "rgb(var(--fg-rgb) / .3)"}`,
         borderRadius: 999,
         padding: "8px 16px 8px 10px",
         cursor: "pointer",
@@ -578,7 +581,7 @@ function TruthToggle({ on, set }: { on: boolean; set: (fn: (v: boolean) => boole
           width: 40,
           height: 24,
           borderRadius: 999,
-          background: on ? "#e0392b" : "rgba(243,238,226,.25)",
+          background: on ? "#e0392b" : "rgb(var(--fg-rgb) / .25)",
           transition: "background .2s",
           flex: "none",
         }}
@@ -623,8 +626,8 @@ function HardTruthCard({
         gap: "24px 44px",
         alignItems: "center",
         padding: "clamp(22px,3.4vw,40px)",
-        background: "#f3eee2",
-        color: "#17231c",
+        background: "var(--inv-bg)",
+        color: "var(--inv-fg)",
         borderRadius: 28,
       }}
     >
@@ -632,7 +635,7 @@ function HardTruthCard({
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginBottom: 14 }}>
           <p
             id="explore-ht"
-            style={{ margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase", color: "#a33a12" }}
+            style={{ margin: 0, fontSize: 14, fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--inv-accent)" }}
           >
             The hard truth · key 0
           </p>
@@ -649,7 +652,7 @@ function HardTruthCard({
         >
           {topic.hardTruth.text}
         </p>
-        <p style={{ margin: "12px 0 0", fontSize: 16, color: "#3d4138" }}>{topic.hardTruth.note}</p>
+        <p style={{ margin: "12px 0 0", fontSize: 16, color: "var(--inv-muted)" }}>{topic.hardTruth.note}</p>
       </div>
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
@@ -662,11 +665,11 @@ function HardTruthCard({
           aria-valuemax={100}
           aria-valuenow={stats.agreePct}
           aria-valuetext={`${stats.agreePct}% of ${fmt(stats.total)} answers agree`}
-          style={{ marginTop: 12, height: 14, borderRadius: 999, background: "rgba(23,35,28,.14)", overflow: "hidden" }}
+          style={{ marginTop: 12, height: 14, borderRadius: 999, background: "rgb(var(--inv-fg-rgb) / .14)", overflow: "hidden" }}
         >
           <div style={{ width: `${stats.agreePct}%`, height: "100%", background: "#e0392b", borderRadius: 999 }} />
         </div>
-        <p style={{ margin: "10px 0 0", fontSize: 15, color: "#3d4138" }}>
+        <p style={{ margin: "10px 0 0", fontSize: 15, color: "var(--inv-muted)" }}>
           {fmt(stats.key0)} of {fmt(stats.total)} answers mention {topic.key0.word} ({topic.key0.idea}).
         </p>
         <button
@@ -678,9 +681,9 @@ function HardTruthCard({
             font: "inherit",
             fontSize: 16,
             fontWeight: 700,
-            color: showTruth ? "#f3eee2" : "#17231c",
-            background: showTruth ? "#17231c" : "transparent",
-            border: "1px solid #17231c",
+            color: showTruth ? "var(--inv-bg)" : "var(--inv-fg)",
+            background: showTruth ? "var(--inv-fg)" : "transparent",
+            border: "1px solid var(--inv-fg)",
             borderRadius: 999,
             padding: "10px 18px",
             cursor: "pointer",
@@ -705,7 +708,7 @@ function OverviewPanel({
   return (
     <>
       <h3 style={panelH3}>The {topic.groups.length} groups</h3>
-      <p style={{ margin: "8px 0 16px", fontSize: 16, color: "#c9cdbf" }}>
+      <p style={{ margin: "8px 0 16px", fontSize: 16, color: "var(--fg3)" }}>
         Pick a group, or tap a line on the shape to read one answer.
       </p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
@@ -722,20 +725,20 @@ function OverviewPanel({
                 gap: "4px 12px",
                 textAlign: "left",
                 font: "inherit",
-                color: "#f3eee2",
-                background: "rgba(243,238,226,.04)",
-                border: "1px solid rgba(243,238,226,.2)",
+                color: "var(--fg)",
+                background: "rgb(var(--fg-rgb) / .04)",
+                border: "1px solid rgb(var(--fg-rgb) / .2)",
                 borderRadius: 16,
                 padding: "12px 14px",
                 cursor: "pointer",
               }}
             >
-              <span style={{ fontFamily: HEADER_SERIF, fontSize: 22, color: "#ff7a4d", lineHeight: 1.1 }}>
+              <span style={{ fontFamily: HEADER_SERIF, fontSize: 22, color: "var(--accent-text)", lineHeight: 1.1 }}>
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.25 }}>{g.name}</span>
               <span />
-              <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 10px", fontSize: 15, color: "#c9cdbf" }}>
+              <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 10px", fontSize: 15, color: "var(--fg3)" }}>
                 <ClaimBadge kind={g.claim} style={{ fontSize: 11, padding: "3px 8px" }} />
                 {fmt(stats.perGroup[i].count)} people · {Math.round(stats.perGroup[i].pct)}%
               </span>
@@ -780,23 +783,23 @@ function GroupPanel({
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 12 }}>
         <ClaimBadge kind={grp.claim} />
       </div>
-      <p style={{ margin: "8px 0 0", fontSize: 15, color: "#c9cdbf" }}>{grp.claimNote}</p>
+      <p style={{ margin: "8px 0 0", fontSize: 15, color: "var(--fg3)" }}>{grp.claimNote}</p>
       <p style={{ margin: "16px 0 0", fontSize: 20 }}>
-        <strong style={{ fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: 30, color: "#ff7a4d" }}>{fmt(s.count)}</strong>{" "}
+        <strong style={{ fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: 30, color: "var(--accent-text)" }}>{fmt(s.count)}</strong>{" "}
         people say this · {s.pct.toFixed(1)}%
       </p>
-      <p style={{ margin: "12px 0 0", fontSize: 17, color: "#e4e1d6" }}>{grp.summary}</p>
+      <p style={{ margin: "12px 0 0", fontSize: 17, color: "var(--fg2)" }}>{grp.summary}</p>
       <ul aria-label="Keywords" style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
         {grp.keywords.map((k) => (
           <li
             key={k}
-            style={{ fontSize: 15, border: "1px solid rgba(243,238,226,.35)", borderRadius: 999, padding: "3px 12px" }}
+            style={{ fontSize: 15, border: "1px solid rgb(var(--fg-rgb) / .35)", borderRadius: 999, padding: "3px 12px" }}
           >
             {k}
           </li>
         ))}
       </ul>
-      <p style={{ margin: "14px 0 0", fontSize: 15, color: "#c9cdbf" }}>
+      <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--fg3)" }}>
         {fmt(s.key0)} of them ({s.count ? Math.round((s.key0 / s.count) * 100) : 0}%) mention {topic.key0.word}.
       </p>
       <p style={{ ...eyebrow, fontSize: 13, margin: "20px 0 8px" }}>Answers</p>
@@ -809,7 +812,7 @@ function GroupPanel({
           padding: 0,
           maxHeight: 340,
           overflowY: "auto",
-          borderTop: "1px solid rgba(243,238,226,.18)",
+          borderTop: "1px solid rgb(var(--fg-rgb) / .18)",
           overscrollBehavior: "contain",
         }}
       >
@@ -826,16 +829,16 @@ function GroupPanel({
                 font: "inherit",
                 fontSize: 15,
                 lineHeight: 1.45,
-                color: "#e4e1d6",
+                color: "var(--fg2)",
                 background: "none",
                 border: 0,
-                borderBottom: "1px solid rgba(243,238,226,.12)",
+                borderBottom: "1px solid rgb(var(--fg-rgb) / .12)",
                 padding: "10px 4px",
                 cursor: "pointer",
               }}
             >
               {a.key0 && (
-                <span aria-label="mentions key 0" style={{ color: "#ff9d8a", fontWeight: 700 }}>
+                <span aria-label="mentions key 0" style={{ color: "var(--key0)", fontWeight: 700 }}>
                   ●{" "}
                 </span>
               )}
@@ -882,13 +885,13 @@ function AnswerPanel({
           fontFamily: HEADER_SERIF,
           fontSize: "clamp(24px,2.4vw,30px)",
           lineHeight: 1.25,
-          color: "#f3eee2",
+          color: "var(--fg)",
         }}
       >
         “{answer.text}”
       </blockquote>
       <dl style={{ margin: "20px 0 0", display: "grid", gap: 0, fontSize: 16 }}>
-        <div style={{ padding: "12px 0", borderTop: "1px solid rgba(243,238,226,.18)" }}>
+        <div style={{ padding: "12px 0", borderTop: "1px solid rgb(var(--fg-rgb) / .18)" }}>
           <dt style={{ ...eyebrow, fontSize: 12 }}>Group</dt>
           <dd style={{ margin: "4px 0 0" }}>
             <button type="button" onClick={() => openGroup(answer.group)} style={{ ...linkBtn, fontSize: 18, textAlign: "left" }}>
@@ -899,14 +902,14 @@ function AnswerPanel({
             </div>
           </dd>
         </div>
-        <div style={{ padding: "12px 0", borderTop: "1px solid rgba(243,238,226,.18)" }}>
+        <div style={{ padding: "12px 0", borderTop: "1px solid rgb(var(--fg-rgb) / .18)" }}>
           <dt style={{ ...eyebrow, fontSize: 12 }}>Mentions key 0 ({topic.key0.word})</dt>
-          <dd style={{ margin: "4px 0 0", fontSize: 18, fontWeight: 700, color: answer.key0 ? "#ff9d8a" : "#c9cdbf" }}>
+          <dd style={{ margin: "4px 0 0", fontSize: 18, fontWeight: 700, color: answer.key0 ? "var(--key0)" : "var(--fg3)" }}>
             {answer.key0 ? "Yes" : "No"}
           </dd>
         </div>
         {onTruth && (
-          <div style={{ padding: "12px 0", borderTop: "1px solid rgba(243,238,226,.18)", color: "#e4e1d6" }}>
+          <div style={{ padding: "12px 0", borderTop: "1px solid rgb(var(--fg-rgb) / .18)", color: "var(--fg2)" }}>
             <dt style={srOnly}>Hard truth</dt>
             <dd style={{ margin: 0 }}>The red hard-truth line passes through this answer.</dd>
           </div>

@@ -57,12 +57,12 @@ export function TrendingFeed() {
                 font: "inherit",
                 fontSize: 17,
                 fontWeight: 700,
-                border: `1px solid ${on ? "#ff7a4d" : "rgba(243,238,226,.35)"}`,
+                border: `1px solid ${on ? "var(--accent)" : "rgb(var(--fg-rgb) / .35)"}`,
                 borderRadius: 999,
                 padding: "10px 18px",
                 cursor: "pointer",
-                background: on ? "#ff7a4d" : "transparent",
-                color: on ? "#17231c" : "#f3eee2",
+                background: on ? "var(--accent)" : "transparent",
+                color: on ? "var(--on-accent)" : "var(--fg)",
               }}
             >
               {t.label}
@@ -71,7 +71,7 @@ export function TrendingFeed() {
         })}
       </div>
       <div id="trend-panel" role="tabpanel" aria-labelledby={`trend-tab-${tab.id}`} style={{ marginTop: 28 }}>
-        <p style={{ margin: "0 0 8px", fontSize: 18, color: "#c9cdbf" }}>{tab.blurb}</p>
+        <p style={{ margin: "0 0 8px", fontSize: 18, color: "var(--fg3)" }}>{tab.blurb}</p>
         <ol
           style={{
             listStyle: "none",
@@ -92,16 +92,16 @@ export function TrendingFeed() {
                   gridTemplateColumns: "auto minmax(0,1fr)",
                   gap: "6px 16px",
                   padding: "22px 0",
-                  borderTop: "1px solid rgba(243,238,226,.25)",
-                  color: "#f3eee2",
+                  borderTop: "1px solid rgb(var(--fg-rgb) / .25)",
+                  color: "var(--fg)",
                 }}
               >
-                <span style={{ fontFamily: HEADER_SERIF, fontSize: 28, lineHeight: 1.1, color: "#ff7a4d" }}>
+                <span style={{ fontFamily: HEADER_SERIF, fontSize: 28, lineHeight: 1.1, color: "var(--accent-text)" }}>
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span style={{ fontSize: 22, lineHeight: 1.3 }}>{item.line}</span>
                 <span />
-                <span style={{ fontSize: 16, color: "#c9cdbf" }}>
+                <span style={{ fontSize: 16, color: "var(--fg3)" }}>
                   {getTopicSummary(item.slug)?.title} · {item.stat}
                 </span>
               </Link>

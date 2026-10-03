@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePrefs } from "./PrefsProvider";
+import { ThemeToggle } from "./ThemeToggle";
 import { HEADER_SERIF } from "@/lib/styles";
 
 type Props = {
@@ -26,13 +27,13 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
         alignItems: "center",
         gap: "18px 32px",
         padding: "24px 0",
-        borderBottom: "1px solid rgba(243,238,226,.18)",
+        borderBottom: "1px solid rgb(var(--fg-rgb) / .18)",
       }}
     >
       <Link
         href="/"
         aria-label="Sunward, home"
-        style={{ display: "flex", alignItems: "baseline", gap: 10, color: "#f3eee2" }}
+        style={{ display: "flex", alignItems: "baseline", gap: 10, color: "var(--fg)" }}
       >
         <span style={{ fontFamily: HEADER_SERIF, fontSize: 30, fontWeight: 400, letterSpacing: "-.01em" }}>
           Sunward
@@ -49,17 +50,18 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
           fontSize: 18,
         }}
       >
-        <NavA href={navLink("#topics")} style={{ color: "#f3eee2" }}>
+        <NavA href={navLink("#topics")} style={{ color: "var(--fg)" }}>
           Topics
         </NavA>
-        <NavA href={navLink("#how")} style={{ color: "#f3eee2" }}>
+        <NavA href={navLink("#how")} style={{ color: "var(--fg)" }}>
           How it works
         </NavA>
-        <NavA href={navLink("#name")} style={{ color: "#f3eee2" }}>
+        <NavA href={navLink("#name")} style={{ color: "var(--fg)" }}>
           About the name
         </NavA>
       </nav>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+        <ThemeToggle />
         {!user &&
           (signIn === "button" ? (
             <button
@@ -68,7 +70,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
               style={{
                 font: "inherit",
                 fontSize: 18,
-                color: "#f3eee2",
+                color: "var(--fg)",
                 background: "transparent",
                 border: 0,
                 padding: "8px 6px",
@@ -84,7 +86,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
               href="/share?signin=1"
               style={{
                 fontSize: 18,
-                color: "#f3eee2",
+                color: "var(--fg)",
                 padding: "8px 6px",
                 textDecoration: "underline",
                 textUnderlineOffset: 4,
@@ -93,7 +95,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
               Sign in
             </Link>
           ))}
-        {user && <span style={{ fontSize: 16, color: "#c9cdbf" }}>Signed in as {user.name}</span>}
+        {user && <span style={{ fontSize: 16, color: "var(--fg3)" }}>Signed in as {user.name}</span>}
         {shareHref && (
           <Link
             href={shareHref}
@@ -101,8 +103,8 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
             style={{
               fontSize: 18,
               fontWeight: 700,
-              color: "#17231c",
-              background: "#ff7a4d",
+              color: "var(--on-accent)",
+              background: "var(--accent)",
               borderRadius: 999,
               padding: "12px 22px",
             }}

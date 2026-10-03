@@ -20,8 +20,8 @@ const tabBtn = (on: boolean): CSSProperties => ({
   borderRadius: 999,
   padding: "12px 24px",
   cursor: "pointer",
-  background: on ? "#ff7a4d" : "transparent",
-  color: on ? "#17231c" : "#f3eee2",
+  background: on ? "var(--accent)" : "transparent",
+  color: on ? "var(--on-accent)" : "var(--fg)",
 });
 
 /** "Every side" section: Prism / Brain Form views of a topic's viewpoints. */
@@ -53,7 +53,7 @@ export function EverySide({ topic }: { topic: TopicDetail }) {
             fontWeight: 500,
             fontSize: "clamp(38px,4vw,60px)",
             lineHeight: 1,
-            color: "#f3eee2",
+            color: "var(--fg)",
           }}
         >
           Every side
@@ -61,7 +61,7 @@ export function EverySide({ topic }: { topic: TopicDetail }) {
         <div
           role="tablist"
           aria-label="Choose a view"
-          style={{ display: "flex", padding: 6, border: "1px solid rgba(243,238,226,.3)", borderRadius: 999, gap: 4 }}
+          style={{ display: "flex", padding: 6, border: "1px solid rgb(var(--fg-rgb) / .3)", borderRadius: 999, gap: 4 }}
         >
           <button type="button" role="tab" aria-selected={isPrism} onClick={() => setView("prism")} style={tabBtn(isPrism)}>
             Prism
@@ -143,10 +143,10 @@ function Prism({
     <div
       ref={stageRef}
       style={{
-        border: "1px solid rgba(243,238,226,.18)",
+        border: "1px solid rgb(var(--fg-rgb) / .18)",
         borderRadius: 32,
         padding: "56px 16px 36px",
-        background: "rgba(0,0,0,.12)",
+        background: "var(--sunk)",
       }}
     >
       <div
@@ -206,8 +206,8 @@ function Prism({
                 transform: f.tf,
                 backfaceVisibility: "hidden",
                 WebkitBackfaceVisibility: "hidden",
-                background: "#24372c",
-                border: "1px solid rgba(255,122,77,.5)",
+                background: "var(--surface)",
+                border: "1px solid rgb(255 122 77 / .5)",
                 borderRadius: 24,
                 padding: 32,
                 display: "flex",
@@ -227,7 +227,7 @@ function Prism({
                     borderRadius: "50%",
                     objectFit: "cover",
                     objectPosition: f.v.pos,
-                    border: "1px solid rgba(255,122,77,.6)",
+                    border: "1px solid rgb(255 122 77 / .6)",
                     flex: "none",
                   }}
                 />
@@ -238,14 +238,14 @@ function Prism({
                       fontWeight: 700,
                       letterSpacing: ".16em",
                       textTransform: "uppercase",
-                      color: "#ff7a4d",
+                      color: "var(--accent-text)",
                     }}
                   >
                     {f.v.role}
                   </div>
-                  <div style={{ fontSize: 17, color: "#c9cdbf" }}>{f.v.who}</div>
+                  <div style={{ fontSize: 17, color: "var(--fg3)" }}>{f.v.who}</div>
                 </div>
-                <span style={{ fontFamily: SERIF, fontSize: 30, color: "#ff7a4d" }}>{f.num}</span>
+                <span style={{ fontFamily: SERIF, fontSize: 30, color: "var(--accent-text)" }}>{f.num}</span>
               </div>
               <h3
                 style={{
@@ -253,12 +253,12 @@ function Prism({
                   fontSize: "clamp(23px,2.4vw,28px)",
                   lineHeight: 1.25,
                   fontWeight: 700,
-                  color: "#f3eee2",
+                  color: "var(--fg)",
                 }}
               >
                 {f.v.head}
               </h3>
-              <p style={{ margin: 0, fontSize: 19, lineHeight: 1.55, color: "#e4e1d6" }}>
+              <p style={{ margin: 0, fontSize: 19, lineHeight: 1.55, color: "var(--fg2)" }}>
                 <Marked text={f.v.text} markStyle={sideMark} />
               </p>
               <div
@@ -269,9 +269,9 @@ function Prism({
                   justifyContent: "space-between",
                   gap: 10,
                   fontSize: 16,
-                  color: "#c9cdbf",
+                  color: "var(--fg3)",
                   paddingTop: 14,
-                  borderTop: "1px solid rgba(243,238,226,.18)",
+                  borderTop: "1px solid rgb(var(--fg-rgb) / .18)",
                 }}
               >
                 <span>Source: {f.v.source}</span>
@@ -308,9 +308,9 @@ function Prism({
             font: "inherit",
             fontSize: 19,
             fontWeight: 700,
-            color: "#f3eee2",
+            color: "var(--fg)",
             background: "transparent",
-            border: "1px solid rgba(243,238,226,.45)",
+            border: "1px solid rgb(var(--fg-rgb) / .45)",
             borderRadius: 999,
             padding: "14px 26px",
             cursor: "pointer",
@@ -318,7 +318,7 @@ function Prism({
         >
           ← Previous side
         </button>
-        <div aria-live="polite" style={{ fontSize: 18, color: "#e4e1d6", minWidth: 180, textAlign: "center" }}>
+        <div aria-live="polite" style={{ fontSize: 18, color: "var(--fg2)", minWidth: 180, textAlign: "center" }}>
           Side {mod(s.step, N) + 1} of {N} · {cur.role}
         </div>
         <button
@@ -329,8 +329,8 @@ function Prism({
             font: "inherit",
             fontSize: 19,
             fontWeight: 700,
-            color: "#17231c",
-            background: "#ff7a4d",
+            color: "var(--on-accent)",
+            background: "var(--accent)",
             border: 0,
             borderRadius: 999,
             padding: "15px 27px",
@@ -340,7 +340,7 @@ function Prism({
           Next side →
         </button>
       </div>
-      <p style={{ margin: "16px 0 0", textAlign: "center", fontSize: 16, color: "#b9bdaf" }}>
+      <p style={{ margin: "16px 0 0", textAlign: "center", fontSize: 16, color: "var(--fg4)" }}>
         Tip: you can also drag the prism sideways, or use the arrow keys.
       </p>
     </div>
@@ -381,10 +381,10 @@ function BrainForm({
   return (
     <div
       style={{
-        border: "1px solid rgba(243,238,226,.18)",
+        border: "1px solid rgb(var(--fg-rgb) / .18)",
         borderRadius: 32,
         padding: 20,
-        background: "rgba(0,0,0,.12)",
+        background: "var(--sunk)",
       }}
     >
       <div
@@ -393,16 +393,16 @@ function BrainForm({
           flexWrap: "wrap",
           gap: "12px 28px",
           fontSize: 16,
-          color: "#c9cdbf",
+          color: "var(--fg3)",
           padding: "4px 8px 0",
         }}
       >
         <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 28, height: 2, background: "#ff7a4d" }}></span>
+          <span style={{ width: 28, height: 2, background: "var(--accent)" }}></span>
           {`Shares Key 0 “${topic.key0.word}”`}
         </span>
         <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 28, height: 0, borderTop: "2px dashed #f3eee2" }}></span>
+          <span style={{ width: 28, height: 0, borderTop: "2px dashed var(--fg)" }}></span>
           {`Shares Key 1 “${topic.key1.word}”`}
         </span>
         <span>Click a person to open their side.</span>
@@ -421,7 +421,7 @@ function BrainForm({
               y1={50}
               x2={p.x}
               y2={p.y}
-              stroke="#ff7a4d"
+              stroke="var(--accent)"
               strokeWidth={2}
               vectorEffect="non-scaling-stroke"
               opacity={open === null || open === i ? 1 : 0.35}
@@ -434,7 +434,7 @@ function BrainForm({
               y1={pos[a].y}
               x2={pos[b].x}
               y2={pos[b].y}
-              stroke="#f3eee2"
+              style={{ stroke: "var(--fg)" }}
               strokeWidth={1.5}
               strokeDasharray="6 6"
               vectorEffect="non-scaling-stroke"
@@ -451,14 +451,14 @@ function BrainForm({
             width: 170,
             height: 170,
             borderRadius: "50%",
-            background: "#ff7a4d",
-            color: "#17231c",
+            background: "var(--accent)",
+            color: "var(--on-accent)",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
             textAlign: "center",
-            boxShadow: "0 0 0 14px rgba(255,122,77,.15),0 0 0 30px rgba(255,122,77,.07)",
+            boxShadow: "0 0 0 14px rgb(255 122 77 / .15),0 0 0 30px rgb(255 122 77 / .07)",
           }}
         >
           <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: ".16em" }}>KEY 0</span>
@@ -490,9 +490,9 @@ function BrainForm({
                   gap: 12,
                   textAlign: "left",
                   font: "inherit",
-                  color: "#f3eee2",
-                  background: "#24372c",
-                  border: `1px solid ${isOpen ? "#ff7a4d" : "rgba(243,238,226,.3)"}`,
+                  color: "var(--fg)",
+                  background: "var(--surface)",
+                  border: `1px solid ${isOpen ? "var(--accent)" : "rgb(var(--fg-rgb) / .3)"}`,
                   borderRadius: 22,
                   padding: "14px 16px",
                   cursor: "pointer",
@@ -521,7 +521,7 @@ function BrainForm({
                         fontWeight: 700,
                         letterSpacing: ".14em",
                         textTransform: "uppercase",
-                        color: "#ff7a4d",
+                        color: "var(--accent-text)",
                       }}
                     >
                       {v.role}
@@ -536,14 +536,14 @@ function BrainForm({
                       flexDirection: "column",
                       gap: 10,
                       paddingTop: 12,
-                      borderTop: "1px solid rgba(243,238,226,.18)",
+                      borderTop: "1px solid rgb(var(--fg-rgb) / .18)",
                     }}
                   >
                     <span style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.3 }}>{v.head}</span>
-                    <span style={{ fontSize: 18, lineHeight: 1.5, color: "#e4e1d6" }}>
+                    <span style={{ fontSize: 18, lineHeight: 1.5, color: "var(--fg2)" }}>
                       <Marked text={v.text} markStyle={sideMark} />
                     </span>
-                    <span style={{ fontSize: 15, color: "#c9cdbf" }}>
+                    <span style={{ fontSize: 15, color: "var(--fg3)" }}>
                       {v.who} · {v.agree} people agree
                     </span>
                   </span>
@@ -553,8 +553,8 @@ function BrainForm({
                       alignSelf: "flex-start",
                       fontSize: 14,
                       fontWeight: 700,
-                      color: "#17231c",
-                      background: "#ff7a4d",
+                      color: "var(--on-accent)",
+                      background: "var(--accent)",
                       borderRadius: 999,
                       padding: "2px 10px",
                     }}

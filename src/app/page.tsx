@@ -32,13 +32,13 @@ const cover = (pos?: string, extra?: CSSProperties): CSSProperties => ({
   display: "block",
   ...extra,
 });
-const bodyCopy: CSSProperties = { fontSize: 21, color: "#e4e1d6", textWrap: "pretty" };
+const bodyCopy: CSSProperties = { fontSize: 21, color: "var(--fg2)", textWrap: "pretty" };
 const dlRow: CSSProperties = {
   display: "grid",
   gridTemplateColumns: "minmax(150px,200px) 1fr",
   gap: 16,
   padding: "18px 0",
-  borderTop: "1px solid rgba(243,238,226,.2)",
+  borderTop: "1px solid rgb(var(--fg-rgb) / .2)",
 };
 const dt: CSSProperties = { ...eyebrow, letterSpacing: ".14em", paddingTop: 3 };
 const dd: CSSProperties = { margin: 0, fontSize: 20 };
@@ -48,9 +48,9 @@ const stepCard: CSSProperties = {
   flexDirection: "column",
   gap: 16,
   padding: "32px 28px",
-  border: "1px solid rgba(243,238,226,.22)",
+  border: "1px solid rgb(var(--fg-rgb) / .22)",
   borderRadius: 24,
-  background: "rgba(243,238,226,.03)",
+  background: "rgb(var(--fg-rgb) / .03)",
 };
 const stepH3: CSSProperties = {
   margin: 0,
@@ -58,11 +58,11 @@ const stepH3: CSSProperties = {
   fontWeight: 500,
   fontSize: 34,
   lineHeight: 1.05,
-  color: "#ff7a4d",
+  color: "var(--accent-text)",
 };
-const stepP: CSSProperties = { margin: 0, fontSize: 19, color: "#e4e1d6" };
+const stepP: CSSProperties = { margin: 0, fontSize: 19, color: "var(--fg2)" };
 const stepLink: CSSProperties = { marginTop: "auto", display: "inline-flex", gap: 10, fontWeight: 700 };
-const nameP: CSSProperties = { margin: "16px 0 0", fontSize: 20, color: "#e4e1d6", textWrap: "pretty" };
+const nameP: CSSProperties = { margin: "16px 0 0", fontSize: 20, color: "var(--fg2)", textWrap: "pretty" };
 
 const STEPS = [
   {
@@ -123,7 +123,7 @@ export default function HomePage() {
               fontSize: "clamp(min(60px,15vw),8.4vw,128px)",
               lineHeight: 0.92,
               letterSpacing: "-.03em",
-              color: "#ff7a4d",
+              color: "var(--accent-text)",
               textWrap: "balance",
             }}
           >
@@ -137,8 +137,8 @@ export default function HomePage() {
         </div>
 
         <figure data-reveal="" style={{ margin: 0, justifySelf: "center", width: "100%", maxWidth: 520 }}>
-          <div style={{ padding: 14, border: "1px solid rgba(255,122,77,.6)", borderRadius: "50%" }}>
-            <div style={{ aspectRatio: "4/5", borderRadius: "50%", overflow: "hidden", background: "#24362b" }}>
+          <div style={{ padding: 14, border: "1px solid rgb(255 122 77 / .6)", borderRadius: "50%" }}>
+            <div style={{ aspectRatio: "4/5", borderRadius: "50%", overflow: "hidden", background: "var(--surface)" }}>
               <img
                 src={IMG + "pieter-bruegel-the-elder-the-tower-of-babel-vienna-google-art-project-.jpg"}
                 alt="Pieter Bruegel's painting The Tower of Babel: a vast unfinished spiral tower rising above a harbour town"
@@ -154,7 +154,7 @@ export default function HomePage() {
               justifyContent: "space-between",
               gap: 16,
               fontSize: 15,
-              color: "#c9cdbf",
+              color: "var(--fg3)",
             }}
           >
             <span style={{ letterSpacing: ".14em", textTransform: "uppercase", fontWeight: 700 }}>
@@ -193,10 +193,10 @@ export default function HomePage() {
       >
         {SITE_STATS.map((s) => (
           <div data-reveal="" key={s.label}>
-            <div style={{ fontFamily: SERIF, fontSize: "clamp(56px,6vw,84px)", lineHeight: 1, color: "#ff7a4d" }}>
+            <div style={{ fontFamily: SERIF, fontSize: "clamp(56px,6vw,84px)", lineHeight: 1, color: "var(--accent-text)" }}>
               {s.value}
             </div>
-            <div style={{ marginTop: 10, fontSize: 19, color: "#e4e1d6" }}>{s.label}</div>
+            <div style={{ marginTop: 10, fontSize: 19, color: "var(--fg2)" }}>{s.label}</div>
           </div>
         ))}
       </section>
@@ -218,7 +218,7 @@ export default function HomePage() {
       >
         <div data-reveal="" style={{ maxWidth: 500, width: "100%", justifySelf: "center" }}>
           <div
-            style={{ aspectRatio: "3/4", borderRadius: "999px 999px 0 0", overflow: "hidden", background: "#24362b" }}
+            style={{ aspectRatio: "3/4", borderRadius: "999px 999px 0 0", overflow: "hidden", background: "var(--surface)" }}
           >
             <img
               src={IMG + "johannes-vermeer-het-melkmeisje-google-art-project.jpg"}
@@ -227,7 +227,7 @@ export default function HomePage() {
               style={cover("50% 40%", { transition: "transform 1.6s ease" })}
             />
           </div>
-          <p style={{ margin: "14px 0 0", fontSize: 15, color: "#c9cdbf" }}>Johannes Vermeer, The Milkmaid, c. 1658</p>
+          <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--fg3)" }}>Johannes Vermeer, The Milkmaid, c. 1658</p>
         </div>
         <div data-reveal="">
           <p style={{ ...eyebrow, margin: "0 0 18px" }}>Featured topic · this week</p>
@@ -242,12 +242,12 @@ export default function HomePage() {
             style={{
               marginTop: 32,
               padding: "28px 30px",
-              background: "rgba(243,238,226,.06)",
-              border: "1px solid rgba(255,122,77,.45)",
+              background: "rgb(var(--fg-rgb) / .06)",
+              border: "1px solid rgb(255 122 77 / .45)",
               borderRadius: 20,
             }}
           >
-            <p style={{ ...eyebrow, margin: "0 0 10px", color: "#ff7a4d" }}>The hard truth</p>
+            <p style={{ ...eyebrow, margin: "0 0 10px", color: "var(--accent-text)" }}>The hard truth</p>
             <p style={{ margin: 0, fontSize: 25, lineHeight: 1.4, textWrap: "pretty" }}>
               <Marked text={featured.hardTruth.normal} markStyle={featuredMark} />
             </p>
@@ -261,10 +261,10 @@ export default function HomePage() {
               <dt style={dt}>Shared by</dt>
               <dd style={dd}>{featured.featured.sharedBy}</dd>
             </div>
-            <div style={{ ...dlRow, borderBottom: "1px solid rgba(243,238,226,.2)" }}>
+            <div style={{ ...dlRow, borderBottom: "1px solid rgb(var(--fg-rgb) / .2)" }}>
               <dt style={dt}>Key 0</dt>
               <dd style={dd}>
-                <span style={{ color: "#ff7a4d", fontWeight: 700 }}>{featured.featured.keyWord}</span> · the word
+                <span style={{ color: "var(--accent-text)", fontWeight: 700 }}>{featured.featured.keyWord}</span> · the word
                 every side uses
               </dd>
             </div>
@@ -299,7 +299,7 @@ export default function HomePage() {
             aspectRatio: "2/3",
             borderRadius: "50%",
             overflow: "hidden",
-            background: "#24362b",
+            background: "var(--surface)",
             alignSelf: "start",
           }}
         >
@@ -325,21 +325,21 @@ export default function HomePage() {
               fontStyle: "italic",
               fontSize: "clamp(26px,2.6vw,38px)",
               lineHeight: 1.25,
-              color: "#f3eee2",
+              color: "var(--fg)",
             }}
           >
             A professor isn&apos;t more, a fisherman isn&apos;t less.
           </p>
           <div
             aria-hidden="true"
-            style={{ margin: "34px auto 0", fontFamily: SERIF, fontSize: 56, lineHeight: 0.5, color: "#ff7a4d" }}
+            style={{ margin: "34px auto 0", fontFamily: SERIF, fontSize: 56, lineHeight: 0.5, color: "var(--accent-text)" }}
           >
             ~
           </div>
         </div>
         <div
           data-reveal=""
-          style={{ aspectRatio: "2/3", borderRadius: "50%", overflow: "hidden", background: "#24362b", alignSelf: "end" }}
+          style={{ aspectRatio: "2/3", borderRadius: "50%", overflow: "hidden", background: "var(--surface)", alignSelf: "end" }}
         >
           <img
             src={IMG + "johannes-vermeer-the-astronomer-1668.jpg"}
@@ -426,7 +426,7 @@ export default function HomePage() {
                   margin: "0 auto",
                   borderRadius: "50%",
                   overflow: "hidden",
-                  border: "1px solid rgba(255,122,77,.6)",
+                  border: "1px solid rgb(255 122 77 / .6)",
                   padding: 6,
                 }}
               >
@@ -530,11 +530,11 @@ export default function HomePage() {
                 key={s.title}
                 style={
                   s.highlight
-                    ? { ...stepCard, border: "1px solid rgba(255,122,77,.55)", background: "rgba(255,122,77,.08)" }
+                    ? { ...stepCard, border: "1px solid rgb(255 122 77 / .55)", background: "rgb(255 122 77 / .08)" }
                     : stepCard
                 }
               >
-                <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".16em", color: "#c9cdbf" }}>
+                <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".16em", color: "var(--fg3)" }}>
                   {`STEP ${String(i + 1).padStart(2, "0")}`}
                 </span>
                 <h3 style={stepH3}>{s.title}</h3>
@@ -565,17 +565,17 @@ function NameArticle(props: {
 }) {
   return (
     <article data-reveal="">
-      <div style={{ aspectRatio: "5/4", borderRadius: props.radius, overflow: "hidden", background: "#24362b" }}>
+      <div style={{ aspectRatio: "5/4", borderRadius: props.radius, overflow: "hidden", background: "var(--surface)" }}>
         <img src={props.img} alt={props.alt} style={cover(props.pos)} />
       </div>
       <div style={{ display: "flex", gap: 20, marginTop: 30 }}>
-        <span style={{ fontFamily: SERIF, fontSize: 34, lineHeight: 1, color: "#ff7a4d" }}>{props.num}</span>
+        <span style={{ fontFamily: SERIF, fontSize: 34, lineHeight: 1, color: "var(--accent-text)" }}>{props.num}</span>
         <div>
-          <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: 44, lineHeight: 1, color: "#f3eee2" }}>
+          <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: 44, lineHeight: 1, color: "var(--fg)" }}>
             {props.title}
           </h3>
           <p style={nameP}>{props.normal}</p>
-          <p style={{ margin: "14px 0 0", fontSize: 15, color: "#c9cdbf" }}>{props.credit}</p>
+          <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--fg3)" }}>{props.credit}</p>
         </div>
       </div>
     </article>

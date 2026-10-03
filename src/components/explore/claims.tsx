@@ -1,15 +1,21 @@
 import type { CSSProperties } from "react";
 import { CLAIM_LABELS, type ClaimKind } from "@/data/fitness";
 
-/** Badge colours per claim label (also used on the 3D faces). */
+/** Badge colours per claim label, as drawn on the 3D faces. */
 export const CLAIM_COLORS: Record<ClaimKind, { bg: string; fg: string }> = {
   "hard-truth": { bg: "#e0392b", fg: "#fff6ef" },
   popular: { bg: "#f3eee2", fg: "#17231c" },
   disputed: { bg: "#f2b134", fg: "#17231c" },
 };
 
+/** Page (HTML) badge colours; "Popular belief" swaps with the theme so it never blends into the page. */
+const CLAIM_CSS: Record<ClaimKind, { bg: string; fg: string }> = {
+  ...CLAIM_COLORS,
+  popular: { bg: "var(--fg)", fg: "var(--bg)" },
+};
+
 export function ClaimBadge({ kind, style }: { kind: ClaimKind; style?: CSSProperties }) {
-  const c = CLAIM_COLORS[kind];
+  const c = CLAIM_CSS[kind];
   return (
     <span
       title={CLAIM_LABELS[kind].explain}
@@ -42,7 +48,7 @@ export function ClaimLegend() {
           <dt>
             <ClaimBadge kind={k} />
           </dt>
-          <dd style={{ margin: 0, fontSize: 16, color: "#e4e1d6", minWidth: 0 }}>{CLAIM_LABELS[k].explain}</dd>
+          <dd style={{ margin: 0, fontSize: 16, color: "var(--fg2)", minWidth: 0 }}>{CLAIM_LABELS[k].explain}</dd>
         </div>
       ))}
     </dl>

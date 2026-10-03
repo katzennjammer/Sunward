@@ -10,9 +10,9 @@ const fieldLabel: CSSProperties = { display: "flex", flexDirection: "column", ga
 const fieldInput: CSSProperties = {
   font: "inherit",
   fontSize: 19,
-  color: "#17231c",
-  background: "#f3eee2",
-  border: 0,
+  color: "var(--field-fg)",
+  background: "var(--field-bg)",
+  border: "1px solid rgb(var(--fg-rgb) / .18)",
   borderRadius: 14,
   padding: "14px 16px",
   width: "100%",
@@ -21,8 +21,8 @@ const primaryBtn: CSSProperties = {
   font: "inherit",
   fontSize: 19,
   fontWeight: 700,
-  color: "#17231c",
-  background: "#ff7a4d",
+  color: "var(--on-accent)",
+  background: "var(--accent)",
   border: 0,
   borderRadius: 999,
   padding: "15px 26px",
@@ -30,9 +30,9 @@ const primaryBtn: CSSProperties = {
 };
 const ghostBtn: CSSProperties = {
   ...primaryBtn,
-  color: "#f3eee2",
+  color: "var(--fg)",
   background: "transparent",
-  border: "1px solid rgba(243,238,226,.45)",
+  border: "1px solid rgb(var(--fg-rgb) / .45)",
   padding: "14px 24px",
 };
 
@@ -48,7 +48,7 @@ export function CreateTopicLink({
   style?: CSSProperties;
 }) {
   return (
-    <span style={{ fontSize: 17, color: tone === "light" ? "#3d4138" : "#c9cdbf", ...style }}>
+    <span style={{ fontSize: 17, color: tone === "light" ? "#3d4138" : "var(--fg3)", ...style }}>
       Not what you meant?{" "}
       <button
         type="button"
@@ -58,7 +58,7 @@ export function CreateTopicLink({
         style={{
           font: "inherit",
           fontWeight: 700,
-          color: tone === "light" ? "#b23d12" : "#ff7a4d",
+          color: tone === "light" ? "#b23d12" : "var(--accent-text)",
           background: "none",
           border: 0,
           padding: 0,
@@ -188,9 +188,9 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
           width: "100%",
           maxWidth: 520,
           margin: "auto",
-          background: "#22332a",
-          color: "#f3eee2",
-          border: "1px solid rgba(243,238,226,.25)",
+          background: "var(--surface)",
+          color: "var(--fg)",
+          border: "1px solid rgb(var(--fg-rgb) / .25)",
           borderRadius: 28,
           padding: "clamp(24px,5vw,40px) clamp(18px,5vw,36px)",
           boxShadow: "0 30px 80px rgba(0,0,0,.5)",
@@ -207,7 +207,7 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
               fontWeight: 500,
               fontSize: "clamp(32px,7vw,44px)",
               lineHeight: 1,
-              color: "#ff7a4d",
+              color: "var(--accent-text)",
               outline: "none",
             }}
           >
@@ -222,9 +222,9 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
               font: "inherit",
               fontSize: 28,
               lineHeight: 1,
-              color: "#f3eee2",
+              color: "var(--fg)",
               background: "transparent",
-              border: "1px solid rgba(243,238,226,.35)",
+              border: "1px solid rgb(var(--fg-rgb) / .35)",
               borderRadius: "50%",
               width: 48,
               height: 48,
@@ -238,8 +238,8 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
         {done ? (
           <div role="status">
             <p style={{ margin: "22px 0 0", fontSize: 22, lineHeight: 1.35 }}>“{done.question}”</p>
-            {done.description && <p style={{ margin: "10px 0 0", fontSize: 17, color: "#e4e1d6" }}>{done.description}</p>}
-            <p style={{ margin: "18px 0 0", fontSize: 16, color: "#c9cdbf" }}>
+            {done.description && <p style={{ margin: "10px 0 0", fontSize: 17, color: "var(--fg2)" }}>{done.description}</p>}
+            <p style={{ margin: "18px 0 0", fontSize: 16, color: "var(--fg3)" }}>
               Thanks! Your topic is saved on this page only for now, because there is no database yet. It will be
               gone when you reload. {created.list.length > 0 ? `Topics you created this visit: ${created.list.length}.` : ""}
             </p>
@@ -281,13 +281,13 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
               />
             </label>
             {error && (
-              <p id={`${id}-err`} role="alert" style={{ margin: "-8px 0 0", fontSize: 16, color: "#ffb199" }}>
+              <p id={`${id}-err`} role="alert" style={{ margin: "-8px 0 0", fontSize: 16, color: "var(--error-text)" }}>
                 {error}
               </p>
             )}
             <label style={fieldLabel}>
               <span>
-                Description <span style={{ color: "#c9cdbf" }}>(optional)</span>
+                Description <span style={{ color: "var(--fg3)" }}>(optional)</span>
               </span>
               <textarea
                 value={description}

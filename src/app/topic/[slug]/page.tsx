@@ -31,7 +31,7 @@ const truthP: CSSProperties = {
   lineHeight: 1.2,
   textWrap: "pretty",
 };
-const statNum: CSSProperties = { fontFamily: SERIF, fontSize: 34, color: "#f3eee2", fontWeight: 500 };
+const statNum: CSSProperties = { fontFamily: SERIF, fontSize: 34, color: "var(--fg)", fontWeight: 500 };
 const topicH1: CSSProperties = {
   margin: 0,
   fontFamily: SERIF,
@@ -39,7 +39,7 @@ const topicH1: CSSProperties = {
   fontSize: "clamp(54px,7vw,112px)",
   lineHeight: 0.94,
   letterSpacing: "-.03em",
-  color: "#ff7a4d",
+  color: "var(--accent-text)",
   textWrap: "balance",
 };
 
@@ -62,13 +62,13 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
 
       <nav
         aria-label="Breadcrumb"
-        style={{ padding: "28px 0 0", fontSize: 17, color: "#c9cdbf", display: "flex", gap: 10, flexWrap: "wrap" }}
+        style={{ padding: "28px 0 0", fontSize: 17, color: "var(--fg3)", display: "flex", gap: 10, flexWrap: "wrap" }}
       >
         <Link href="/#topics">Topics</Link>
         <span aria-hidden="true">/</span>
         <span>{topic.category}</span>
         <span aria-hidden="true">/</span>
-        <span style={{ color: "#f3eee2" }}>{topic.title}</span>
+        <span style={{ color: "var(--fg)" }}>{topic.title}</span>
       </nav>
 
       <section aria-labelledby="t-title" style={{ padding: "36px 0 56px" }}>
@@ -79,7 +79,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
             {`${topic.title} `}
             <span style={tilde}>~</span>
           </h1>
-          <div style={{ display: "flex", gap: 28, fontSize: 18, color: "#e4e1d6" }}>
+          <div style={{ display: "flex", gap: 28, fontSize: 18, color: "var(--fg2)" }}>
             <span>
               <strong style={statNum}>{topic.viewpoints}</strong> viewpoints
             </span>
@@ -103,8 +103,8 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
             gap: "28px 48px",
             alignItems: "center",
             padding: "clamp(28px,4vw,48px)",
-            background: "#f3eee2",
-            color: "#17231c",
+            background: "var(--inv-bg)",
+            color: "var(--inv-fg)",
             borderRadius: 32,
           }}
         >
@@ -117,7 +117,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
                 fontWeight: 700,
                 letterSpacing: ".16em",
                 textTransform: "uppercase",
-                color: "#a33a12",
+                color: "var(--inv-accent)",
               }}
             >
               {topic.hardTruth.label}
@@ -135,7 +135,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
                   justifyContent: "space-between",
                   gap: 16,
                   padding: "14px 0",
-                  ...(i < rows.length - 1 ? { borderBottom: "1px solid rgba(23,35,28,.18)" } : null),
+                  ...(i < rows.length - 1 ? { borderBottom: "1px solid rgb(var(--inv-fg-rgb) / .18)" } : null),
                 }}
               >
                 <dt style={{ fontWeight: 700 }}>{row.term}</dt>
@@ -165,13 +165,13 @@ function ExploreTopicPage({ topic }: { topic: ExploreTopic }) {
 
       <nav
         aria-label="Breadcrumb"
-        style={{ padding: "28px 0 0", fontSize: 17, color: "#c9cdbf", display: "flex", gap: 10, flexWrap: "wrap" }}
+        style={{ padding: "28px 0 0", fontSize: 17, color: "var(--fg3)", display: "flex", gap: 10, flexWrap: "wrap" }}
       >
         <Link href="/#topics">Topics</Link>
         <span aria-hidden="true">/</span>
         <span>{summary?.health ? "Health" : "Topics"}</span>
         <span aria-hidden="true">/</span>
-        <span style={{ color: "#f3eee2" }}>{topic.title}</span>
+        <span style={{ color: "var(--fg)" }}>{topic.title}</span>
       </nav>
 
       <section aria-labelledby="t-title" style={{ padding: "36px 0 40px" }}>
@@ -213,13 +213,13 @@ function ShareCta({ href }: { href: string }) {
           fontWeight: 500,
           fontSize: "clamp(44px,5vw,76px)",
           lineHeight: 1,
-          color: "#ff7a4d",
+          color: "var(--accent-text)",
         }}
       >
         Know something about this? <span style={tilde}>~</span>
       </h2>
       <div>
-        <p style={{ margin: 0, fontSize: 21, color: "#e4e1d6" }}>
+        <p style={{ margin: 0, fontSize: 21, color: "var(--fg2)" }}>
           Your experience counts as much as anyone&apos;s. Add your side and explain why you think so.
         </p>
         <Link
@@ -230,8 +230,8 @@ function ShareCta({ href }: { href: string }) {
             marginTop: 24,
             fontSize: 19,
             fontWeight: 700,
-            color: "#17231c",
-            background: "#ff7a4d",
+            color: "var(--on-accent)",
+            background: "var(--accent)",
             borderRadius: 999,
             padding: "16px 28px",
           }}

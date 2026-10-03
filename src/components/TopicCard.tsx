@@ -11,9 +11,9 @@ export function TopicCard({ topic, index }: { topic: TopicCardItem; index: numbe
       data-reveal=""
       href={topicHref(topic.slug)}
       className="hv-color"
-      style={{ display: "block", color: "#f3eee2" }}
+      style={{ display: "block", color: "var(--fg)" }}
     >
-      <div style={{ aspectRatio: "3/4", borderRadius: RADIUS[topic.shape], overflow: "hidden", background: "#24362b" }}>
+      <div style={{ aspectRatio: "3/4", borderRadius: RADIUS[topic.shape], overflow: "hidden", background: "var(--surface)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- plain <img> keeps the design's exact sizing/hover */}
         <img
           src={topic.img}
@@ -30,12 +30,12 @@ export function TopicCard({ topic, index }: { topic: TopicCardItem; index: numbe
         />
       </div>
       <div style={{ display: "flex", gap: 16, marginTop: 22 }}>
-        <span style={{ fontFamily: SERIF, fontSize: 28, lineHeight: 1.1, color: "#ff7a4d" }}>
+        <span style={{ fontFamily: SERIF, fontSize: 28, lineHeight: 1.1, color: "var(--accent-text)" }}>
           {String(index + 1).padStart(2, "0")}
         </span>
         <div>
           <div style={{ fontSize: 23, lineHeight: 1.3 }}>{topic.title}</div>
-          <div style={{ marginTop: 6, fontSize: 17, color: "#c9cdbf" }}>{`${topic.viewpoints} viewpoints`}</div>
+          <div style={{ marginTop: 6, fontSize: 17, color: "var(--fg3)" }}>{`${topic.viewpoints} viewpoints`}</div>
         </div>
       </div>
     </Link>
@@ -54,14 +54,14 @@ export function TopicRow({ slug, title }: { slug: string; title: string }) {
         flexDirection: "column",
         gap: 10,
         padding: "26px 0",
-        borderTop: "1px solid rgba(243,238,226,.25)",
-        color: "#f3eee2",
+        borderTop: "1px solid rgb(var(--fg-rgb) / .25)",
+        color: "var(--fg)",
       }}
     >
-      <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".16em", color: "#c9cdbf" }}>TOPIC</span>
+      <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".16em", color: "var(--fg3)" }}>TOPIC</span>
       <span style={{ display: "flex", justifyContent: "space-between", gap: 16, fontSize: 26, lineHeight: 1.25 }}>
         {`${title} `}
-        <span aria-hidden="true" style={{ color: "#ff7a4d" }}>
+        <span aria-hidden="true" style={{ color: "var(--accent-text)" }}>
           →
         </span>
       </span>

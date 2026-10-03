@@ -16,10 +16,10 @@ export function SearchQueryNote() {
       style={{
         margin: "20px 0 0",
         padding: "14px 20px",
-        border: "1px solid rgba(243,238,226,.25)",
+        border: "1px solid rgb(var(--fg-rgb) / .25)",
         borderRadius: 18,
         fontSize: 17,
-        color: "#e4e1d6",
+        color: "var(--fg2)",
         overflowWrap: "anywhere",
       }}
     >

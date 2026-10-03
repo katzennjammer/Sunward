@@ -14,23 +14,23 @@ import { SERIF, eyebrow, tilde } from "@/lib/styles";
 
 const field: CSSProperties = { display: "flex", flexDirection: "column", gap: 10 };
 const label: CSSProperties = { fontSize: 19, fontWeight: 700 };
-const help: CSSProperties = { fontSize: 17, color: "#c9cdbf" };
+const help: CSSProperties = { fontSize: 17, color: "var(--fg3)" };
 const input = (border: string): CSSProperties => ({
   font: "inherit",
   fontSize: 20,
-  color: "#17231c",
-  background: "#f3eee2",
+  color: "var(--field-fg)",
+  background: "var(--field-bg)",
   border: `2px solid ${border}`,
   borderRadius: 16,
   padding: "16px 18px",
 });
-const intro: CSSProperties = { margin: "24px 0 0", maxWidth: 580, fontSize: 21, color: "#e4e1d6" };
-const tipNum: CSSProperties = { fontFamily: SERIF, fontSize: 28, lineHeight: 1.1, color: "#ff7a4d" };
+const intro: CSSProperties = { margin: "24px 0 0", maxWidth: 580, fontSize: 21, color: "var(--fg2)" };
+const tipNum: CSSProperties = { fontFamily: SERIF, fontSize: 28, lineHeight: 1.1, color: "var(--accent-text)" };
 const tipRow: CSSProperties = {
   display: "flex",
   gap: 18,
   padding: "18px 0",
-  borderBottom: "1px solid rgba(243,238,226,.18)",
+  borderBottom: "1px solid rgb(var(--fg-rgb) / .18)",
 };
 
 export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTopic?: string; openSignin: boolean }) {
@@ -84,7 +84,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
           cta={pending ? "Sign in and share" : "Sign in"}
           intro={
             pending ? (
-              <p style={{ margin: "16px 0 0", fontSize: 19, color: "#e4e1d6" }}>
+              <p style={{ margin: "16px 0 0", fontSize: 19, color: "var(--fg2)" }}>
                 Your viewpoint is ready. Sign in so readers know a real person shared it. We only show your first name
                 and the “I am a…” label.
               </p>
@@ -116,7 +116,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                 fontSize: "clamp(54px,7vw,104px)",
                 lineHeight: 0.94,
                 letterSpacing: "-.03em",
-                color: "#ff7a4d",
+                color: "var(--accent-text)",
               }}
             >
               Share a viewpoint <span style={tilde}>~</span>
@@ -162,13 +162,13 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                   aria-describedby="f-view-help"
                   aria-invalid={!!viewErr}
                   placeholder="e.g. Small plates and long walks."
-                  style={input(viewErr ? "#ff7a4d" : "transparent")}
+                  style={input(viewErr ? "var(--accent)" : "rgb(var(--fg-rgb) / .14)")}
                 />
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 16 }}>
-                  <span role="alert" style={{ color: "#ffa27f", fontWeight: 700 }}>
+                  <span role="alert" style={{ color: "var(--error-text)", fontWeight: 700 }}>
                     {viewErr}
                   </span>
-                  <span style={{ color: "#c9cdbf" }}>{view.length} / 140</span>
+                  <span style={{ color: "var(--fg3)" }}>{view.length} / 140</span>
                 </div>
               </div>
               <div style={field}>
@@ -186,15 +186,15 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                   aria-describedby="f-exp-help"
                   aria-invalid={!!expErr}
                   placeholder="e.g. We walked to the market every morning and ate from small plates…"
-                  style={{ ...input(expErr ? "#ff7a4d" : "transparent"), lineHeight: 1.5, resize: "vertical" }}
+                  style={{ ...input(expErr ? "var(--accent)" : "rgb(var(--fg-rgb) / .14)"), lineHeight: 1.5, resize: "vertical" }}
                 ></textarea>
-                <span role="alert" style={{ fontSize: 16, color: "#ffa27f", fontWeight: 700 }}>
+                <span role="alert" style={{ fontSize: 16, color: "var(--error-text)", fontWeight: 700 }}>
                   {expErr}
                 </span>
               </div>
               <div style={field}>
                 <label htmlFor="f-src" style={label}>
-                  Source <span style={{ fontWeight: 400, color: "#c9cdbf" }}>(optional)</span>
+                  Source <span style={{ fontWeight: 400, color: "var(--fg3)" }}>(optional)</span>
                 </label>
                 <input
                   id="f-src"
@@ -208,7 +208,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                 style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 14 }}
               >
                 <legend style={{ padding: 0, marginBottom: 14, fontSize: 19, fontWeight: 700 }}>
-                  I am a… <span style={{ fontWeight: 400, color: "#c9cdbf" }}>(optional)</span>
+                  I am a… <span style={{ fontWeight: 400, color: "var(--fg3)" }}>(optional)</span>
                 </legend>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                   {ROLES.map((r) => {
@@ -225,9 +225,9 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                           borderRadius: 999,
                           padding: "11px 20px",
                           cursor: "pointer",
-                          border: `1px solid ${on ? "#ff7a4d" : "rgba(243,238,226,.4)"}`,
-                          background: on ? "#ff7a4d" : "transparent",
-                          color: on ? "#17231c" : "#f3eee2",
+                          border: `1px solid ${on ? "var(--accent)" : "rgb(var(--fg-rgb) / .4)"}`,
+                          background: on ? "var(--accent)" : "transparent",
+                          color: on ? "var(--on-accent)" : "var(--fg)",
                           fontWeight: on ? 700 : 400,
                         }}
                       >
@@ -245,8 +245,8 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                     font: "inherit",
                     fontSize: 20,
                     fontWeight: 700,
-                    color: "#17231c",
-                    background: "#ff7a4d",
+                    color: "var(--on-accent)",
+                    background: "var(--accent)",
                     border: 0,
                     borderRadius: 999,
                     padding: "18px 34px",
@@ -255,7 +255,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                 >
                   Share my viewpoint →
                 </button>
-                <span style={{ fontSize: 17, color: "#c9cdbf" }}>
+                <span style={{ fontSize: 17, color: "var(--fg3)" }}>
                   {user ? "Sharing as " + user.name : "You will be asked to sign in at the end."}
                 </span>
               </div>
@@ -269,7 +269,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                   aspectRatio: "3/4",
                   borderRadius: "999px 999px 0 0",
                   overflow: "hidden",
-                  background: "#24362b",
+                  background: "var(--surface)",
                 }}
               >
                 <img
@@ -278,7 +278,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                   style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 50%", display: "block" }}
                 />
               </div>
-              <p style={{ margin: "12px 0 0", fontSize: 15, color: "#c9cdbf" }}>
+              <p style={{ margin: "12px 0 0", fontSize: 15, color: "var(--fg3)" }}>
                 Jean-François Millet, The Angelus, 1857–59
               </p>
             </div>
@@ -313,7 +313,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
               margin: "0 auto 40px",
               borderRadius: "50%",
               overflow: "hidden",
-              border: "1px solid rgba(255,122,77,.6)",
+              border: "1px solid rgb(255 122 77 / .6)",
               padding: 8,
             }}
           >
@@ -337,12 +337,12 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
               fontWeight: 500,
               fontSize: "clamp(54px,7vw,100px)",
               lineHeight: 0.95,
-              color: "#ff7a4d",
+              color: "var(--accent-text)",
             }}
           >
             Thank you <span style={tilde}>~</span>
           </h1>
-          <p style={{ margin: "26px 0 0", fontSize: 22, color: "#e4e1d6" }}>
+          <p style={{ margin: "26px 0 0", fontSize: 22, color: "var(--fg2)" }}>
             Your viewpoint is now one side of “{topic}”. Others can read it, agree with it, and add their own.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 16, marginTop: 38 }}>
@@ -352,8 +352,8 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
               style={{
                 fontSize: 19,
                 fontWeight: 700,
-                color: "#17231c",
-                background: "#ff7a4d",
+                color: "var(--on-accent)",
+                background: "var(--accent)",
                 borderRadius: 999,
                 padding: "16px 28px",
               }}
@@ -373,9 +373,9 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                 font: "inherit",
                 fontSize: 19,
                 fontWeight: 700,
-                color: "#f3eee2",
+                color: "var(--fg)",
                 background: "transparent",
-                border: "1px solid rgba(243,238,226,.45)",
+                border: "1px solid rgb(var(--fg-rgb) / .45)",
                 borderRadius: 999,
                 padding: "15px 27px",
                 cursor: "pointer",

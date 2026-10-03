@@ -55,7 +55,8 @@ export function HeroSearch() {
           style={{
             display: "flex",
             alignItems: "center",
-            background: "#f3eee2",
+            background: "var(--field-bg)",
+            border: "1px solid rgb(var(--fg-rgb) / .14)",
             borderRadius: 999,
             padding: "8px 8px 8px 28px",
             boxShadow: "0 20px 60px rgba(0,0,0,.25)",
@@ -76,7 +77,7 @@ export function HeroSearch() {
               background: "transparent",
               font: "inherit",
               fontSize: 22,
-              color: "#17231c",
+              color: "var(--field-fg)",
               padding: "14px 0",
             }}
           />
@@ -88,8 +89,8 @@ export function HeroSearch() {
               font: "inherit",
               fontSize: 19,
               fontWeight: 700,
-              color: "#17231c",
-              background: "#ff7a4d",
+              color: "var(--on-accent)",
+              background: "var(--accent)",
               border: 0,
               borderRadius: 999,
               padding: "16px 28px",
@@ -111,7 +112,8 @@ export function HeroSearch() {
               margin: 0,
               padding: 8,
               listStyle: "none",
-              background: "#f3eee2",
+              background: "var(--field-bg)",
+              border: "1px solid rgb(var(--fg-rgb) / .14)",
               borderRadius: 24,
               boxShadow: "0 20px 60px rgba(0,0,0,.35)",
             }}
@@ -128,7 +130,7 @@ export function HeroSearch() {
                     gap: 16,
                     padding: "14px 20px",
                     borderRadius: 16,
-                    color: "#17231c",
+                    color: "var(--field-fg)",
                     fontSize: 19,
                   }}
                 >
@@ -153,7 +155,7 @@ export function HeroSearch() {
       </form>
       {createOpen && <CreateTopicDialog query={q} created={created} onClose={() => setCreateOpen(false)} />}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 18 }}>
-        <span style={{ fontSize: 17, color: "#c9cdbf" }}>Try:</span>
+        <span style={{ fontSize: 17, color: "var(--fg3)" }}>Try:</span>
         {examples.map((e) => (
           <Link
             key={e.slug}
@@ -161,8 +163,8 @@ export function HeroSearch() {
             className="hv-outline"
             style={{
               fontSize: 17,
-              color: "#f3eee2",
-              border: "1px solid rgba(243,238,226,.35)",
+              color: "var(--fg)",
+              border: "1px solid rgb(var(--fg-rgb) / .35)",
               borderRadius: 999,
               padding: "7px 16px",
             }}

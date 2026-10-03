@@ -41,6 +41,7 @@ export type SceneProps = {
   hovered: number;
   selected: number;
   reducedMotion: boolean;
+  theme: "light" | "dark";
   apiRef: RefObject<SceneApi | null>;
   /** Answer under the pointer (-1 for none) and where the pointer is. */
   onHover: (answer: number, clientX: number, clientY: number) => void;
@@ -51,17 +52,54 @@ export type SceneProps = {
 
 /* --------------------------------------------------------------- colours */
 
-const FACE_BG = "#22352b";
 const col = (hex: string) => new THREE.Color(hex);
-const C = {
-  line: col("#c9c4b3"),
-  dim: col("#46594c"),
-  key0: col("#ff9d8a"),
-  hover: col("#ffd166"),
-  selected: col("#ff7a4d"),
-  truth: col("#e0392b"),
-  truthOn: col("#ff2d1f"),
+
+/** Scene colours per theme. Canvas textures and WebGL can't read CSS variables, so they live here. */
+const PALETTES = {
+  dark: {
+    stage: "#18251d",
+    face: "#22352b",
+    band: "rgba(0,0,0,.22)",
+    bandLine: "rgba(255,122,77,.55)",
+    number: "#ff7a4d",
+    name: "#f3eee2",
+    meta: "#c9cdbf",
+    frame: "rgba(243,238,226,.22)",
+    cap: "#1b2b22",
+    capTitle: "#ff7a4d",
+    popularPill: { bg: "#f3eee2", fg: "#17231c" },
+    outlineOpacity: 0.6,
+    line: col("#c9c4b3"),
+    dim: col("#46594c"),
+    key0: col("#ff9d8a"),
+    hover: col("#ffd166"),
+    selected: col("#ff7a4d"),
+    truth: col("#e0392b"),
+    truthOn: col("#ff2d1f"),
+  },
+  light: {
+    stage: "#ebe4d4",
+    face: "#fbf7ee",
+    band: "rgba(23,35,28,.06)",
+    bandLine: "rgba(255,122,77,.8)",
+    number: "#b4431a",
+    name: "#17231c",
+    meta: "#4d5a50",
+    frame: "rgba(23,35,28,.22)",
+    cap: "#f1ead9",
+    capTitle: "#b4431a",
+    popularPill: { bg: "#17231c", fg: "#f3eee2" },
+    outlineOpacity: 0.85,
+    line: col("#3f5a4a"),
+    dim: col("#d3d6ca"),
+    key0: col("#c94a35"),
+    hover: col("#d98e00"),
+    selected: col("#ff6a33"),
+    truth: col("#d42a1c"),
+    truthOn: col("#ff2d1f"),
+  },
 };
+type Palette = (typeof PALETTES)["dark"];
 
 const LIFT = { line: 0.002, truth: 0.004, overlay: 0.006 };
 const FOV = 35;
@@ -153,9 +191,10 @@ function buildTruthGeometry(layout: Layout, widthScale: number, lift: number) {
   return toGeometry(r, false);
 }
 
-type PaintState = { showTruth: boolean; hovered: number; selected: number };
+type PaintState = { showTruth: boolean; hovered: number; selected: number; pal: Palette };
 
 function answerColor(i: number, key0: Uint8Array, st: PaintState) {
+  const C = st.pal;
   if (i === st.hovered) return C.hover;
   if (i === st.selected) return C.selected;
   return st.showTruth ? (key0[i] ? C.key0 : C.dim) : C.line;
@@ -187,7 +226,7 @@ function paintAnswers(
     if (prev) attr.addUpdateRange(start[i] * 3, (start[i + 1] - start[i]) * 3);
   };
   attr.clearUpdateRanges();
-  if (prev && prev.showTruth === st.showTruth) {
+  if (prev && prev.showTruth === st.showTruth && prev.pal === st.pal) {
     new Set([prev.hovered, prev.selected, st.hovered, st.selected]).forEach(paint);
   } else {
     for (let i = 0; i < n; i++) paint(i);
@@ -230,7 +269,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-function faceTexture(face: Face, info: FaceInfo, index: number, maxAniso: number): THREE.CanvasTexture {
+function faceTexture(face: Face, info: FaceInfo, index: number, maxAniso: number, P: Palette): THREE.CanvasTexture {
   const scale = 1000 / Math.max(face.width, face.height);
   const W = Math.round(face.width * scale);
   const H = Math.round(face.height * scale);
@@ -238,25 +277,25 @@ function faceTexture(face: Face, info: FaceInfo, index: number, maxAniso: number
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = FACE_BG;
+  ctx.fillStyle = P.face;
   ctx.fillRect(0, 0, W, H);
 
   // Header band (canvas y grows downwards; face y grows upwards).
   const headerH = (face.header.y1 - face.header.y0) * scale;
-  ctx.fillStyle = "rgba(0,0,0,.22)";
+  ctx.fillStyle = P.band;
   ctx.fillRect(0, 0, W, headerH);
-  ctx.fillStyle = "rgba(255,122,77,.55)";
+  ctx.fillStyle = P.bandLine;
   ctx.fillRect(0, headerH - 3, W, 3);
 
   const pad = Math.round(W * 0.05);
   const u = Math.min(headerH / 150, W / 480); // type scale follows the band size
   ctx.textBaseline = "top";
-  ctx.fillStyle = "#ff7a4d";
+  ctx.fillStyle = P.number;
   ctx.font = `${Math.round(40 * u)}px ${SERIF_FONT}`;
   ctx.fillText(String(index + 1).padStart(2, "0"), pad, pad * 0.8);
 
   // Claim pill, top right.
-  const claim = CLAIM_COLORS[info.claim];
+  const claim = info.claim === "popular" ? P.popularPill : CLAIM_COLORS[info.claim];
   ctx.font = `700 ${Math.round(19 * u)}px ${SANS_FONT}`;
   const label = info.claimLabel.toUpperCase();
   const tw = ctx.measureText(label).width;
@@ -271,7 +310,7 @@ function faceTexture(face: Face, info: FaceInfo, index: number, maxAniso: number
 
   // Group name, wrapped.
   ctx.textBaseline = "top";
-  ctx.fillStyle = "#f3eee2";
+  ctx.fillStyle = P.name;
   const nameSize = Math.round(42 * u);
   ctx.font = `${nameSize}px ${SERIF_FONT}`;
   const lines = wrap(ctx, info.name, W - pad * 2, 2);
@@ -280,12 +319,12 @@ function faceTexture(face: Face, info: FaceInfo, index: number, maxAniso: number
     ctx.fillText(l, pad, y);
     y += nameSize * 1.05;
   }
-  ctx.fillStyle = "#c9cdbf";
+  ctx.fillStyle = P.meta;
   ctx.font = `${Math.round(21 * u)}px ${SANS_FONT}`;
   ctx.fillText(`${info.count.toLocaleString("en-US")} people · ${Math.round(info.pct)}%`, pad, y + 6 * u);
 
   // Thin frame around the face.
-  ctx.strokeStyle = "rgba(243,238,226,.22)";
+  ctx.strokeStyle = P.frame;
   ctx.lineWidth = 4;
   ctx.strokeRect(2, 2, W - 4, H - 4);
 
@@ -295,19 +334,19 @@ function faceTexture(face: Face, info: FaceInfo, index: number, maxAniso: number
   return tex;
 }
 
-function capTexture(title: string, maxAniso: number): THREE.CanvasTexture {
+function capTexture(title: string, maxAniso: number, P: Palette): THREE.CanvasTexture {
   const S = 1024;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = S;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#1b2b22";
+  ctx.fillStyle = P.cap;
   ctx.fillRect(0, 0, S, S);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#c9cdbf";
+  ctx.fillStyle = P.meta;
   ctx.font = `700 34px ${SANS_FONT}`;
   ctx.fillText("T O P I C", S / 2, S * 0.36);
-  ctx.fillStyle = "#ff7a4d";
+  ctx.fillStyle = P.capTitle;
   ctx.font = `86px ${SERIF_FONT}`;
   const lines = wrap(ctx, title, S * 0.62, 3);
   lines.forEach((l, i) => ctx.fillText(l, S / 2, S * 0.5 + (i - (lines.length - 1) / 2) * 96));
@@ -359,12 +398,14 @@ function Shape3D({
   hovered,
   selected,
   faceMeshes,
-}: Pick<SceneProps, "layout" | "topicTitle" | "faces" | "key0" | "showTruth" | "hovered" | "selected"> & {
+  theme,
+}: Pick<SceneProps, "layout" | "topicTitle" | "faces" | "key0" | "showTruth" | "hovered" | "selected" | "theme"> & {
   faceMeshes: RefObject<THREE.Mesh[]>;
 }) {
   const invalidate = useThree((s) => s.invalidate);
   const gl = useThree((s) => s.gl);
   const fontsReady = useFontsReady();
+  const P = PALETTES[theme];
   const shape = layout.shape;
 
   const answers = useMemo(() => buildAnswerGeometry(layout), [layout]);
@@ -385,20 +426,20 @@ function Shape3D({
     void fontsReady;
     const aniso = gl.capabilities.getMaxAnisotropy();
     return {
-      faces: shape.faces.map((f, i) => faceTexture(f, faces[i], i, aniso)),
-      cap: shape.caps ? capTexture(topicTitle, aniso) : null,
+      faces: shape.faces.map((f, i) => faceTexture(f, faces[i], i, aniso, P)),
+      cap: shape.caps ? capTexture(topicTitle, aniso, P) : null,
     };
-  }, [shape, faces, topicTitle, gl, fontsReady]);
+  }, [shape, faces, topicTitle, gl, fontsReady, P]);
 
   // What the colour buffer currently shows, so hover changes only repaint two answers.
   const painted = useRef<{ geometry: THREE.BufferGeometry; st: PaintState } | null>(null);
   useEffect(() => {
-    const st = { showTruth, hovered, selected };
+    const st = { showTruth, hovered, selected, pal: P };
     const prev = painted.current?.geometry === answers.geometry ? painted.current.st : null;
     paintAnswers(answers.geometry, answers.start, key0, st, prev);
     painted.current = { geometry: answers.geometry, st };
     invalidate();
-  }, [answers, key0, showTruth, hovered, selected, invalidate]);
+  }, [answers, key0, showTruth, hovered, selected, P, invalidate]);
 
   // Free GPU memory when the data or shape changes.
   useEffect(() => () => answers.geometry.dispose(), [answers]);
@@ -445,18 +486,18 @@ function Shape3D({
         <meshLambertMaterial vertexColors />
       </mesh>
       <mesh geometry={truthHalo} visible={showTruth}>
-        <meshBasicMaterial color={C.truthOn} transparent opacity={0.28} depthWrite={false} />
+        <meshBasicMaterial color={P.truthOn} transparent opacity={0.28} depthWrite={false} />
       </mesh>
       <mesh geometry={truthCore}>
-        <meshBasicMaterial color={showTruth ? C.truthOn : C.truth} />
+        <meshBasicMaterial color={showTruth ? P.truthOn : P.truth} />
       </mesh>
       {overlay && (
         <mesh geometry={overlay}>
-          <meshBasicMaterial color={hoverIsSelected || hovered < 0 ? C.selected : C.hover} />
+          <meshBasicMaterial color={hoverIsSelected || hovered < 0 ? P.selected : P.hover} />
         </mesh>
       )}
       <lineSegments geometry={outline}>
-        <lineBasicMaterial color="#ff7a4d" transparent opacity={0.6} />
+        <lineBasicMaterial color="#ff7a4d" transparent opacity={P.outlineOpacity} />
       </lineSegments>
     </>
   );
@@ -795,13 +836,13 @@ export default function ExploreScene(props: SceneProps) {
       camera={{ fov: FOV, position: [0, 0, 7], near: 0.1, far: 30 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       fallback={
-        <p style={{ padding: 24, color: "#e4e1d6" }}>
+        <p style={{ padding: 24, color: "var(--fg2)" }}>
           Your browser can&apos;t show the 3D view (WebGL is off). You can still browse every group in the panel.
         </p>
       }
       style={{ position: "absolute", inset: 0 }}
     >
-      <color attach="background" args={["#18251d"]} />
+      <color attach="background" args={[PALETTES[props.theme].stage]} />
       <ambientLight intensity={1.9} />
       <directionalLight position={[2.5, 3.5, 6]} intensity={1.5} />
       <group ref={root}>
@@ -813,6 +854,7 @@ export default function ExploreScene(props: SceneProps) {
           showTruth={props.showTruth}
           hovered={props.hovered}
           selected={props.selected}
+          theme={props.theme}
           faceMeshes={faceMeshes}
         />
       </group>

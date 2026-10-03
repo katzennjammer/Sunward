@@ -8,13 +8,13 @@ const fieldLabel: CSSProperties = { display: "flex", flexDirection: "column", ga
 const fieldInput: CSSProperties = {
   font: "inherit",
   fontSize: 19,
-  color: "#17231c",
-  background: "#f3eee2",
-  border: 0,
+  color: "var(--field-fg)",
+  background: "var(--field-bg)",
+  border: "1px solid rgb(var(--fg-rgb) / .18)",
   borderRadius: 14,
   padding: "14px 16px",
 };
-const divider: CSSProperties = { flex: 1, height: 1, background: "rgba(243,238,226,.2)" };
+const divider: CSSProperties = { flex: 1, height: 1, background: "rgb(var(--fg-rgb) / .2)" };
 
 type Props = {
   /** Home and Share dialogs differ slightly in the design. */
@@ -82,8 +82,8 @@ export function SignInModal({ variant, title = "Sign in", cta = "Sign in", intro
         style={{
           width: "100%",
           maxWidth: isShare ? 500 : 480,
-          background: "#22332a",
-          border: "1px solid rgba(243,238,226,.25)",
+          background: "var(--surface)",
+          border: "1px solid rgb(var(--fg-rgb) / .25)",
           borderRadius: 28,
           padding: "40px 36px",
           boxShadow: "0 30px 80px rgba(0,0,0,.5)",
@@ -92,7 +92,7 @@ export function SignInModal({ variant, title = "Sign in", cta = "Sign in", intro
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 16 }}>
           <h2
             id="si-title"
-            style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: 44, lineHeight: 1, color: "#ff7a4d" }}
+            style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: 44, lineHeight: 1, color: "var(--accent-text)" }}
           >
             {title} <span style={{ fontStyle: "italic" }}>~</span>
           </h2>
@@ -105,9 +105,9 @@ export function SignInModal({ variant, title = "Sign in", cta = "Sign in", intro
               font: "inherit",
               fontSize: 28,
               lineHeight: 1,
-              color: "#f3eee2",
+              color: "var(--fg)",
               background: "transparent",
-              border: "1px solid rgba(243,238,226,.35)",
+              border: "1px solid rgb(var(--fg-rgb) / .35)",
               borderRadius: "50%",
               width: 48,
               height: 48,
@@ -128,9 +128,9 @@ export function SignInModal({ variant, title = "Sign in", cta = "Sign in", intro
             font: "inherit",
             fontSize: 19,
             fontWeight: 700,
-            color: "#17231c",
-            background: "#f3eee2",
-            border: 0,
+            color: "var(--field-fg)",
+            background: "var(--field-bg)",
+            border: "1px solid rgb(var(--fg-rgb) / .18)",
             borderRadius: 999,
             padding: 16,
             cursor: "pointer",
@@ -139,7 +139,7 @@ export function SignInModal({ variant, title = "Sign in", cta = "Sign in", intro
           Continue with Google
         </button>
         <div
-          style={{ display: "flex", alignItems: "center", gap: 14, margin: "24px 0", color: "#c9cdbf", fontSize: 16 }}
+          style={{ display: "flex", alignItems: "center", gap: 14, margin: "24px 0", color: "var(--fg3)", fontSize: 16 }}
         >
           <span style={divider}></span>
           {isShare ? "or use your name and email" : "or"}
@@ -182,8 +182,8 @@ export function SignInModal({ variant, title = "Sign in", cta = "Sign in", intro
               font: "inherit",
               fontSize: 19,
               fontWeight: 700,
-              color: "#17231c",
-              background: "#ff7a4d",
+              color: "var(--on-accent)",
+              background: "var(--accent)",
               border: 0,
               borderRadius: 999,
               padding: 16,

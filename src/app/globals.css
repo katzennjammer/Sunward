@@ -14,6 +14,79 @@
   --font-dm-serif: "DM Serif Display";
 }
 
+/*
+ * Colour tokens. Dark is the original design; light mode is chosen with
+ * <html data-theme="light"> (see ThemeScript / ThemeToggle). Components use
+ * these variables instead of hex values so both themes stay in sync.
+ *   --fg-rgb / --inv-fg-rgb are channel lists for translucent lines:
+ *   rgb(var(--fg-rgb) / .18)
+ */
+:root {
+  color-scheme: dark;
+  --bg: #1c2a21;
+  --fg: #f3eee2;
+  --fg-rgb: 243 238 226;
+  --fg2: #e4e1d6;
+  --fg3: #c9cdbf;
+  --fg4: #b9bdaf;
+  --accent: #ff7a4d; /* fills, borders, marks */
+  --accent-hover: #ff9670;
+  --accent-text: #ff7a4d; /* orange text: headings, links, numbers */
+  --accent-text-hover: #ffa27f;
+  --on-accent: #17231c; /* text on --accent fills */
+  --surface: #24372c; /* raised cards, dialogs, image placeholders */
+  --sunk: rgba(0, 0, 0, 0.12); /* recessed panels */
+  --stage: #18251d; /* 3D stage background */
+  --inv-bg: #f3eee2; /* contrast cards (the hard truth) */
+  --inv-fg: #17231c;
+  --inv-fg-rgb: 23 35 28;
+  --inv-muted: #3d4138;
+  --inv-accent: #a33a12;
+  --field-bg: #f3eee2; /* search box, inputs, suggestion list */
+  --field-fg: #17231c;
+  --field-hover: #e6dfcf;
+  --warn: #f2b134;
+  --key0: #ff9d8a;
+  --error-text: #ffa27f;
+  --control-bg: rgba(23, 35, 28, 0.85); /* buttons floating over the 3D stage */
+  --maze-line: #c9c4b3; /* legend swatches, match ExploreScene's palettes */
+  --maze-hover: #ffd166;
+  --bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 0%, #24362a 0%, #1c2a21 55%, #16221b 100%);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f1e6;
+  --fg: #17231c;
+  --fg-rgb: 23 35 28;
+  --fg2: #2c3a31;
+  --fg3: #4d5a50;
+  --fg4: #5c665d;
+  --accent: #ff7a4d;
+  --accent-hover: #ff9670;
+  --accent-text: #b4431a;
+  --accent-text-hover: #8c3211;
+  --on-accent: #17231c;
+  --surface: #fffdf8;
+  --sunk: rgba(23, 35, 28, 0.035);
+  --stage: #ebe4d4;
+  --inv-bg: #1f3128;
+  --inv-fg: #f3eee2;
+  --inv-fg-rgb: 243 238 226;
+  --inv-muted: #c9cdbf;
+  --inv-accent: #ff9b73;
+  --field-bg: #fffdf8;
+  --field-fg: #17231c;
+  --field-hover: #efe8d8;
+  --warn: #8a5a00;
+  --key0: #b8402b;
+  --error-text: #b23d12;
+  --control-bg: rgba(255, 253, 248, 0.9);
+  --maze-line: #3f5a4a;
+  --maze-hover: #d98e00;
+  --bg-image: radial-gradient(ellipse at 50% 0%, #fbf8f1 0%, #f6f1e6 55%, #eee7d7 100%);
+}
+
 /* Equivalent of the design runtime's full-page CSS (support.js FULL_PAGE_CSS) */
 html,
 body {
@@ -33,26 +106,25 @@ body {
  */
 body {
   margin: 0;
-  color: #f3eee2;
+  color: var(--fg);
   font-family: var(--font-atkinson), system-ui, sans-serif;
   font-size: 19px;
   line-height: 1.55;
-  background-color: #1c2a21;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 50% 0%, #24362a 0%, #1c2a21 55%, #16221b 100%);
+  background-color: var(--bg);
+  background-image: var(--bg-image);
 }
 a {
-  color: #ff7a4d;
+  color: var(--accent-text);
   text-decoration: none;
 }
 a:hover {
-  color: #ffa27f;
+  color: var(--accent-text-hover);
 }
 * {
   box-sizing: border-box;
 }
 :focus-visible {
-  outline: 3px solid #ff7a4d;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 input::placeholder,
@@ -91,22 +163,22 @@ html:has(.toi-home) {
  * styles). These classes reproduce that one-to-one.
  */
 .hv-accent-btn:hover {
-  background: #ff9670 !important;
-  color: #17231c !important;
+  background: var(--accent-hover) !important;
+  color: var(--on-accent) !important;
 }
 .hv-accent-bg:hover {
-  background: #ff9670 !important;
+  background: var(--accent-hover) !important;
 }
 .hv-outline:hover {
-  border-color: #ff7a4d !important;
-  color: #ff7a4d !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-text) !important;
 }
 .hv-color:hover {
-  color: #ff7a4d !important;
+  color: var(--accent-text) !important;
 }
 .hv-suggest:hover {
-  background: #e6dfcf !important;
-  color: #17231c !important;
+  background: var(--field-hover) !important;
+  color: var(--field-fg) !important;
 }
 .hv-white:hover {
   background: #fff !important;

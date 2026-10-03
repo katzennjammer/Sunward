@@ -15,10 +15,10 @@ export function SiteFooter() {
         }}
       >
         <div>
-          <div style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 1, color: "#ff7a4d" }}>
+          <div style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 1, color: "var(--accent-text)" }}>
             Sunward <span style={{ fontStyle: "italic" }}>~</span>
           </div>
-          <p style={{ margin: "18px 0 0", fontSize: 18, color: "#c9cdbf", maxWidth: 320 }}>
+          <p style={{ margin: "18px 0 0", fontSize: 18, color: "var(--fg3)", maxWidth: 320 }}>
             Everyone knows something. Every side, one place.
           </p>
         </div>
@@ -62,7 +62,7 @@ export function SiteFooter() {
           paddingTop: 24,
           borderTop: borderTop18,
           fontSize: 15,
-          color: "#b9bdaf",
+          color: "var(--fg4)",
         }}
       >
         <span>© 2026 Sunward</span>
@@ -84,7 +84,7 @@ export function CompactFooter() {
         padding: "28px 0 40px",
         borderTop: borderTop18,
         fontSize: 15,
-        color: "#b9bdaf",
+        color: "var(--fg4)",
       }}
     >
       <span>

@@ -14,10 +14,10 @@ export function HealthNote() {
         borderRadius: 16,
         background: "rgba(242,177,52,.08)",
         fontSize: 17,
-        color: "#f3eee2",
+        color: "var(--fg)",
       }}
     >
-      <span aria-hidden="true" style={{ color: "#f2b134", fontWeight: 700 }}>
+      <span aria-hidden="true" style={{ color: "var(--warn)", fontWeight: 700 }}>
         ⚕
       </span>
       <span>This isn&apos;t medical advice. Talk to a doctor about your situation.</span>
