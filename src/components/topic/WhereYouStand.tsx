@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { AnswerStats } from "@/data/topics/answers";
 import type { TopicData } from "@/data/topics/types";
 import { ClaimBadge } from "@/components/explore/claims";
 import { accentBtn, fmt, linkBtn, pillBtn } from "@/components/explore/panels";
 import { HEADER_SERIF, eyebrow } from "@/lib/styles";
 import { useStored } from "@/lib/useStored";
+import { usePrefs } from "@/components/PrefsProvider";
+import { getSupabase } from "@/lib/supabase/client";
 
 /** What the visitor chose: their group, and whether key 0 matters to them (null = skipped). */
 export type Stand = { g: number; key0: boolean | null };
@@ -80,6 +82,40 @@ export function WhereYouStand({
 }) {
   const [raw, setRaw] = useStored(standKey(topic.slug));
   const stand = parseStand(raw, topic.groups.length);
+  const { user } = usePrefs();
+
+  // Signed in: bring a saved stand from the account to this device (if this device has none yet).
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !user || raw) return;
+    let alive = true;
+    supabase
+      .from("stands")
+      .select("group_index, key0")
+      .eq("topic_slug", topic.slug)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (alive && data && data.group_index < topic.groups.length) setRaw(JSON.stringify({ g: data.group_index, key0: data.key0 } satisfies Stand));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [user, raw, topic.slug, topic.groups.length, setRaw]);
+
+  /** Keeps the choice on this device and, when signed in, in the account. */
+  const keep = (s: Stand) => {
+    setRaw(JSON.stringify(s));
+    const supabase = getSupabase();
+    if (supabase && user) {
+      // Supabase requests only run once awaited/then'd; keep the device copy even if this fails.
+      supabase
+        .from("stands")
+        .upsert({ topic_slug: topic.slug, group_index: s.g, key0: s.key0, updated_at: new Date().toISOString() })
+        .then(({ error }) => {
+          if (error) console.warn("Couldn't save your stand to your account:", error.message);
+        });
+    }
+  };
   const [pick, setPick] = useState<number | null>(null);
   const [key0, setKey0] = useState<boolean | null>(null);
   const [text, setText] = useState("");
@@ -139,7 +175,7 @@ export function WhereYouStand({
           >
             Change my answer
           </button>
-          <span style={{ fontSize: 14, color: "var(--fg4)" }}>Saved on this device only for now.</span>
+          <span style={{ fontSize: 14, color: "var(--fg4)" }}>{user ? "Saved privately to your account." : "Saved on this device only."}</span>
         </div>
       </section>
     );
@@ -236,12 +272,12 @@ export function WhereYouStand({
           type="button"
           className="hv-accent-bg"
           disabled={pick === null}
-          onClick={() => pick !== null && setRaw(JSON.stringify({ g: pick, key0 } satisfies Stand))}
+          onClick={() => pick !== null && keep({ g: pick, key0 })}
           style={{ ...accentBtn, opacity: pick === null ? 0.5 : 1, cursor: pick === null ? "not-allowed" : "pointer" }}
         >
           Show me where I stand
         </button>
-        <span style={{ fontSize: 14, color: "var(--fg4)" }}>Your choice stays on this device; nothing is posted.</span>
+        <span style={{ fontSize: 14, color: "var(--fg4)" }}>{user ? "Saved privately to your account; nothing is posted." : "Your choice stays on this device; nothing is posted."}</span>
       </div>
     </section>
   );

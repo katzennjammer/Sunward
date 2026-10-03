@@ -16,7 +16,7 @@ export default function TopicsPage() {
   let n = 0;
   return (
     <PageShell>
-      <SiteHeader navBase="/" signIn="link" shareHref="/share" />
+      <SiteHeader navBase="/" shareHref="/share" />
       <section aria-labelledby="topics-title" style={{ padding: "64px 0 100px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 16px", marginBottom: 16 }}>
           <p style={{ ...eyebrow, margin: 0 }}>{topics.length} topics</p>

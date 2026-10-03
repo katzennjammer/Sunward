@@ -52,7 +52,7 @@ export default async function PersonPage(props: PageProps<"/people/[id]">) {
 
   return (
     <PageShell>
-      <SiteHeader navBase="/" signIn="link" shareHref="/share" />
+      <SiteHeader navBase="/" shareHref="/share" />
       <section aria-labelledby="person-name" style={{ padding: "56px 0 40px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 14px", marginBottom: 20 }}>
           <p style={{ ...eyebrow, margin: 0 }}>Profile</p>

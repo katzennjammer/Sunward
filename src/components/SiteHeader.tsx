@@ -4,6 +4,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { CreateTopicDialog, useCreatedTopics } from "./CreateTopic";
+import { AccountMenu } from "./AccountMenu";
 import { usePrefs } from "./PrefsProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import { TOPIC_CATEGORIES, TOPICS } from "@/data/content";
@@ -12,8 +13,6 @@ import { HEADER_SERIF } from "@/lib/styles";
 type Props = {
   /** Prefix for the in-page nav anchors: "" on Home, "/" elsewhere. */
   navBase?: string;
-  /** "button" opens the sign-in dialog on this page; "link" goes to the Share page's dialog. */
-  signIn: "button" | "link";
   /** Target of the "Share a viewpoint" link in the menu; omitted on the Share page. */
   shareHref?: string;
   /** Show the header search box (off on Home and Search, which have their own big one). */
@@ -117,8 +116,8 @@ function HeaderSearch({ autoFocus }: { autoFocus?: boolean }) {
  * the logo, a search button and a "Menu" button that opens the same drawer
  * (see .sw-header rules in globals.css).
  */
-export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: Props) {
-  const { user, openSignin } = usePrefs();
+export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
+  const { user, ready, openSignin, signOut } = usePrefs();
   const created = useCreatedTopics();
   const [open, setOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
@@ -197,9 +196,12 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
   }, [open]);
   useEffect(() => cancelClose, []);
 
-  const signInControl = user ? (
-    <span style={{ fontSize: 15, color: "var(--fg3)", whiteSpace: "nowrap" }}>Hi, {user.name}</span>
-  ) : signIn === "button" ? (
+  // Until the session is checked, keep the space so the bar doesn't jump.
+  const signInControl = !ready ? (
+    <span style={{ display: "inline-block", width: 60 }} aria-hidden="true" />
+  ) : user ? (
+    <AccountMenu user={user} />
+  ) : (
     <button
       type="button"
       onClick={() => {
@@ -210,10 +212,26 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
     >
       Sign in
     </button>
+  );
+  // Phone drawer: plain links instead of a second dropdown.
+  const drawerAccount = !ready ? null : user ? (
+    <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", fontSize: 16 }}>
+      <Link href="/account" onClick={close} style={{ fontWeight: 700 }}>
+        {user.name} · Your account
+      </Link>
+      <button
+        type="button"
+        onClick={async () => {
+          close();
+          await signOut();
+        }}
+        style={{ ...signInStyle, fontSize: 16 }}
+      >
+        Sign out
+      </button>
+    </span>
   ) : (
-    <Link href="/share?signin=1" onClick={close} style={signInStyle}>
-      Sign in
-    </Link>
+    signInControl
   );
   const askButton = (
     <button
@@ -333,7 +351,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
           {/* Phones: the bar only has the logo, search and menu buttons, so these live here. */}
           <div className="sw-drawer-phone-only">
             {askButton}
-            {signInControl}
+            {drawerAccount}
             <ThemeToggle />
           </div>
         </nav>

@@ -28,7 +28,7 @@ export default function PlayPage() {
   });
   return (
     <PageShell>
-      <SiteHeader navBase="/" signIn="link" shareHref="/share" />
+      <SiteHeader navBase="/" shareHref="/share" />
       <GuessGame topics={topics} />
       <CompactFooter />
     </PageShell>

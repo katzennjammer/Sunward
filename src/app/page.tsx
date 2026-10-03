@@ -3,7 +3,6 @@ import type { CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SignInModal } from "@/components/SignInModal";
 import { TopicCard, TopicRow } from "@/components/TopicCard";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
@@ -109,9 +108,9 @@ export default function HomePage() {
   const featuredMark = markStyle(6, 6);
 
   return (
-    <PageShell className="toi-home" overlay={<SignInModal variant="home" />}>
+    <PageShell className="toi-home">
       <RevealOnScroll />
-      <SiteHeader signIn="button" shareHref="/share" search={false} />
+      <SiteHeader shareHref="/share" search={false} />
 
       {/* Hero */}
       <section
