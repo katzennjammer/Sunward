@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRef, useState, type KeyboardEvent } from "react";
-import { TRENDING, getTopicSummary, topicHref } from "@/data/content";
+import { topicHref, type TrendingTab } from "@/data/content";
 import { HEADER_SERIF, borderTop18, eyebrow, sectionH2, tilde } from "@/lib/styles";
 
-/** Home "Trending" feed: four tabs of sample items, each linking to its topic. */
-export function TrendingFeed() {
+/** Home "Trending" feed: four tabs of items computed from the topic data, each linking to its topic. */
+export function TrendingFeed({ tabs: TRENDING }: { tabs: TrendingTab[] }) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const tab = TRENDING[active];
@@ -102,7 +102,7 @@ export function TrendingFeed() {
                 <span style={{ fontSize: 22, lineHeight: 1.3 }}>{item.line}</span>
                 <span />
                 <span style={{ fontSize: 16, color: "var(--fg3)" }}>
-                  {getTopicSummary(item.slug)?.title} · {item.stat}
+                  {item.line === item.title ? item.stat : `${item.title} · ${item.stat}`}
                 </span>
               </Link>
             </li>

@@ -9,6 +9,7 @@ import { CompactFooter } from "@/components/SiteFooter";
 import { SignInModal } from "@/components/SignInModal";
 import { DEFAULT_SHARE_TOPIC, ROLES, SHARE_TOPIC_TITLES, topicHref } from "@/data/content";
 import { SERIF, eyebrow, tilde } from "@/lib/styles";
+import { TopicCombo } from "./TopicCombo";
 
 /* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
 
@@ -134,18 +135,13 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                 <label htmlFor="f-topic" style={label}>
                   Topic
                 </label>
-                <input
+                <TopicCombo
                   id="f-topic"
                   value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  list="topics"
-                  style={input("transparent")}
+                  onChange={setTopic}
+                  options={SHARE_TOPIC_TITLES}
+                  inputStyle={input("rgb(var(--fg-rgb) / .14)")}
                 />
-                <datalist id="topics">
-                  {SHARE_TOPIC_TITLES.map((t) => (
-                    <option key={t} value={t}></option>
-                  ))}
-                </datalist>
               </div>
               <div style={field}>
                 <label htmlFor="f-view" style={label}>

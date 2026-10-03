@@ -10,7 +10,7 @@ import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import { TrendingFeed } from "@/components/home/TrendingFeed";
 import {
   CONTRIBUTORS,
-  FEATURED_TOPIC,
+  FEATURED_TOPIC_SLUG,
   POPULAR_QUESTION_SLUGS,
   POPULAR_TOPIC_CARDS,
   SITE_STATS,
@@ -18,6 +18,10 @@ import {
   getTopicSummary,
   topicHref,
 } from "@/data/content";
+import { getTrending } from "@/data/trending";
+import { TOPIC_DATA } from "@/data/topics";
+import { answerStats, generateAnswers } from "@/data/topics/answers";
+import { DEFAULT_COUNT } from "@/data/topics/types";
 import { Marked } from "@/lib/marked";
 import { SERIF, borderTop18, eyebrow, markStyle, sectionH2, tilde } from "@/lib/styles";
 
@@ -75,13 +79,13 @@ const STEPS = [
     title: "See every side",
     normal: "Turn through each viewpoint and read who wrote it and why they believe it.",
     link: "See an example",
-    href: topicHref(FEATURED_TOPIC.slug),
+    href: topicHref(FEATURED_TOPIC_SLUG),
   },
   {
     title: "Find the hard truth",
     normal: "The part all sides agree on is pulled out and shown at the top, with the shared keyword marked.",
     link: "Read a hard truth",
-    href: topicHref(FEATURED_TOPIC.slug),
+    href: topicHref(FEATURED_TOPIC_SLUG),
   },
   {
     title: "Share your viewpoint",
@@ -93,7 +97,8 @@ const STEPS = [
 ];
 
 export default function HomePage() {
-  const featured = FEATURED_TOPIC;
+  const featured = TOPIC_DATA[FEATURED_TOPIC_SLUG];
+  const featuredStats = answerStats(featured, generateAnswers(featured, DEFAULT_COUNT));
   const featuredMark = markStyle(6, 6);
 
   return (
@@ -202,7 +207,7 @@ export default function HomePage() {
       </section>
 
       {/* Trending feed */}
-      <TrendingFeed />
+      <TrendingFeed tabs={getTrending()} />
 
       {/* Featured topic */}
       <section
@@ -249,22 +254,22 @@ export default function HomePage() {
           >
             <p style={{ ...eyebrow, margin: "0 0 10px", color: "var(--accent-text)" }}>The hard truth</p>
             <p style={{ margin: 0, fontSize: 25, lineHeight: 1.4, textWrap: "pretty" }}>
-              <Marked text={featured.hardTruth.normal} markStyle={featuredMark} />
+              <Marked text={featured.hardTruth.text} markStyle={featuredMark} />
             </p>
           </div>
           <dl style={{ margin: "32px 0 0" }}>
             <div style={dlRow}>
               <dt style={dt}>Viewpoints</dt>
-              <dd style={dd}>{featured.viewpoints}</dd>
+              <dd style={dd}>{featuredStats.total.toLocaleString("en-US")} · {featuredStats.agreePct}% agree</dd>
             </div>
             <div style={dlRow}>
               <dt style={dt}>Shared by</dt>
-              <dd style={dd}>{featured.featured.sharedBy}</dd>
+              <dd style={dd}>{featured.sharedBy}</dd>
             </div>
             <div style={{ ...dlRow, borderBottom: "1px solid rgb(var(--fg-rgb) / .2)" }}>
               <dt style={dt}>Key 0</dt>
               <dd style={dd}>
-                <span style={{ color: "var(--accent-text)", fontWeight: 700 }}>{featured.featured.keyWord}</span> · the word
+                <span style={{ color: "var(--accent-text)", fontWeight: 700 }}>{`“${featured.key0.word}”`}</span> · the word
                 every side uses
               </dd>
             </div>

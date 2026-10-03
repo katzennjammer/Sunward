@@ -5,33 +5,22 @@ import { Suspense, type CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
-import { EverySide } from "@/components/topic/EverySide";
 import { HealthNote } from "@/components/topic/HealthNote";
 import { SearchQueryNote } from "@/components/topic/SearchQueryNote";
-import { Explorer } from "@/components/explore/Explorer";
-import { TOPICS, getTopicDetail, getTopicSummary } from "@/data/content";
-import { getExploreTopic, type ExploreTopic } from "@/data/fitness";
-import { Marked } from "@/lib/marked";
-import { SERIF, borderTop18, markStyle, tilde } from "@/lib/styles";
+import { TopicView } from "@/components/topic/TopicView";
+import { TOPICS } from "@/data/content";
+import { getTopicData } from "@/data/topics";
+import { SERIF, borderTop18, tilde } from "@/lib/styles";
 
 export function generateStaticParams() {
   return TOPICS.map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/topic/[slug]">): Promise<Metadata> {
-  const slug = (await params).slug;
-  const title = getExploreTopic(slug)?.title ?? getTopicDetail(slug)?.title;
-  return { title: title ? `${title} · Sunward` : "Sunward" };
+  const topic = getTopicData((await params).slug);
+  return { title: topic ? `${topic.title} · Sunward` : "Sunward" };
 }
 
-const truthP: CSSProperties = {
-  margin: 0,
-  fontFamily: SERIF,
-  fontSize: "clamp(28px,3vw,42px)",
-  lineHeight: 1.2,
-  textWrap: "pretty",
-};
-const statNum: CSSProperties = { fontFamily: SERIF, fontSize: 34, color: "var(--fg)", fontWeight: 500 };
 const topicH1: CSSProperties = {
   margin: 0,
   fontFamily: SERIF,
@@ -44,17 +33,9 @@ const topicH1: CSSProperties = {
 };
 
 export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) {
-  const slug = (await params).slug;
-  const explore = getExploreTopic(slug);
-  if (explore) return <ExploreTopicPage topic={explore} />;
-
-  const topic = getTopicDetail(slug);
+  const topic = getTopicData((await params).slug);
   if (!topic) notFound();
-  const health = getTopicSummary(slug)?.health;
-
   const shareHref = `/share?t=${topic.slug}`;
-  const truthMark = markStyle(8, 8);
-  const rows = topic.consensus;
 
   return (
     <PageShell>
@@ -71,121 +52,19 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
         <span style={{ color: "var(--fg)" }}>{topic.title}</span>
       </nav>
 
-      <section aria-labelledby="t-title" style={{ padding: "36px 0 56px" }}>
-        <div
-          style={{ display: "flex", flexWrap: "wrap", alignItems: "end", justifyContent: "space-between", gap: 24 }}
-        >
-          <h1 id="t-title" style={topicH1}>
-            {`${topic.title} `}
-            <span style={tilde}>~</span>
-          </h1>
-          <div style={{ display: "flex", gap: 28, fontSize: 18, color: "var(--fg2)" }}>
-            <span>
-              <strong style={statNum}>{topic.viewpoints}</strong> viewpoints
-            </span>
-            <span>
-              <strong style={statNum}>{topic.kindsOfPeople}</strong> kinds of people
-            </span>
-          </div>
-        </div>
-        {health && <HealthNote />}
-        <Suspense>
-          <SearchQueryNote />
-        </Suspense>
-
-        <div
-          role="region"
-          aria-labelledby="ht-label"
-          style={{
-            marginTop: 40,
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))",
-            gap: "28px 48px",
-            alignItems: "center",
-            padding: "clamp(28px,4vw,48px)",
-            background: "var(--inv-bg)",
-            color: "var(--inv-fg)",
-            borderRadius: 32,
-          }}
-        >
-          <div>
-            <p
-              id="ht-label"
-              style={{
-                margin: "0 0 14px",
-                fontSize: 15,
-                fontWeight: 700,
-                letterSpacing: ".16em",
-                textTransform: "uppercase",
-                color: "var(--inv-accent)",
-              }}
-            >
-              {topic.hardTruth.label}
-            </p>
-            <p style={truthP}>
-              <Marked text={topic.hardTruth.normal} markStyle={truthMark} />
-            </p>
-          </div>
-          <dl style={{ margin: 0, display: "grid", gap: 0, fontSize: 18 }}>
-            {rows.map((row, i) => (
-              <div
-                key={row.term}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: 16,
-                  padding: "14px 0",
-                  ...(i < rows.length - 1 ? { borderBottom: "1px solid rgb(var(--inv-fg-rgb) / .18)" } : null),
-                }}
-              >
-                <dt style={{ fontWeight: 700 }}>{row.term}</dt>
-                <dd style={{ margin: 0 }}>{row.detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <EverySide topic={topic} />
-
-      <ShareCta href={shareHref} />
-
-      <CompactFooter />
-    </PageShell>
-  );
-}
-
-/** Pages for topics with a 3D answer explorer (currently "How do I get fit?"). */
-function ExploreTopicPage({ topic }: { topic: ExploreTopic }) {
-  const summary = getTopicSummary(topic.slug);
-  const shareHref = `/share?t=${topic.slug}`;
-  return (
-    <PageShell>
-      <SiteHeader navBase="/" signIn="link" shareHref={shareHref} />
-
-      <nav
-        aria-label="Breadcrumb"
-        style={{ padding: "28px 0 0", fontSize: 17, color: "var(--fg3)", display: "flex", gap: 10, flexWrap: "wrap" }}
-      >
-        <Link href="/#topics">Topics</Link>
-        <span aria-hidden="true">/</span>
-        <span>{summary?.health ? "Health" : "Topics"}</span>
-        <span aria-hidden="true">/</span>
-        <span style={{ color: "var(--fg)" }}>{topic.title}</span>
-      </nav>
-
-      <section aria-labelledby="t-title" style={{ padding: "36px 0 40px" }}>
+      <section aria-labelledby="t-title" style={{ padding: "36px 0 0" }}>
         <h1 id="t-title" style={topicH1}>
           {`${topic.title} `}
           <span style={tilde}>~</span>
         </h1>
-        {summary?.health && <HealthNote />}
+        {topic.health && <HealthNote />}
         <Suspense>
           <SearchQueryNote />
         </Suspense>
+        <div style={{ marginTop: 28 }}>
+          <TopicView topic={topic} />
+        </div>
       </section>
-
-      <Explorer topic={topic} />
 
       <ShareCta href={shareHref} />
 

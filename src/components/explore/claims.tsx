@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { CLAIM_LABELS, type ClaimKind } from "@/data/fitness";
+import { CLAIM_LABELS, type ClaimKind } from "@/data/topics/types";
 
 /** Badge colours per claim label, as drawn on the 3D faces. */
 export const CLAIM_COLORS: Record<ClaimKind, { bg: string; fg: string }> = {
