@@ -303,3 +303,12 @@ export function getShareTopicTitle(slug: string | null | undefined): string | un
 }
 
 export const SHARE_TOPIC_TITLES = SHARE_TOPIC_SLUGS.map((s) => getTopicSummary(s)!.title);
+
+/* ------------------------------------------------- Explore (at scale) */
+
+/** Topics with a generated, processed dataset in /public/data (see scripts/). */
+export const EXPLORE_TOPICS: Record<string, { title: string; path: string[] }> = {
+  "get-fit": { title: "How do I get fit?", path: ["Health", "Fitness", "Get fit"] },
+};
+
+export const exploreHref = (slug: string) => `/explore/${slug}`;

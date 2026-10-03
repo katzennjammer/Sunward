@@ -6,7 +6,7 @@ import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { EverySide } from "@/components/topic/EverySide";
-import { TOPICS, getTopicDetail } from "@/data/content";
+import { EXPLORE_TOPICS, TOPICS, exploreHref, getTopicDetail } from "@/data/content";
 import { Marked } from "@/lib/marked";
 import { SERIF, borderTop18, markStyle, tilde } from "@/lib/styles";
 
@@ -29,7 +29,8 @@ const truthP: CSSProperties = {
 const statNum: CSSProperties = { fontFamily: SERIF, fontSize: 34, color: "#f3eee2", fontWeight: 500 };
 
 export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) {
-  const topic = getTopicDetail((await params).slug);
+  const { slug } = await params;
+  const topic = getTopicDetail(slug);
   if (!topic) notFound();
 
   const shareHref = `/share?t=${topic.slug}`;
@@ -133,6 +134,24 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
           </dl>
         </div>
       </section>
+
+      {EXPLORE_TOPICS[slug] ? (
+        <Link
+          href={exploreHref(slug)}
+          className="hv-outline"
+          style={{
+            display: "inline-block",
+            margin: "0 0 36px",
+            fontSize: 18,
+            fontWeight: 700,
+            border: "1px solid rgba(243,238,226,.45)",
+            borderRadius: 999,
+            padding: "12px 24px",
+          }}
+        >
+          Explore thousands of viewpoints on this topic →
+        </Link>
+      ) : null}
 
       <EverySide topic={topic} />
 
