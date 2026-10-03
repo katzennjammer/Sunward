@@ -120,3 +120,15 @@ html:has(.toi-home) {
 .hv-zoom-6:hover {
   transform: scale(1.06) !important;
 }
+
+/* "Explore answers in 3D": stage and details panel side by side on wide screens, stacked below. */
+.sw-explore-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+@media (min-width: 1000px) {
+  .sw-explore-grid {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}

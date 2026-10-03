@@ -1,0 +1,114 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { TRENDING, getTopicSummary, topicHref } from "@/data/content";
+import { HEADER_SERIF, borderTop18, eyebrow, sectionH2, tilde } from "@/lib/styles";
+
+/** Home "Trending" feed: four tabs of sample items, each linking to its topic. */
+export function TrendingFeed() {
+  const [active, setActive] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tab = TRENDING[active];
+
+  const onKey = (e: KeyboardEvent) => {
+    const n = TRENDING.length;
+    const next =
+      e.key === "ArrowRight" ? (active + 1) % n
+      : e.key === "ArrowLeft" ? (active - 1 + n) % n
+      : e.key === "Home" ? 0
+      : e.key === "End" ? n - 1
+      : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
+
+  return (
+    <section aria-labelledby="trending-title" style={{ padding: "110px 0", borderTop: borderTop18 }}>
+      <p style={{ ...eyebrow, margin: "0 0 16px" }}>Right now</p>
+      <h2 id="trending-title" style={sectionH2}>
+        Trending <span style={tilde}>~</span>
+      </h2>
+      <div
+        role="tablist"
+        aria-label="Trending lists"
+        onKeyDown={onKey}
+        style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "36px 0 0" }}
+      >
+        {TRENDING.map((t, i) => {
+          const on = i === active;
+          return (
+            <button
+              key={t.id}
+              ref={(el) => {
+                tabs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`trend-tab-${t.id}`}
+              aria-selected={on}
+              aria-controls="trend-panel"
+              tabIndex={on ? 0 : -1}
+              onClick={() => setActive(i)}
+              className={on ? undefined : "hv-outline"}
+              style={{
+                font: "inherit",
+                fontSize: 17,
+                fontWeight: 700,
+                border: `1px solid ${on ? "#ff7a4d" : "rgba(243,238,226,.35)"}`,
+                borderRadius: 999,
+                padding: "10px 18px",
+                cursor: "pointer",
+                background: on ? "#ff7a4d" : "transparent",
+                color: on ? "#17231c" : "#f3eee2",
+              }}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+      <div id="trend-panel" role="tabpanel" aria-labelledby={`trend-tab-${tab.id}`} style={{ marginTop: 28 }}>
+        <p style={{ margin: "0 0 8px", fontSize: 18, color: "#c9cdbf" }}>{tab.blurb}</p>
+        <ol
+          style={{
+            listStyle: "none",
+            margin: 0,
+            padding: 0,
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,280px),1fr))",
+            gap: "0 40px",
+          }}
+        >
+          {tab.items.map((item, i) => (
+            <li key={item.slug + i}>
+              <Link
+                href={topicHref(item.slug)}
+                className="hv-color"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "auto minmax(0,1fr)",
+                  gap: "6px 16px",
+                  padding: "22px 0",
+                  borderTop: "1px solid rgba(243,238,226,.25)",
+                  color: "#f3eee2",
+                }}
+              >
+                <span style={{ fontFamily: HEADER_SERIF, fontSize: 28, lineHeight: 1.1, color: "#ff7a4d" }}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span style={{ fontSize: 22, lineHeight: 1.3 }}>{item.line}</span>
+                <span />
+                <span style={{ fontSize: 16, color: "#c9cdbf" }}>
+                  {getTopicSummary(item.slug)?.title} · {item.stat}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

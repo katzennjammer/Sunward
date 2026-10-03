@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CreateTopicDialog, CreateTopicLink, useCreatedTopics } from "@/components/CreateTopic";
 import { TOPICS, EXAMPLE_TOPIC_SLUGS, topicHref, type TopicSummary } from "@/data/content";
 import { eyebrow } from "@/lib/styles";
 
@@ -20,6 +21,9 @@ export function HeroSearch() {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [focus, setFocus] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const created = useCreatedTopics();
+  const formRef = useRef<HTMLFormElement>(null);
   const trimmed = q.trim();
   const matches = matchTopics(q);
   const showSuggest = focus && trimmed.length > 0;
@@ -28,7 +32,15 @@ export function HeroSearch() {
   return (
     <>
       <form
+        ref={formRef}
         role="search"
+        // Keep suggestions open while focus moves inside the form (e.g. tabbing to a suggestion).
+        onFocus={() => setFocus(true)}
+        onBlur={() =>
+          setTimeout(() => {
+            if (!formRef.current?.contains(document.activeElement)) setFocus(false);
+          }, 150)
+        }
         onSubmit={(e) => {
           e.preventDefault();
           const m = matches[0];
@@ -55,8 +67,6 @@ export function HeroSearch() {
             autoComplete="off"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            onFocus={() => setFocus(true)}
-            onBlur={() => setTimeout(() => setFocus(false), 150)}
             placeholder="What do you want to understand?"
             style={{
               flex: 1,
@@ -91,7 +101,6 @@ export function HeroSearch() {
         </div>
         {showSuggest && (
           <ul
-            role="listbox"
             aria-label="Matching topics"
             style={{
               position: "absolute",
@@ -136,9 +145,13 @@ export function HeroSearch() {
                 </Link>
               </li>
             )}
+            <li style={{ padding: "12px 20px 10px", borderTop: matches.length || noMatch ? "1px solid rgba(23,35,28,.12)" : 0 }}>
+              <CreateTopicLink tone="light" onOpen={() => setCreateOpen(true)} />
+            </li>
           </ul>
         )}
       </form>
+      {createOpen && <CreateTopicDialog query={q} created={created} onClose={() => setCreateOpen(false)} />}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 18 }}>
         <span style={{ fontSize: 17, color: "#c9cdbf" }}>Try:</span>
         {examples.map((e) => (

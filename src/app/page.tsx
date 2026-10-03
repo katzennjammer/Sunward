@@ -7,6 +7,7 @@ import { SignInModal } from "@/components/SignInModal";
 import { TopicCard, TopicRow } from "@/components/TopicCard";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
+import { TrendingFeed } from "@/components/home/TrendingFeed";
 import {
   CONTRIBUTORS,
   FEATURED_TOPIC,
@@ -199,6 +200,9 @@ export default function HomePage() {
           </div>
         ))}
       </section>
+
+      {/* Trending feed */}
+      <TrendingFeed />
 
       {/* Featured topic */}
       <section

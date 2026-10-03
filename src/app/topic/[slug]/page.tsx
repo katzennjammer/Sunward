@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { EverySide } from "@/components/topic/EverySide";
-import { TOPICS, getTopicDetail } from "@/data/content";
+import { HealthNote } from "@/components/topic/HealthNote";
+import { SearchQueryNote } from "@/components/topic/SearchQueryNote";
+import { Explorer } from "@/components/explore/Explorer";
+import { TOPICS, getTopicDetail, getTopicSummary } from "@/data/content";
+import { getExploreTopic, type ExploreTopic } from "@/data/fitness";
 import { Marked } from "@/lib/marked";
 import { SERIF, borderTop18, markStyle, tilde } from "@/lib/styles";
 
@@ -15,8 +19,9 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/topic/[slug]">): Promise<Metadata> {
-  const topic = getTopicDetail((await params).slug);
-  return { title: topic ? `${topic.title} · Sunward` : "Sunward" };
+  const slug = (await params).slug;
+  const title = getExploreTopic(slug)?.title ?? getTopicDetail(slug)?.title;
+  return { title: title ? `${title} · Sunward` : "Sunward" };
 }
 
 const truthP: CSSProperties = {
@@ -27,10 +32,25 @@ const truthP: CSSProperties = {
   textWrap: "pretty",
 };
 const statNum: CSSProperties = { fontFamily: SERIF, fontSize: 34, color: "#f3eee2", fontWeight: 500 };
+const topicH1: CSSProperties = {
+  margin: 0,
+  fontFamily: SERIF,
+  fontWeight: 500,
+  fontSize: "clamp(54px,7vw,112px)",
+  lineHeight: 0.94,
+  letterSpacing: "-.03em",
+  color: "#ff7a4d",
+  textWrap: "balance",
+};
 
 export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) {
-  const topic = getTopicDetail((await params).slug);
+  const slug = (await params).slug;
+  const explore = getExploreTopic(slug);
+  if (explore) return <ExploreTopicPage topic={explore} />;
+
+  const topic = getTopicDetail(slug);
   if (!topic) notFound();
+  const health = getTopicSummary(slug)?.health;
 
   const shareHref = `/share?t=${topic.slug}`;
   const truthMark = markStyle(8, 8);
@@ -55,19 +75,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
         <div
           style={{ display: "flex", flexWrap: "wrap", alignItems: "end", justifyContent: "space-between", gap: 24 }}
         >
-          <h1
-            id="t-title"
-            style={{
-              margin: 0,
-              fontFamily: SERIF,
-              fontWeight: 500,
-              fontSize: "clamp(54px,7vw,112px)",
-              lineHeight: 0.94,
-              letterSpacing: "-.03em",
-              color: "#ff7a4d",
-              textWrap: "balance",
-            }}
-          >
+          <h1 id="t-title" style={topicH1}>
             {`${topic.title} `}
             <span style={tilde}>~</span>
           </h1>
@@ -80,6 +88,10 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
             </span>
           </div>
         </div>
+        {health && <HealthNote />}
+        <Suspense>
+          <SearchQueryNote />
+        </Suspense>
 
         <div
           role="region"
@@ -136,52 +148,97 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
 
       <EverySide topic={topic} />
 
-      <section
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,380px),1fr))",
-          gap: 40,
-          alignItems: "center",
-          padding: "80px 0",
-          borderTop: borderTop18,
-        }}
-      >
-        <h2
-          style={{
-            margin: 0,
-            fontFamily: SERIF,
-            fontWeight: 500,
-            fontSize: "clamp(44px,5vw,76px)",
-            lineHeight: 1,
-            color: "#ff7a4d",
-          }}
-        >
-          Know something about this? <span style={tilde}>~</span>
-        </h2>
-        <div>
-          <p style={{ margin: 0, fontSize: 21, color: "#e4e1d6" }}>
-            Your experience counts as much as anyone&apos;s. Add your side and explain why you think so.
-          </p>
-          <Link
-            href={shareHref}
-            className="hv-accent-btn"
-            style={{
-              display: "inline-block",
-              marginTop: 24,
-              fontSize: 19,
-              fontWeight: 700,
-              color: "#17231c",
-              background: "#ff7a4d",
-              borderRadius: 999,
-              padding: "16px 28px",
-            }}
-          >
-            Share your viewpoint →
-          </Link>
-        </div>
-      </section>
+      <ShareCta href={shareHref} />
 
       <CompactFooter />
     </PageShell>
+  );
+}
+
+/** Pages for topics with a 3D answer explorer (currently "How do I get fit?"). */
+function ExploreTopicPage({ topic }: { topic: ExploreTopic }) {
+  const summary = getTopicSummary(topic.slug);
+  const shareHref = `/share?t=${topic.slug}`;
+  return (
+    <PageShell>
+      <SiteHeader navBase="/" signIn="link" shareHref={shareHref} />
+
+      <nav
+        aria-label="Breadcrumb"
+        style={{ padding: "28px 0 0", fontSize: 17, color: "#c9cdbf", display: "flex", gap: 10, flexWrap: "wrap" }}
+      >
+        <Link href="/#topics">Topics</Link>
+        <span aria-hidden="true">/</span>
+        <span>{summary?.health ? "Health" : "Topics"}</span>
+        <span aria-hidden="true">/</span>
+        <span style={{ color: "#f3eee2" }}>{topic.title}</span>
+      </nav>
+
+      <section aria-labelledby="t-title" style={{ padding: "36px 0 40px" }}>
+        <h1 id="t-title" style={topicH1}>
+          {`${topic.title} `}
+          <span style={tilde}>~</span>
+        </h1>
+        {summary?.health && <HealthNote />}
+        <Suspense>
+          <SearchQueryNote />
+        </Suspense>
+      </section>
+
+      <Explorer topic={topic} />
+
+      <ShareCta href={shareHref} />
+
+      <CompactFooter />
+    </PageShell>
+  );
+}
+
+function ShareCta({ href }: { href: string }) {
+  return (
+    <section
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,380px),1fr))",
+        gap: 40,
+        alignItems: "center",
+        padding: "80px 0",
+        borderTop: borderTop18,
+      }}
+    >
+      <h2
+        style={{
+          margin: 0,
+          fontFamily: SERIF,
+          fontWeight: 500,
+          fontSize: "clamp(44px,5vw,76px)",
+          lineHeight: 1,
+          color: "#ff7a4d",
+        }}
+      >
+        Know something about this? <span style={tilde}>~</span>
+      </h2>
+      <div>
+        <p style={{ margin: 0, fontSize: 21, color: "#e4e1d6" }}>
+          Your experience counts as much as anyone&apos;s. Add your side and explain why you think so.
+        </p>
+        <Link
+          href={href}
+          className="hv-accent-btn"
+          style={{
+            display: "inline-block",
+            marginTop: 24,
+            fontSize: 19,
+            fontWeight: 700,
+            color: "#17231c",
+            background: "#ff7a4d",
+            borderRadius: 999,
+            padding: "16px 28px",
+          }}
+        >
+          Share your viewpoint →
+        </Link>
+      </div>
+    </section>
   );
 }

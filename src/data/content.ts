@@ -16,6 +16,8 @@ export type TopicSummary = {
   slug: string;
   title: string;
   viewpoints: number;
+  /** Health topics show a "this isn't medical advice" note. */
+  health?: boolean;
 };
 
 export type Side = {
@@ -71,6 +73,9 @@ export type Contributor = { label: string; img: string; pos: string };
 
 /* ----------------------------------------------------------------- Topics */
 
+/** Topics marked as health (they show a short medical-advice note). */
+const HEALTH_TOPIC_SLUGS = new Set<string>(["get-fit"]);
+
 /** All searchable topics (used by home search suggestions). */
 export const TOPICS: TopicSummary[] = (
   [
@@ -86,7 +91,7 @@ export const TOPICS: TopicSummary[] = (
     ["How do I learn a new language?", 77, "language"],
     ["How do I eat healthy on a budget?", 66, "budget-food"],
   ] as const
-).map(([title, viewpoints, slug]) => ({ title, viewpoints, slug }));
+).map(([title, viewpoints, slug]) => ({ title, viewpoints, slug, health: HEALTH_TOPIC_SLUGS.has(slug) }));
 
 export const topicHref = (slug: string) => `/topic/${slug}`;
 
@@ -303,3 +308,63 @@ export function getShareTopicTitle(slug: string | null | undefined): string | un
 }
 
 export const SHARE_TOPIC_TITLES = SHARE_TOPIC_SLUGS.map((s) => getTopicSummary(s)!.title);
+
+/* --------------------------------------------------------- Trending feed */
+
+export type TrendingItem = {
+  slug: string;
+  /** The claim or question shown in the feed. */
+  line: string;
+  /** Short supporting number, e.g. "78% agree". */
+  stat: string;
+};
+
+export type TrendingTab = { id: string; label: string; blurb: string; items: TrendingItem[] };
+
+/** Home page "Trending" feed. Static sample data for now. */
+export const TRENDING: TrendingTab[] = [
+  {
+    id: "hottest",
+    label: "Hottest hard truths",
+    blurb: "Shared ideas that many people are agreeing with this week.",
+    items: [
+      { slug: "get-fit", line: "Moving regularly beats picking the perfect plan.", stat: "76% agree · 1,000 answers" },
+      { slug: "sleep", line: "A fixed wake-up time matters more than an early bedtime.", stat: "81% agree · 161 viewpoints" },
+      { slug: "money", line: "Saving works when it happens before you can spend it.", stat: "74% agree · 122 viewpoints" },
+      { slug: "lose-weight", line: "Small daily habits keep you eating a little less than you burn.", stat: "6 of 6 sides · 214 viewpoints" },
+    ],
+  },
+  {
+    id: "disputed",
+    label: "Most disputed right now",
+    blurb: "Claims where groups disagree, or the evidence goes against them.",
+    items: [
+      { slug: "coffee", line: "Coffee is bad for your heart.", stat: "Split 52 / 48 · 97 viewpoints" },
+      { slug: "lose-weight", line: "You have to count calories to lose weight.", stat: "Split 45 / 55 · 214 viewpoints" },
+      { slug: "get-fit", line: "Low carb is best when you train.", stat: "3 groups disagree" },
+      { slug: "exams", line: "Cramming the night before never works.", stat: "Split 58 / 42 · 143 viewpoints" },
+    ],
+  },
+  {
+    id: "little-known",
+    label: "Little-known truths",
+    blurb: "Backed by evidence, but only a few people mention them.",
+    items: [
+      { slug: "tomatoes", line: "Water the soil, not the leaves: wet leaves spread blight.", stat: "Said by 9% · strong evidence" },
+      { slug: "language", line: "Speaking badly from day one beats studying grammar first.", stat: "Said by 12% · good evidence" },
+      { slug: "worry", line: "Writing worries down at a set time makes them shorter.", stat: "Said by 7% · good evidence" },
+      { slug: "friends", line: "Friendships grow from many small meetings, not a few big ones.", stat: "Said by 11% · good evidence" },
+    ],
+  },
+  {
+    id: "newest",
+    label: "Newest topics",
+    blurb: "Questions people started most recently.",
+    items: [
+      { slug: "budget-food", line: "How do I eat healthy on a budget?", stat: "Started today · 66 viewpoints" },
+      { slug: "language", line: "How do I learn a new language?", stat: "Started yesterday · 77 viewpoints" },
+      { slug: "tomatoes", line: "How do I grow tomatoes?", stat: "Started 2 days ago · 58 viewpoints" },
+      { slug: "friends", line: "How do I make friends?", stat: "Started 3 days ago · 84 viewpoints" },
+    ],
+  },
+];
