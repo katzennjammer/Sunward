@@ -23,10 +23,15 @@ export function HexPrism({
   topic,
   stats,
   openGroup,
+  step,
+  setStep,
 }: {
   topic: TopicData;
   stats: AnswerStats;
   openGroup: (g: number) => void;
+  /** Which side faces the viewer (any integer; side = step mod 6). Owned by the page so links can turn it. */
+  step: number;
+  setStep: (fn: (s: number) => number) => void;
 }) {
   const groups = topic.groups;
   const N = groups.length;
@@ -34,7 +39,6 @@ export function HexPrism({
   const stageRef = useRef<HTMLDivElement>(null);
   const dx0 = useRef(0);
   const [stageW, setStageW] = useState(800);
-  const [step, setStep] = useState(0);
   const [drag, setDrag] = useState(0);
   const [dragging, setDragging] = useState(false);
 
@@ -52,6 +56,8 @@ export function HexPrism({
   const r = (w / 2) * Math.sqrt(3); // apothem of a regular hexagon with side w
   const angle = -step * STEP_DEG + drag;
   const cur = mod(step, N);
+  // On narrow screens the neighbouring faces are too thin to read, so they turn into dark edges.
+  const narrow = stageW < 520;
 
   const turn = (d: number) => {
     setStep((s) => s + d);
@@ -64,7 +70,7 @@ export function HexPrism({
     if (ns === step && Math.abs(drag) > 18) ns += drag < 0 ? 1 : -1;
     setDragging(false);
     setDrag(0);
-    setStep(ns);
+    setStep(() => ns);
   };
 
   return (
@@ -125,7 +131,7 @@ export function HexPrism({
           {groups.map((g, i) => {
             const rel = mod(i * STEP_DEG + angle + 180, 360) - 180;
             const front = Math.abs(rel) < STEP_DEG / 2;
-            const shade = Math.min(0.85, (1 - Math.cos((rel * Math.PI) / 180)) * 0.6);
+            const shade = Math.min(narrow ? 0.94 : 0.85, (1 - Math.cos((rel * Math.PI) / 180)) * (narrow ? 1.9 : 0.6));
             const s = stats.perGroup[i];
             return (
               <article

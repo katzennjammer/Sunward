@@ -16,8 +16,8 @@ function matchTopics(query: string): TopicSummary[] {
   return TOPICS.filter((t) => words.every((w) => t.title.toLowerCase().includes(w))).slice(0, 6);
 }
 
-/** Search form with live topic suggestions, plus the "Try:" chips. */
-export function HeroSearch() {
+/** Search form with live topic suggestions, plus the "Try:" chips. `stats` holds each topic's "1,000 answers · 75% agree" line. */
+export function HeroSearch({ stats }: { stats: Record<string, string> }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [focus, setFocus] = useState(false);
@@ -43,8 +43,8 @@ export function HeroSearch() {
         }
         onSubmit={(e) => {
           e.preventDefault();
-          const m = matches[0];
-          router.push(m ? topicHref(m.slug) : `${topicHref("lose-weight")}?q=${encodeURIComponent(q)}`);
+          if (!trimmed) return;
+          router.push(`/search?q=${encodeURIComponent(trimmed)}`);
         }}
         style={{ position: "relative", marginTop: 36, maxWidth: 680 }}
       >
@@ -135,7 +135,7 @@ export function HeroSearch() {
                   }}
                 >
                   <span>{m.title}</span>
-                  <span style={{ color: "#5d6156", fontSize: 16 }}>{m.viewpoints} viewpoints</span>
+                  <span style={{ color: "#5d6156", fontSize: 16 }}>{stats[m.slug]}</span>
                 </Link>
               </li>
             ))}
@@ -147,7 +147,17 @@ export function HeroSearch() {
                 </Link>
               </li>
             )}
-            <li style={{ padding: "12px 20px 10px", borderTop: matches.length || noMatch ? "1px solid rgba(23,35,28,.12)" : 0 }}>
+            <li>
+              <Link
+                href={`/search?q=${encodeURIComponent(trimmed)}`}
+                onMouseDown={() => router.push(`/search?q=${encodeURIComponent(trimmed)}`)}
+                className="hv-suggest"
+                style={{ display: "block", padding: "12px 20px", borderRadius: 16, color: "#b23d12", fontSize: 17, fontWeight: 700 }}
+              >
+                {`See all results for “${trimmed}” →`}
+              </Link>
+            </li>
+            <li style={{ padding: "12px 20px 10px", borderTop: "1px solid rgba(23,35,28,.12)" }}>
               <CreateTopicLink tone="light" onOpen={() => setCreateOpen(true)} />
             </li>
           </ul>

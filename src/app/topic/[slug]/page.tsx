@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Suspense, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { HealthNote } from "@/components/topic/HealthNote";
-import { SearchQueryNote } from "@/components/topic/SearchQueryNote";
 import { TopicView } from "@/components/topic/TopicView";
 import { TOPICS } from "@/data/content";
 import { getTopicData } from "@/data/topics";
@@ -45,7 +44,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
         aria-label="Breadcrumb"
         style={{ padding: "28px 0 0", fontSize: 17, color: "var(--fg3)", display: "flex", gap: 10, flexWrap: "wrap" }}
       >
-        <Link href="/#topics">Topics</Link>
+        <Link href="/topics">Topics</Link>
         <span aria-hidden="true">/</span>
         <span>{topic.category}</span>
         <span aria-hidden="true">/</span>
@@ -58,9 +57,6 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
           <span style={tilde}>~</span>
         </h1>
         {topic.health && <HealthNote />}
-        <Suspense>
-          <SearchQueryNote />
-        </Suspense>
         <div style={{ marginTop: 28 }}>
           <TopicView topic={topic} />
         </div>

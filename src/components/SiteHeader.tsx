@@ -50,9 +50,9 @@ export function SiteHeader({ navBase = "", signIn, shareHref }: Props) {
           fontSize: 18,
         }}
       >
-        <NavA href={navLink("#topics")} style={{ color: "var(--fg)" }}>
+        <Link href="/topics" style={{ color: "var(--fg)" }}>
           Topics
-        </NavA>
+        </Link>
         <NavA href={navLink("#how")} style={{ color: "var(--fg)" }}>
           How it works
         </NavA>

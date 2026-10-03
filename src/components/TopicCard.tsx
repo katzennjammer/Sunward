@@ -5,7 +5,7 @@ import { SERIF } from "@/lib/styles";
 const RADIUS = { oval: "50%", arch: "999px 999px 0 0" } as const;
 
 /** Painting card in the "Popular topics" grid. */
-export function TopicCard({ topic, index }: { topic: TopicCardItem; index: number }) {
+export function TopicCard({ topic, index, stat }: { topic: TopicCardItem; index: number; stat: string }) {
   return (
     <Link
       data-reveal=""
@@ -35,7 +35,7 @@ export function TopicCard({ topic, index }: { topic: TopicCardItem; index: numbe
         </span>
         <div>
           <div style={{ fontSize: 23, lineHeight: 1.3 }}>{topic.title}</div>
-          <div style={{ marginTop: 6, fontSize: 17, color: "var(--fg3)" }}>{`${topic.viewpoints} viewpoints`}</div>
+          <div style={{ marginTop: 6, fontSize: 17, color: "var(--fg3)" }}>{stat}</div>
         </div>
       </div>
     </Link>

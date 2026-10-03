@@ -85,7 +85,7 @@ export function TrendingFeed({ tabs: TRENDING }: { tabs: TrendingTab[] }) {
           {tab.items.map((item, i) => (
             <li key={item.slug + i}>
               <Link
-                href={topicHref(item.slug)}
+                href={item.group === undefined ? topicHref(item.slug) : `${topicHref(item.slug)}?group=${item.group}#sides-title`}
                 className="hv-color"
                 style={{
                   display: "grid",

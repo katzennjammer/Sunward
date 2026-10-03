@@ -21,7 +21,7 @@ const NEWEST: [slug: string, when: string][] = [
 
 export function getTrending(): TrendingTab[] {
   const topics = Object.values(TOPIC_DATA).map((t) => ({ t, s: answerStats(t, generateAnswers(t, DEFAULT_COUNT)) }));
-  const groups = topics.flatMap(({ t, s }) => t.groups.map((g, i) => ({ t, g, pct: s.perGroup[i].pct })));
+  const groups = topics.flatMap(({ t, s }) => t.groups.map((g, i) => ({ t, g, i, pct: s.perGroup[i].pct })));
 
   return [
     {
@@ -46,11 +46,12 @@ export function getTrending(): TrendingTab[] {
         .filter((x) => x.g.claim === "disputed")
         .sort((a, b) => b.pct - a.pct)
         .slice(0, 4)
-        .map(({ t, g, pct }) => ({
+        .map(({ t, g, i, pct }) => ({
           slug: t.slug,
           title: t.title,
           line: `${g.name}.`,
           stat: `${Math.round(pct)}% say it · groups disagree`,
+          group: i,
         })),
     },
     {
@@ -61,11 +62,12 @@ export function getTrending(): TrendingTab[] {
         .filter((x) => x.g.claim === "hard-truth")
         .sort((a, b) => a.pct - b.pct)
         .slice(0, 4)
-        .map(({ t, g, pct }) => ({
+        .map(({ t, g, i, pct }) => ({
           slug: t.slug,
           title: t.title,
           line: `${g.name}.`,
           stat: `Only ${Math.round(pct)}% say it · backed by evidence`,
+          group: i,
         })),
     },
     {

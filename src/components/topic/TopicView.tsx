@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { answerStats, generateAnswers, type AnswerStats } from "@/data/topics/answers";
 import { ANSWER_COUNTS, DEFAULT_COUNT, type AnswerCount, type TopicData } from "@/data/topics/types";
 import { ClaimBadge, ClaimLegend } from "@/components/explore/claims";
@@ -9,7 +9,6 @@ import {
   AnswerPanel,
   GroupPanel,
   OverviewPanel,
-  TestDataBadge,
   fmt,
   segBtn,
   segWrap,
@@ -53,6 +52,17 @@ export function TopicView({ topic }: { topic: TopicData }) {
   const [showTruth, setShowTruth] = useState(false);
   const [sel, setSel] = useState<Selection>({ kind: "none" });
   const [listLimit, setListLimit] = useState(100);
+  const [prismStep, setPrismStep] = useState(0);
+
+  // ?group=N (from Trending and search results) opens that group and turns the prism to it.
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("group");
+    const g = Number(raw);
+    if (raw === null || !Number.isInteger(g) || g < 0 || g >= topic.groups.length) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from the URL once after mount (the page is static)
+    setSel({ kind: "group", g });
+    setPrismStep(g);
+  }, [topic.groups.length]);
 
   const answers = useMemo(() => generateAnswers(topic, count), [topic, count]);
   const stats = useMemo(() => answerStats(topic, answers), [topic, answers]);
@@ -78,28 +88,13 @@ export function TopicView({ topic }: { topic: TopicData }) {
             <strong style={statNum}>{stats.kindsOfPeople}</strong> kinds of people
           </span>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-          <span style={{ ...eyebrow, fontSize: 13 }}>Answers</span>
-          <div role="radiogroup" aria-label="Number of answers" style={segWrap}>
-            {ANSWER_COUNTS.map((n) => (
-              <button
-                key={n}
-                type="button"
-                role="radio"
-                aria-checked={count === n}
-                onClick={() => {
-                  if (n === count) return;
-                  setCount(n);
-                  setSel({ kind: "none" });
-                }}
-                style={segBtn(count === n)}
-              >
-                {fmt(n)}
-              </button>
-            ))}
-          </div>
-          <TestDataBadge />
-        </div>
+        <TestDataControl
+          count={count}
+          setCount={(n) => {
+            setCount(n);
+            setSel({ kind: "none" });
+          }}
+        />
       </div>
 
       <HardTruthCard
@@ -165,7 +160,7 @@ export function TopicView({ topic }: { topic: TopicData }) {
           <div className="sw-explore-grid">
             <div style={{ minWidth: 0 }}>
               {view === "prism" ? (
-                <HexPrism topic={topic} stats={stats} openGroup={openGroup} />
+                <HexPrism topic={topic} stats={stats} openGroup={openGroup} step={prismStep} setStep={setPrismStep} />
               ) : (
                 <BrainForm
                   topic={topic}
@@ -229,6 +224,104 @@ export function TopicView({ topic }: { topic: TopicData }) {
         </div>
       </section>
     </>
+  );
+}
+
+/**
+ * "Test data" button with a small panel: explains that the answers are
+ * generated, and holds the 100 / 1,000 / 10,000 switch for trying the page
+ * at different sizes. Goes away once real answers exist.
+ */
+function TestDataControl({ count, setCount }: { count: AnswerCount; setCount: (n: AnswerCount) => void }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} style={{ position: "relative" }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+          font: "inherit",
+          fontSize: 13,
+          fontWeight: 700,
+          letterSpacing: ".12em",
+          textTransform: "uppercase",
+          color: "var(--warn)",
+          background: "transparent",
+          border: "1px dashed var(--warn)",
+          borderRadius: 999,
+          padding: "7px 14px",
+          cursor: "pointer",
+        }}
+      >
+        Test data · {fmt(count)}
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ transform: open ? "rotate(180deg)" : undefined }}>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          id={id}
+          role="group"
+          aria-label="Test data settings"
+          style={{
+            position: "absolute",
+            zIndex: 20,
+            right: 0,
+            top: "calc(100% + 8px)",
+            width: "min(340px, calc(100vw - 32px))",
+            padding: 18,
+            background: "var(--surface)",
+            border: "1px solid rgb(var(--fg-rgb) / .2)",
+            borderRadius: 18,
+            boxShadow: "0 20px 50px rgba(0,0,0,.35)",
+          }}
+        >
+          <p style={{ margin: 0, fontSize: 15, color: "var(--fg2)" }}>
+            These answers are generated for testing, not written by real people. Real answers arrive with the
+            database.
+          </p>
+          <p style={{ ...eyebrow, fontSize: 12, margin: "14px 0 8px" }}>Try the page with</p>
+          <div role="radiogroup" aria-label="Number of test answers" style={segWrap}>
+            {ANSWER_COUNTS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={count === n}
+                onClick={() => n !== count && setCount(n)}
+                style={segBtn(count === n)}
+              >
+                {fmt(n)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

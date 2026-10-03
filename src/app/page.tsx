@@ -13,8 +13,6 @@ import {
   FEATURED_TOPIC_SLUG,
   POPULAR_QUESTION_SLUGS,
   POPULAR_TOPIC_CARDS,
-  SITE_STATS,
-  TOTAL_TOPICS,
   getTopicSummary,
   topicHref,
 } from "@/data/content";
@@ -22,6 +20,7 @@ import { getTrending } from "@/data/trending";
 import { TOPIC_DATA } from "@/data/topics";
 import { answerStats, generateAnswers } from "@/data/topics/answers";
 import { DEFAULT_COUNT } from "@/data/topics/types";
+import { getTopicList, topicStatLine } from "@/data/topics/summary";
 import { Marked } from "@/lib/marked";
 import { SERIF, borderTop18, eyebrow, markStyle, sectionH2, tilde } from "@/lib/styles";
 
@@ -97,6 +96,14 @@ const STEPS = [
 ];
 
 export default function HomePage() {
+  const topicList = getTopicList();
+  const topicItems = Object.values(topicList);
+  const statLines = Object.fromEntries(topicItems.map((t) => [t.slug, topicStatLine(t)]));
+  const siteStats = [
+    { value: topicItems.reduce((n, t) => n + t.answers, 0).toLocaleString("en-US"), label: "answers shared (test data)" },
+    { value: String(topicItems.length), label: "topics" },
+    { value: String(topicItems.filter((t) => t.claim === "hard-truth").length), label: "hard truths found" },
+  ];
   const featured = TOPIC_DATA[FEATURED_TOPIC_SLUG];
   const featuredStats = answerStats(featured, generateAnswers(featured, DEFAULT_COUNT));
   const featuredMark = markStyle(6, 6);
@@ -138,7 +145,7 @@ export default function HomePage() {
             Students, grandparents, farmers, fishermen and professors explain what they know. We put every side next
             to the others and show you where they agree.
           </p>
-          <HeroSearch />
+          <HeroSearch stats={statLines} />
         </div>
 
         <figure data-reveal="" style={{ margin: 0, justifySelf: "center", width: "100%", maxWidth: 520 }}>
@@ -196,7 +203,7 @@ export default function HomePage() {
           borderTop: borderTop18,
         }}
       >
-        {SITE_STATS.map((s) => (
+        {siteStats.map((s) => (
           <div data-reveal="" key={s.label}>
             <div style={{ fontFamily: SERIF, fontSize: "clamp(56px,6vw,84px)", lineHeight: 1, color: "var(--accent-text)" }}>
               {s.value}
@@ -376,9 +383,9 @@ export default function HomePage() {
               Popular topics <span style={tilde}>~</span>
             </h2>
           </div>
-          <a href="#topics" style={arrowLink}>
-            {`All ${TOTAL_TOPICS} topics `}<span aria-hidden="true">→</span>
-          </a>
+          <Link href="/topics" className="hv-gap" style={arrowLink}>
+            {`All ${topicItems.length} topics `}<span aria-hidden="true">→</span>
+          </Link>
         </div>
         <div
           style={{
@@ -388,7 +395,7 @@ export default function HomePage() {
           }}
         >
           {POPULAR_TOPIC_CARDS.map((t, i) => (
-            <TopicCard key={t.slug} topic={t} index={i} />
+            <TopicCard key={t.slug} topic={t} index={i} stat={statLines[t.slug]} />
           ))}
         </div>
       </section>

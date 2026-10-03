@@ -17,34 +17,80 @@ const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const nodePos = (n: number) =>
   Array.from({ length: n }, (_, i) => {
     const a = ((i * 360) / n - 90) * (Math.PI / 180);
-    return { x: 50 + 39 * Math.cos(a), y: 50 + 40 * Math.sin(a) };
+    return { x: 50 + 39 * Math.cos(a), y: 50 + 42 * Math.sin(a) };
   });
 
 type Cloud = { idx: Int32Array; xs: Float32Array; ys: Float32Array; cx: number; cy: number; R: number; dot: number };
 
-/** One dot per answer, packed in a sunflower pattern between the centre and its group's card. Key 0 answers form the core. */
-function buildClouds(answers: Answer[], groups: number, w: number, h: number): Cloud[] {
+/** Closed card size and how far its centre is kept from the stage edges (matches the card styles below). */
+const cardBox = (compact: boolean) =>
+  compact ? { hw: 66, hh: 40, mx: 70, my: 36 } : { hw: 105, hh: 64, mx: 110, my: 55 };
+/** Key 0 circle diameter, and the radius the clouds keep clear of (circle plus its glow). */
+const centerSize = (compact: boolean) => (compact ? 128 : 150);
+const centerClear = (compact: boolean) => centerSize(compact) / 2 + 16;
+
+/** Distance from (cx, cy) along unit (ux, uy) to the edge of the box centred at (bx, by). */
+function rayToBox(cx: number, cy: number, ux: number, uy: number, bx: number, by: number, hw: number, hh: number) {
+  let tEnter = -Infinity;
+  for (const [c, u, b, h] of [
+    [cx, ux, bx, hw],
+    [cy, uy, by, hh],
+  ]) {
+    if (Math.abs(u) < 1e-9) continue;
+    const t1 = (b - h - c) / u;
+    const t2 = (b + h - c) / u;
+    tEnter = Math.max(tEnter, Math.min(t1, t2));
+  }
+  return tEnter;
+}
+
+/**
+ * One dot per answer, packed in a sunflower pattern in the free space between
+ * the key 0 circle and the group's card, so no card hides the crowd. Key 0
+ * answers form the core.
+ */
+function buildClouds(answers: Answer[], groups: number, w: number, h: number, compact: boolean): Cloud[] {
   const pos = nodePos(groups);
+  const box = cardBox(compact);
   const members: number[][] = Array.from({ length: groups }, () => []);
   answers.forEach((a, i) => members[a.group].push(i));
-  const maxR = 0.105 * Math.min(w, h);
+  const maxR = 0.16 * Math.min(w, h);
+  const CENTER_R = centerClear(compact);
+  // One scale for every cloud (area ∝ answers): the biggest group gets maxR, the rest stay in proportion.
+  const biggest = Math.max(1, ...members.map((m) => m.length));
+  const k = Math.min(4, maxR / Math.sqrt(biggest));
+  const cxs = w / 2;
+  const cys = h / 2;
   return members.map((list, g) => {
     list.sort((a, b) => Number(answers[b].key0) - Number(answers[a].key0));
     const n = list.length;
-    const px = (pos[g].x / 100) * w;
-    const py = (pos[g].y / 100) * h;
-    const cx = w / 2 + (px - w / 2) * 0.58;
-    const cy = h / 2 + (py - h / 2) * 0.58;
-    const R = Math.max(14, Math.min(maxR, 4 * Math.sqrt(n)));
-    const dot = Math.max(0.8, Math.min(3.6, (R / Math.sqrt(Math.max(1, n))) * 0.46));
+    // Card centre, clamped like the card itself.
+    const bx = Math.min(Math.max((pos[g].x / 100) * w, box.mx), w - box.mx);
+    const by = Math.min(Math.max((pos[g].y / 100) * h, box.my), h - box.my);
+    const len = Math.hypot(bx - cxs, by - cys) || 1;
+    const ux = (bx - cxs) / len;
+    const uy = (by - cys) / len;
+    const toCard = rayToBox(cxs, cys, ux, uy, bx, by, box.hw + 6, box.hh + 6);
+    const gap = Math.max(16, toCard - CENTER_R);
+    // Size the cloud by group size (area ∝ answers). Where the gap along the spoke is short, stretch it
+    // sideways into an oval instead of shrinking it, so every group keeps its true size.
+    const Rt = Math.max(8, k * Math.sqrt(n));
+    const a = Math.min(Rt, gap / 2); // half-length along the spoke
+    const b = Math.min(maxR * 0.85, (Rt * Rt) / a); // half-width across it
+    const mid = CENTER_R + gap / 2;
+    const cx = cxs + ux * mid;
+    const cy = cys + uy * mid;
+    const dot = Math.max(0.7, Math.min(3.6, (Math.sqrt(a * b) / Math.sqrt(Math.max(1, n))) * 0.46));
     const xs = new Float32Array(n);
     const ys = new Float32Array(n);
     for (let k = 0; k < n; k++) {
-      const rr = R * Math.sqrt((k + 0.5) / n);
-      xs[k] = cx + rr * Math.cos(k * GOLDEN);
-      ys[k] = cy + rr * Math.sin(k * GOLDEN);
+      const rr = Math.sqrt((k + 0.5) / n);
+      const along = a * rr * Math.cos(k * GOLDEN);
+      const across = b * rr * Math.sin(k * GOLDEN);
+      xs[k] = cx + ux * along - uy * across;
+      ys[k] = cy + uy * along + ux * across;
     }
-    return { idx: Int32Array.from(list), xs, ys, cx, cy, R, dot };
+    return { idx: Int32Array.from(list), xs, ys, cx, cy, R: Math.max(a, b), dot };
   });
 }
 
@@ -84,7 +130,8 @@ export function BrainForm({
     return () => ro.disconnect();
   }, []);
 
-  const clouds = useMemo(() => buildClouds(answers, groups.length, size.w, size.h), [answers, groups.length, size]);
+  const compact = size.w < 560;
+  const clouds = useMemo(() => buildClouds(answers, groups.length, size.w, size.h, compact), [answers, groups.length, size, compact]);
 
   // Draw the dots (only when data, size or theme change; hover is a separate DOM ring).
   useEffect(() => {
@@ -135,8 +182,7 @@ export function BrainForm({
   const k1 = groups.flatMap((g, i) => (g.side.k1 ? [i] : []));
   const k1Links = k1.length > 1 ? k1.map((a, i) => [a, k1[(i + 1) % k1.length]] as const) : [];
   const hovered = hover ? answers[hover.i] : null;
-  // Narrow screens: smaller cards so the six don't overlap (an opened card still shows everything).
-  const compact = size.w < 560;
+  // Narrow screens use smaller cards so the six don't overlap (an opened card still shows everything).
   const openW = Math.min(compact ? 300 : 350, size.w - 16);
 
   return (
@@ -181,7 +227,7 @@ export function BrainForm({
           const d = findDot(e.clientX - r.left, e.clientY - r.top);
           if (d) pickAnswer(d.i);
         }}
-        style={{ position: "relative", height: compact ? 640 : 700, marginTop: 8, cursor: hover ? "pointer" : "default" }}
+        style={{ position: "relative", height: compact ? 700 : 760, marginTop: 8, cursor: hover ? "pointer" : "default" }}
       >
         <svg
           viewBox="0 0 100 100"
@@ -243,8 +289,8 @@ export function BrainForm({
             left: "50%",
             top: "50%",
             transform: "translate(-50%,-50%)",
-            width: 170,
-            height: 170,
+            width: centerSize(compact),
+            height: centerSize(compact),
             borderRadius: "50%",
             background: "var(--accent)",
             color: "var(--on-accent)",
@@ -253,22 +299,23 @@ export function BrainForm({
             alignItems: "center",
             justifyContent: "center",
             textAlign: "center",
-            boxShadow: "0 0 0 14px rgb(255 122 77 / .15),0 0 0 30px rgb(255 122 77 / .07)",
+            boxShadow: "0 0 0 8px rgb(255 122 77 / .15),0 0 0 16px rgb(255 122 77 / .07)",
             pointerEvents: "none",
           }}
         >
-          <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: ".16em" }}>KEY 0</span>
-          <span style={{ fontFamily: SERIF, fontSize: topic.key0.word.length > 10 ? 26 : 38, lineHeight: 1.05, padding: "0 12px" }}>
+          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".16em" }}>KEY 0</span>
+          <span style={{ fontFamily: SERIF, fontSize: (topic.key0.word.length > 10 ? 22 : 32) - (compact ? 3 : 0), lineHeight: 1.05, padding: "0 14px" }}>
             {topic.key0.word}
           </span>
-          <span style={{ fontSize: 14 }}>
+          <span style={{ fontSize: 13 }}>
             {stats.key0Sides} of {groups.length} sides · {stats.agreePct}%
           </span>
         </div>
         {groups.map((g, i) => {
           const isOpen = open === i;
-          const mx = isOpen ? openW / 2 + 4 : compact ? 70 : 125;
-          const my = isOpen ? (compact ? 170 : 190) : compact ? 36 : 55;
+          const box = cardBox(compact);
+          const mx = isOpen ? openW / 2 + 4 : box.mx;
+          const my = isOpen ? (compact ? 170 : 190) : box.my;
           const v = g.side;
           return (
             <div
@@ -302,7 +349,7 @@ export function BrainForm({
                   borderRadius: 20,
                   padding: compact && !isOpen ? "8px 10px" : "12px 14px",
                   cursor: "pointer",
-                  width: isOpen ? openW : compact ? 132 : 240,
+                  width: isOpen ? openW : compact ? 132 : 210,
                   maxWidth: "calc(100vw - 72px)",
                   boxShadow: "0 18px 50px rgba(0,0,0,.3)",
                   transition: "width .3s ease",

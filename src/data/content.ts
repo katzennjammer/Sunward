@@ -15,7 +15,6 @@ const IMG = "/assets/images/";
 export type TopicSummary = {
   slug: string;
   title: string;
-  viewpoints: number;
   /** Health topics show a "this isn't medical advice" note. */
   health?: boolean;
 };
@@ -23,7 +22,6 @@ export type TopicSummary = {
 export type TopicCardItem = {
   slug: string;
   title: string;
-  viewpoints: number;
   img: string;
   alt: string;
   pos: string;
@@ -40,19 +38,19 @@ const HEALTH_TOPIC_SLUGS = new Set<string>(["lose-weight", "get-fit", "sleep", "
 /** All searchable topics (used by home search suggestions). */
 export const TOPICS: TopicSummary[] = (
   [
-    ["How do I lose weight?", 214, "lose-weight"],
-    ["How do I get fit?", 188, "get-fit"],
-    ["How do I sleep better?", 161, "sleep"],
-    ["How do I study for exams?", 143, "exams"],
-    ["How do I save money?", 122, "money"],
-    ["How do I stop worrying?", 109, "worry"],
-    ["Is coffee bad for me?", 97, "coffee"],
-    ["How do I make friends?", 84, "friends"],
-    ["How do I grow tomatoes?", 58, "tomatoes"],
-    ["How do I learn a new language?", 77, "language"],
-    ["How do I eat healthy on a budget?", 66, "budget-food"],
+    ["How do I lose weight?", "lose-weight"],
+    ["How do I get fit?", "get-fit"],
+    ["How do I sleep better?", "sleep"],
+    ["How do I study for exams?", "exams"],
+    ["How do I save money?", "money"],
+    ["How do I stop worrying?", "worry"],
+    ["Is coffee bad for me?", "coffee"],
+    ["How do I make friends?", "friends"],
+    ["How do I grow tomatoes?", "tomatoes"],
+    ["How do I learn a new language?", "language"],
+    ["How do I eat healthy on a budget?", "budget-food"],
   ] as const
-).map(([title, viewpoints, slug]) => ({ title, viewpoints, slug, health: HEALTH_TOPIC_SLUGS.has(slug) }));
+).map(([title, slug]) => ({ title, slug, health: HEALTH_TOPIC_SLUGS.has(slug) }));
 
 export const topicHref = (slug: string) => `/topic/${slug}`;
 
@@ -73,7 +71,6 @@ export const POPULAR_TOPIC_CARDS: TopicCardItem[] = [
   {
     slug: "lose-weight",
     title: "How do I lose weight?",
-    viewpoints: 214,
     img: IMG + "van-willem-vincent-gogh-die-kartoffelesser-03850.jpg",
     alt: "Van Gogh's The Potato Eaters",
     pos: "50% 50%",
@@ -82,7 +79,6 @@ export const POPULAR_TOPIC_CARDS: TopicCardItem[] = [
   {
     slug: "get-fit",
     title: "How do I get fit?",
-    viewpoints: 188,
     img: IMG + "pieter-bruegel-the-elder-the-harvesters-google-art-project.jpg",
     alt: "Bruegel's The Harvesters: farm workers cutting wheat and resting",
     pos: "30% 50%",
@@ -91,7 +87,6 @@ export const POPULAR_TOPIC_CARDS: TopicCardItem[] = [
   {
     slug: "sleep",
     title: "How do I sleep better?",
-    viewpoints: 161,
     img: IMG + "van-gogh-starry-night-google-art-project.jpg",
     alt: "Van Gogh's The Starry Night",
     pos: "60% 50%",
@@ -100,23 +95,12 @@ export const POPULAR_TOPIC_CARDS: TopicCardItem[] = [
   {
     slug: "exams",
     title: "How do I study for exams?",
-    viewpoints: 143,
     img: IMG + "rembrandt-the-philosopher-in-meditation.jpg",
     alt: "Rembrandt's Philosopher in Meditation: a figure by a window beside a spiral staircase",
     pos: "30% 50%",
     shape: "arch",
   },
 ];
-
-/* ---------------------------------------------------------- Site numbers */
-
-export const SITE_STATS = [
-  { value: "1,240", label: "viewpoints shared" },
-  { value: "36", label: "topics" },
-  { value: "12", label: "hard truths found" },
-];
-
-export const TOTAL_TOPICS = 36;
 
 /* ------------------------------------------------------- Who contributes */
 
@@ -167,6 +151,8 @@ export type TrendingItem = {
   line: string;
   /** Short supporting line, e.g. "78% agree", computed from the topic data. */
   stat: string;
+  /** Group to open on the topic page (index into its groups). */
+  group?: number;
 };
 
 export type TrendingTab = { id: string; label: string; blurb: string; items: TrendingItem[] };
