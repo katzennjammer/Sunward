@@ -160,7 +160,7 @@ export function AuthModal({
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 16 }}>
-          <h2 id={`${id}-t`} style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: "clamp(32px,7vw,42px)", lineHeight: 1, color: "var(--accent-text)" }}>
+          <h2 id={`${id}-t`} style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: "clamp(32px,7vw,42px)", lineHeight: 1, color: "var(--fg)" }}>
             {title} <span style={{ fontStyle: "italic" }}>~</span>
           </h2>
           <button

@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { CreateTopicDialog, CreateTopicLink, useCreatedTopics } from "@/components/CreateTopic";
 import { TOPICS, EXAMPLE_TOPIC_SLUGS, topicHref, type TopicSummary } from "@/data/content";
 import { eyebrow } from "@/lib/styles";
+import { ArrowUpRight } from "@/components/icons";
 
 const examples = EXAMPLE_TOPIC_SLUGS.map((s) => TOPICS.find((t) => t.slug === s)!);
 
@@ -46,20 +47,18 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
           if (!trimmed) return;
           router.push(`/search?q=${encodeURIComponent(trimmed)}`);
         }}
-        style={{ position: "relative", marginTop: 36, maxWidth: 680 }}
+        style={{ position: "relative", marginTop: 32, maxWidth: 620 }}
       >
-        <label htmlFor="q" style={{ ...eyebrow, display: "block", marginBottom: 10 }}>
+        <label htmlFor="q" style={{ ...eyebrow, fontSize: 13, display: "block", marginBottom: 10 }}>
           Search a topic
         </label>
         <div
+          className="liquid-glass-strong"
           style={{
             display: "flex",
             alignItems: "center",
-            background: "var(--field-bg)",
-            border: "1px solid rgb(var(--fg-rgb) / .14)",
             borderRadius: 999,
-            padding: "8px 8px 8px 28px",
-            boxShadow: "0 20px 60px rgba(0,0,0,.25)",
+            padding: "6px 6px 6px 24px",
           }}
         >
           <input
@@ -76,9 +75,9 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
               outline: "none",
               background: "transparent",
               font: "inherit",
-              fontSize: 22,
-              color: "var(--field-fg)",
-              padding: "14px 0",
+              fontSize: 19,
+              color: "var(--fg)",
+              padding: "12px 0",
             }}
           />
           <button
@@ -86,18 +85,21 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
             className="hv-accent-bg"
             style={{
               flex: "none",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
               font: "inherit",
-              fontSize: 19,
-              fontWeight: 700,
+              fontSize: 17,
+              fontWeight: 600,
               color: "var(--on-accent)",
               background: "var(--accent)",
               border: 0,
               borderRadius: 999,
-              padding: "16px 28px",
+              padding: "13px 22px",
               cursor: "pointer",
             }}
           >
-            Search →
+            Search <ArrowUpRight />
           </button>
         </div>
         {showSuggest && (
@@ -112,7 +114,9 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
               margin: 0,
               padding: 8,
               listStyle: "none",
-              background: "var(--field-bg)",
+              background: "var(--glass-panel)",
+              backdropFilter: "blur(30px)",
+              WebkitBackdropFilter: "blur(30px)",
               border: "1px solid rgb(var(--fg-rgb) / .14)",
               borderRadius: 24,
               boxShadow: "0 20px 60px rgba(0,0,0,.35)",
@@ -135,14 +139,14 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
                   }}
                 >
                   <span>{m.title}</span>
-                  <span style={{ color: "#5d6156", fontSize: 16 }}>{stats[m.slug]}</span>
+                  <span style={{ color: "var(--fg3)", fontSize: 16 }}>{stats[m.slug]}</span>
                 </Link>
               </li>
             ))}
             {noMatch && (
-              <li style={{ padding: "14px 20px", color: "#3d4138", fontSize: 18 }}>
+              <li style={{ padding: "14px 20px", color: "var(--fg2)", fontSize: 18 }}>
                 No topic yet.{" "}
-                <Link href="/share" style={{ color: "#b23d12", fontWeight: 700 }}>
+                <Link href="/share" style={{ color: "var(--accent-text)", fontWeight: 700 }}>
                   Start it with your viewpoint →
                 </Link>
               </li>
@@ -152,31 +156,30 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
                 href={`/search?q=${encodeURIComponent(trimmed)}`}
                 onMouseDown={() => router.push(`/search?q=${encodeURIComponent(trimmed)}`)}
                 className="hv-suggest"
-                style={{ display: "block", padding: "12px 20px", borderRadius: 16, color: "#b23d12", fontSize: 17, fontWeight: 700 }}
+                style={{ display: "block", padding: "12px 20px", borderRadius: 16, color: "var(--accent-text)", fontSize: 17, fontWeight: 700 }}
               >
                 {`See all results for “${trimmed}” →`}
               </Link>
             </li>
-            <li style={{ padding: "12px 20px 10px", borderTop: "1px solid rgba(23,35,28,.12)" }}>
-              <CreateTopicLink tone="light" onOpen={() => setCreateOpen(true)} />
+            <li style={{ padding: "12px 20px 10px", borderTop: "1px solid rgb(var(--fg-rgb) / .12)" }}>
+              <CreateTopicLink tone="dark" onOpen={() => setCreateOpen(true)} />
             </li>
           </ul>
         )}
       </form>
       {createOpen && <CreateTopicDialog query={q} created={created} onClose={() => setCreateOpen(false)} />}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 18 }}>
-        <span style={{ fontSize: 17, color: "var(--fg3)" }}>Try:</span>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 16 }}>
+        <span style={{ fontSize: 15, color: "var(--fg3)" }}>Try:</span>
         {examples.map((e) => (
           <Link
             key={e.slug}
             href={topicHref(e.slug)}
-            className="hv-outline"
+            className="liquid-glass"
             style={{
-              fontSize: 17,
+              fontSize: 15,
               color: "var(--fg)",
-              border: "1px solid rgb(var(--fg-rgb) / .35)",
               borderRadius: 999,
-              padding: "7px 16px",
+              padding: "6px 14px",
             }}
           >
             {e.title}

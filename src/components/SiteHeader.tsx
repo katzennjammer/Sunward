@@ -9,6 +9,7 @@ import { usePrefs } from "./PrefsProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import { TOPIC_CATEGORIES, TOPICS } from "@/data/content";
 import { HEADER_SERIF } from "@/lib/styles";
+import { ArrowUpRight } from "./icons";
 
 type Props = {
   /** Prefix for the in-page nav anchors: "" on Home, "/" elsewhere. */
@@ -32,6 +33,9 @@ const signInStyle: CSSProperties = {
   whiteSpace: "nowrap",
 };
 const askStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
   font: "inherit",
   fontSize: 16,
   fontWeight: 700,
@@ -58,8 +62,7 @@ const iconBtn: CSSProperties = {
   height: 44,
   padding: 0,
   color: "var(--fg)",
-  background: "transparent",
-  border: "1px solid rgb(var(--fg-rgb) / .3)",
+  border: 0,
   borderRadius: "50%",
   cursor: "pointer",
 };
@@ -102,7 +105,7 @@ function HeaderSearch({ autoFocus }: { autoFocus?: boolean }) {
           background: "transparent",
           font: "inherit",
           fontSize: 17,
-          color: "var(--field-fg)",
+          color: "var(--fg)",
           padding: "10px 0",
         }}
       />
@@ -245,11 +248,12 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
     >
       <span className="sw-ask-long">Ask a question</span>
       <span className="sw-ask-short">Ask</span>
+      <ArrowUpRight />
     </button>
   );
 
   return (
-    <header ref={headerRef} className="sw-header" style={{ borderBottom: "1px solid rgb(var(--fg-rgb) / .18)" }}>
+    <header ref={headerRef} className="sw-header" style={{ borderBottom: "1px solid rgb(var(--fg-rgb) / .1)" }}>
       <div className="sw-header-left">
         <Link href="/" aria-label="Sunward, home" style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "var(--fg)" }}>
           <SunMark />
@@ -260,7 +264,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
         <button
           ref={buttonRef}
           type="button"
-          className="sw-menu-button sw-topics-button"
+          className="sw-menu-button sw-topics-button liquid-glass"
           aria-expanded={open}
           aria-controls={menuId}
           onClick={(e) => toggleFrom(e.currentTarget)}
@@ -271,13 +275,13 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
             alignItems: "center",
             gap: 8,
             font: "inherit",
-            fontFamily: HEADER_SERIF,
-            fontSize: 19,
+            fontWeight: 500,
+            fontSize: 16,
             color: "var(--fg)",
-            background: open ? "rgb(var(--fg-rgb) / .08)" : "transparent",
+            background: open ? "rgb(var(--fg-rgb) / .08)" : undefined,
             border: 0,
             borderRadius: 999,
-            padding: "9px 14px",
+            padding: "10px 16px",
             cursor: "pointer",
           }}
         >
@@ -372,6 +376,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
             aria-label={searchOpen ? "Close search" : "Search"}
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
+            className="liquid-glass"
             style={iconBtn}
           >
             <SearchIcon />
@@ -379,7 +384,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
         )}
         <button
           type="button"
-          className="sw-menu-button sw-phone-menu"
+          className="sw-menu-button sw-phone-menu liquid-glass"
           aria-label="Menu"
           aria-expanded={open}
           aria-controls={menuId}
@@ -392,8 +397,8 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
             fontWeight: 700,
             fontSize: 16,
             color: "var(--fg)",
-            background: open ? "rgb(var(--fg-rgb) / .08)" : "transparent",
-            border: "1px solid rgb(var(--fg-rgb) / .3)",
+            background: open ? "rgb(var(--fg-rgb) / .08)" : undefined,
+            border: 0,
             borderRadius: 999,
             padding: "10px 16px",
             cursor: "pointer",

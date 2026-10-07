@@ -196,7 +196,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                 fontSize: "clamp(54px,7vw,104px)",
                 lineHeight: 0.94,
                 letterSpacing: "-.03em",
-                color: "var(--accent-text)",
+                color: "var(--fg)",
               }}
             >
               Share a viewpoint <span style={tilde}>~</span>
@@ -425,7 +425,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
               fontWeight: 500,
               fontSize: "clamp(54px,7vw,100px)",
               lineHeight: 0.95,
-              color: "var(--accent-text)",
+              color: "var(--fg)",
             }}
           >
             Thank you <span style={tilde}>~</span>

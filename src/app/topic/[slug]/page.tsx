@@ -28,7 +28,7 @@ const topicH1: CSSProperties = {
   fontSize: "clamp(54px,7vw,112px)",
   lineHeight: 0.94,
   letterSpacing: "-.03em",
-  color: "var(--accent-text)",
+  color: "var(--fg)",
   textWrap: "balance",
 };
 
@@ -92,7 +92,7 @@ function ShareCta({ href }: { href: string }) {
           fontWeight: 500,
           fontSize: "clamp(44px,5vw,76px)",
           lineHeight: 1,
-          color: "var(--accent-text)",
+          color: "var(--fg)",
         }}
       >
         Know something about this? <span style={tilde}>~</span>

@@ -207,7 +207,7 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
               fontWeight: 500,
               fontSize: "clamp(32px,7vw,44px)",
               lineHeight: 1,
-              color: "var(--accent-text)",
+              color: "var(--fg)",
               outline: "none",
             }}
           >

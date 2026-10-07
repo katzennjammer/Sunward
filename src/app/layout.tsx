@@ -13,6 +13,7 @@ export const metadata: Metadata = {
  * next/font: next/font self-hosts differently-built font files (e.g. Bodoni
  * Moda's full 400–900 axis instead of the requested 400–700), which renders
  * glyph edges measurably differently. The link reproduces the design exactly.
+ * Instrument Serif (italic) is for headings, Barlow for everything else.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -22,10 +23,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Runs before paint so the page never flashes the wrong theme. */}
         <InlineScript html={THEME_SCRIPT} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font -- App Router root layout; intentional, see note above */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=DM+Serif+Display&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap"
         />
       </head>
       <body>
