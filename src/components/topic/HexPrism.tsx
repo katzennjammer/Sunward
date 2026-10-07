@@ -25,6 +25,7 @@ export function HexPrism({
   openGroup,
   step,
   setStep,
+  mine = null,
 }: {
   topic: TopicData;
   stats: AnswerStats;
@@ -32,6 +33,8 @@ export function HexPrism({
   /** Which side faces the viewer (any integer; side = step mod 6). Owned by the page so links can turn it. */
   step: number;
   setStep: (fn: (s: number) => number) => void;
+  /** The visitor's own group from "Where do you stand?", marked "You're here". */
+  mine?: number | null;
 }) {
   const groups = topic.groups;
   const N = groups.length;
@@ -189,6 +192,7 @@ export function HexPrism({
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 10px", fontSize: 15, color: "var(--fg3)" }}>
                   <ClaimBadge kind={g.claim} style={{ fontSize: 11, padding: "3px 9px" }} />
+                  {mine === i && <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--on-accent)", background: "var(--accent)", borderRadius: 999, padding: "3px 9px", whiteSpace: "nowrap" }}>You&apos;re here</span>}
                   <span>
                     {g.name} · {fmt(s.count)} people · {Math.round(s.pct)}%
                   </span>

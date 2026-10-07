@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useSyncExternalStore, type CSSProperties } from "react";
 import type { Answer, TopicData } from "@/data/topics/types";
 import type { AnswerStats } from "@/data/topics/answers";
 import { HEADER_SERIF, eyebrow } from "@/lib/styles";
+import { FOLLOWS_KEY, SAVED_SOURCES_KEY, useSavedSet } from "@/lib/useSavedSet";
 import { ClaimBadge } from "./claims";
 
 /* Shared pieces for the topic views (hexagonal prism, Brain Form, 3D maze): styles, the details panel and toggles. */
@@ -96,7 +98,183 @@ export function useReducedMotion() {
   );
 }
 
-export type Selection = { kind: "none" } | { kind: "group"; g: number } | { kind: "answer"; i: number };
+export type Selection =
+  | { kind: "none" }
+  | { kind: "group"; g: number }
+  | { kind: "answer"; i: number }
+  | { kind: "source"; name: string };
+
+/* ---------------------------------------------------------- people & sources */
+
+export const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        flex: "none",
+        display: "inline-grid",
+        placeItems: "center",
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: "var(--accent)",
+        color: "var(--on-accent)",
+        fontWeight: 700,
+        fontSize: size * 0.38,
+      }}
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+/** Follow / Following toggle for a test person (kept on this device until accounts exist). */
+export function FollowButton({ person, name }: { person: number; name: string }) {
+  const follows = useSavedSet<number>(FOLLOWS_KEY);
+  const on = follows.has(person);
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={on ? `Following ${name}. Unfollow` : `Follow ${name}`}
+      onClick={() => follows.toggle(person)}
+      style={{
+        font: "inherit",
+        fontSize: 15,
+        fontWeight: 700,
+        whiteSpace: "nowrap",
+        color: on ? "var(--fg)" : "var(--on-accent)",
+        background: on ? "transparent" : "var(--accent)",
+        border: `1px solid ${on ? "rgb(var(--fg-rgb) / .4)" : "var(--accent)"}`,
+        borderRadius: 999,
+        padding: "7px 16px",
+        cursor: "pointer",
+      }}
+    >
+      {on ? "Following ✓" : "Follow"}
+    </button>
+  );
+}
+
+/** Who wrote an answer, with Follow and a link to their profile. */
+function AuthorCard({ answer, size }: { answer: Answer; size: number }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "10px 14px",
+        marginTop: 18,
+        padding: "14px 16px",
+        border: "1px solid rgb(var(--fg-rgb) / .18)",
+        borderRadius: 16,
+        background: "var(--surface)",
+      }}
+    >
+      <Avatar name={answer.name} />
+      <div style={{ flex: "1 1 140px", minWidth: 0 }}>
+        <div style={{ fontWeight: 700, fontSize: 17 }}>{answer.name}</div>
+        <div style={{ fontSize: 15, color: "var(--fg3)" }}>
+          {answer.role}, {answer.age}
+        </div>
+      </div>
+      <FollowButton person={answer.person} name={answer.name} />
+      <Link href={`/people/${answer.person}?n=${size}`} style={{ flexBasis: "100%", fontSize: 15, fontWeight: 700 }}>
+        View {answer.name}&apos;s answers on every topic →
+      </Link>
+    </div>
+  );
+}
+
+/** A cited source: who cites it in this topic, Save, and where the original link will go. */
+export function SourcePanel({
+  topic,
+  name,
+  answers,
+  pickAnswer,
+  openGroup,
+  back,
+}: {
+  topic: TopicData;
+  name: string;
+  /** Answers currently shown on the page (the source's citations are counted among these). */
+  answers: Answer[];
+  pickAnswer: (a: Answer) => void;
+  openGroup: (g: number) => void;
+  back: () => void;
+}) {
+  const saved = useSavedSet<string>(SAVED_SOURCES_KEY);
+  const citing = answers.filter((a) => a.source === name);
+  const byGroup = topic.groups.map((_, g) => citing.filter((a) => a.group === g).length);
+  return (
+    <>
+      <button type="button" onClick={back} style={linkBtn}>
+        ← All groups
+      </button>
+      <p style={{ ...eyebrow, fontSize: 13, margin: "16px 0 8px" }}>Source</p>
+      <h3 style={{ ...panelH3, display: "flex", gap: 10, alignItems: "baseline" }}>
+        <span aria-hidden="true">📄</span>
+        {name}
+      </h3>
+      <p style={{ margin: "10px 0 0", fontSize: 16, color: "var(--fg2)" }}>
+        Cited by <strong>{fmt(citing.length)}</strong> {citing.length === 1 ? "answer" : "answers"} in this topic. A source is
+        something people point to; it isn&apos;t a person, so you can save it but not follow it.
+      </p>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginTop: 14 }}>
+        <button
+          type="button"
+          aria-pressed={saved.has(name)}
+          onClick={() => saved.toggle(name)}
+          style={{ ...pillBtn, padding: "8px 16px", fontSize: 15 }}
+        >
+          {saved.has(name) ? "Saved ✓" : "Save source"}
+        </button>
+      </div>
+      <p style={{ margin: "12px 0 0", fontSize: 14, color: "var(--fg4)" }}>
+        Test data: a link to the original is added once sources are checked.
+      </p>
+      <p style={{ ...eyebrow, fontSize: 12, margin: "18px 0 8px" }}>Cited in</p>
+      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 4 }}>
+        {byGroup.map((n, g) =>
+          n ? (
+            <li key={g}>
+              <button type="button" onClick={() => openGroup(g)} style={{ ...linkBtn, fontWeight: 400, color: "var(--fg2)" }}>
+                {topic.groups[g].name} · {fmt(n)}
+              </button>
+            </li>
+          ) : null,
+        )}
+      </ul>
+      <p style={{ ...eyebrow, fontSize: 12, margin: "18px 0 8px" }}>Answers that cite it</p>
+      <ul style={{ listStyle: "none", margin: 0, padding: 0, maxHeight: 280, overflowY: "auto", borderTop: "1px solid rgb(var(--fg-rgb) / .18)" }}>
+        {citing.slice(0, 50).map((a) => (
+          <li key={a.id}>
+            <button
+              type="button"
+              onClick={() => pickAnswer(a)}
+              className="hv-color"
+              style={{ display: "block", width: "100%", textAlign: "left", font: "inherit", fontSize: 15, lineHeight: 1.45, color: "var(--fg2)", background: "none", border: 0, borderBottom: "1px solid rgb(var(--fg-rgb) / .12)", padding: "10px 4px", cursor: "pointer" }}
+            >
+              {a.text}
+              <span style={{ display: "block", marginTop: 3, fontSize: 13, color: "var(--fg4)" }}>
+                {a.name} · {a.role}, {a.age}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 export function TestDataBadge() {
   return (
@@ -247,6 +425,7 @@ export function GroupPanel({
   limit,
   more,
   pickAnswer,
+  openSource,
   back,
 }: {
   topic: TopicData;
@@ -255,11 +434,16 @@ export function GroupPanel({
   list: Answer[];
   limit: number;
   more: () => void;
-  pickAnswer: (i: number) => void;
+  /** Called with the answer itself (callers look up its index in whatever list they show). */
+  pickAnswer: (a: Answer) => void;
+  openSource: (name: string) => void;
   back: () => void;
 }) {
   const grp = topic.groups[g];
   const s = stats.perGroup[g];
+  const cited = grp.sources
+    .map((name) => ({ name, n: list.filter((a) => a.source === name).length }))
+    .filter((x) => x.n > 0);
   return (
     <>
       <button type="button" onClick={back} style={linkBtn}>
@@ -291,6 +475,21 @@ export function GroupPanel({
       <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--fg3)" }}>
         {fmt(s.key0)} of them ({s.count ? Math.round((s.key0 / s.count) * 100) : 0}%) mention {topic.key0.word}.
       </p>
+      {cited.length > 0 && (
+        <>
+          <p style={{ ...eyebrow, fontSize: 13, margin: "20px 0 8px" }}>Sources cited here</p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
+            {cited.map((c) => (
+              <li key={c.name}>
+                <button type="button" onClick={() => openSource(c.name)} style={{ ...linkBtn, fontWeight: 400, textAlign: "left", color: "var(--fg2)" }}>
+                  <span aria-hidden="true">📄 </span>
+                  <span style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>{c.name}</span> · {fmt(c.n)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <p style={{ ...eyebrow, fontSize: 13, margin: "20px 0 8px" }}>Answers</p>
       <ul
         tabIndex={0}
@@ -309,7 +508,7 @@ export function GroupPanel({
           <li key={a.id}>
             <button
               type="button"
-              onClick={() => pickAnswer(a.id - 1)}
+              onClick={() => pickAnswer(a)}
               className="hv-color"
               style={{
                 display: "block",
@@ -354,12 +553,17 @@ export function AnswerPanel({
   answer,
   onTruth,
   openGroup,
+  openSource,
+  size,
   back,
 }: {
   topic: TopicData;
   answer: Answer;
   onTruth: boolean;
   openGroup: (g: number) => void;
+  openSource: (name: string) => void;
+  /** Size of the test set being shown (100 / 1,000 / 10,000), so profiles show the same answers. */
+  size: number;
   back: () => void;
 }) {
   const grp = topic.groups[answer.group];
@@ -388,10 +592,19 @@ export function AnswerPanel({
       <p style={{ margin: "12px 0 0", fontSize: 15, color: "var(--fg3)" }}>
         {fmt(answer.agree)} {answer.agree === 1 ? "person agrees" : "people agree"} · answer #{fmt(answer.id)}
       </p>
+      <AuthorCard answer={answer} size={size} />
       <dl style={{ margin: "20px 0 0", display: "grid", gap: 0, fontSize: 16 }}>
         <div style={{ padding: "12px 0", borderTop: "1px solid rgb(var(--fg-rgb) / .18)" }}>
           <dt style={{ ...eyebrow, fontSize: 12 }}>Source</dt>
-          <dd style={{ margin: "4px 0 0", fontSize: 17 }}>{answer.source ?? "Own experience"}</dd>
+          <dd style={{ margin: "4px 0 0", fontSize: 17 }}>
+            {answer.source ? (
+              <button type="button" onClick={() => openSource(answer.source!)} style={{ ...linkBtn, fontSize: 17, textAlign: "left" }}>
+                📄 {answer.source} →
+              </button>
+            ) : (
+              "Own experience"
+            )}
+          </dd>
         </div>
         <div style={{ padding: "12px 0", borderTop: "1px solid rgb(var(--fg-rgb) / .18)" }}>
           <dt style={{ ...eyebrow, fontSize: 12 }}>Group</dt>

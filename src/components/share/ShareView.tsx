@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { PageShell } from "@/components/PageShell";
 import { usePrefs } from "@/components/PrefsProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
-import { SignInModal } from "@/components/SignInModal";
-import { DEFAULT_SHARE_TOPIC, ROLES, SHARE_TOPIC_TITLES, topicHref } from "@/data/content";
+import { DEFAULT_SHARE_TOPIC, ROLES, SHARE_TOPIC_TITLES, TOPICS, topicHref } from "@/data/content";
+import { getSupabase } from "@/lib/supabase/client";
 import { SERIF, eyebrow, tilde } from "@/lib/styles";
 import { TopicCombo } from "./TopicCombo";
 
@@ -34,16 +34,114 @@ const tipRow: CSSProperties = {
   borderBottom: "1px solid rgb(var(--fg-rgb) / .18)",
 };
 
+const DRAFT_KEY = "sunward-share-draft";
+
+/** "How do I bake bread?" → "how-do-i-bake-bread" (for topics that don't exist yet). */
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80) || "topic";
+
 export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTopic?: string; openSignin: boolean }) {
-  const { user, openSignin } = usePrefs();
+  const { user, accounts, openSignin } = usePrefs();
   const [topic, setTopic] = useState(initialTopic ?? DEFAULT_SHARE_TOPIC);
   const [view, setView] = useState("");
   const [exp, setExp] = useState("");
   const [src, setSrc] = useState("");
   const [role, setRole] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
-  const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  // Keep the draft for this tab, so it survives signing in with Google (which leaves the page).
+  useEffect(() => {
+    try {
+      const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null");
+      if (!d) return;
+      /* eslint-disable react-hooks/set-state-in-effect -- restore the draft once after mount */
+      if (d.topic) setTopic(d.topic);
+      setView(d.view ?? "");
+      setExp(d.exp ?? "");
+      setSrc(d.src ?? "");
+      setRole(d.role ?? null);
+      /* eslint-enable react-hooks/set-state-in-effect */
+    } catch {}
+  }, []);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ topic, view, exp, src, role }));
+    } catch {}
+  }, [topic, view, exp, src, role]);
+
+  const known = TOPICS.find((t) => t.title.toLowerCase() === topic.trim().toLowerCase());
+  const slug = known?.slug ?? slugify(topic);
+
+  // One answer per person per topic: if they already answered this one, load it for editing.
+  const [editing, setEditing] = useState(false);
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !user) return;
+    let alive = true;
+    supabase
+      .from("answers")
+      .select("viewpoint, explanation, source, role")
+      .eq("topic_slug", slug)
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!alive) return;
+        setEditing(!!data);
+        if (data && !view && !exp) {
+          setView(data.viewpoint);
+          setExp(data.explanation);
+          setSrc(data.source ?? "");
+          setRole(data.role ?? null);
+        }
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the topic or person changes, not on every keystroke
+  }, [slug, user]);
+
+  /** Saves the answer (one per person per topic: sharing again replaces it). */
+  const save = async () => {
+    const supabase = getSupabase();
+    if (!supabase) {
+      // Accounts not connected yet: show the thank-you screen, nothing is stored.
+      setDone(true);
+      window.scrollTo(0, 0);
+      return;
+    }
+    setSaving(true);
+    setSaveError("");
+    const { error } = await supabase.from("answers").upsert(
+      {
+        topic_slug: slug,
+        topic_title: (known?.title ?? topic.trim()).slice(0, 160),
+        viewpoint: view.trim(),
+        explanation: exp.trim(),
+        source: src.trim() || null,
+        role,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "topic_slug,user_id" },
+    );
+    setSaving(false);
+    if (error) {
+      setSaveError(`Couldn't save your viewpoint: ${error.message}`);
+      return;
+    }
+    try {
+      sessionStorage.removeItem(DRAFT_KEY);
+    } catch {}
+    setDone(true);
+    window.scrollTo(0, 0);
+  };
 
   // ?signin=1 opens the sign-in dialog (linked from the Topic page header).
   useEffect(() => {
@@ -58,45 +156,26 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
     e.preventDefault();
     setTried(true);
     if (!view.trim() || exp.trim().length < 20) return;
-    if (user) {
-      setDone(true);
-      window.scrollTo(0, 0);
-    } else {
-      setPending(true);
-      openSignin();
+    if (user || !accounts) {
+      void save();
+      return;
     }
-  };
-
-  const onModalClose = useCallback(() => setPending(false), []);
-  const onSignedIn = () => {
-    if (pending) {
-      setDone(true);
-      window.scrollTo(0, 0);
-    }
-    setPending(false);
+    openSignin({
+      title: "One last step",
+      cta: "Sign in and share",
+      intro: (
+        <p style={{ margin: "16px 0 0", fontSize: 18, color: "var(--fg2)" }}>
+          Your viewpoint is ready. Sign in so readers know a real person shared it. We only show your first name and the
+          “I am a…” label, never your email.
+        </p>
+      ),
+      onSignedIn: () => void save(),
+    });
   };
 
   return (
-    <PageShell
-      overlay={
-        <SignInModal
-          variant="share"
-          title={pending ? "One last step" : "Sign in"}
-          cta={pending ? "Sign in and share" : "Sign in"}
-          intro={
-            pending ? (
-              <p style={{ margin: "16px 0 0", fontSize: 19, color: "var(--fg2)" }}>
-                Your viewpoint is ready. Sign in so readers know a real person shared it. We only show your first name
-                and the “I am a…” label.
-              </p>
-            ) : null
-          }
-          onClose={onModalClose}
-          onSignedIn={onSignedIn}
-        />
-      }
-    >
-      <SiteHeader navBase="/" signIn="button" />
+    <PageShell>
+      <SiteHeader navBase="/" />
 
       {!done ? (
         <section
@@ -117,7 +196,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                 fontSize: "clamp(54px,7vw,104px)",
                 lineHeight: 0.94,
                 letterSpacing: "-.03em",
-                color: "var(--accent-text)",
+                color: "var(--fg)",
               }}
             >
               Share a viewpoint <span style={tilde}>~</span>
@@ -236,8 +315,10 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "18px 24px", paddingTop: 8 }}>
                 <button
                   type="submit"
+                  disabled={saving}
                   className="hv-accent-bg"
                   style={{
+                    opacity: saving ? 0.7 : 1,
                     font: "inherit",
                     fontSize: 20,
                     fontWeight: 700,
@@ -249,12 +330,23 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                     cursor: "pointer",
                   }}
                 >
-                  Share my viewpoint →
+                  {saving ? "Saving…" : "Share my viewpoint →"}
                 </button>
                 <span style={{ fontSize: 17, color: "var(--fg3)" }}>
-                  {user ? "Sharing as " + user.name : "You will be asked to sign in at the end."}
+                  {!accounts
+                    ? "Accounts aren't connected yet, so this is a preview: nothing is saved."
+                    : user
+                      ? editing
+                        ? `You already answered this topic, ${user.name}. Saving updates your answer.`
+                        : `Sharing as ${user.name}. Sharing again on the same topic replaces your answer.`
+                      : "You will be asked to sign in at the end."}
                 </span>
               </div>
+              {saveError && (
+                <p role="alert" style={{ margin: 0, fontSize: 17, color: "var(--error-text)", fontWeight: 700 }}>
+                  {saveError}
+                </p>
+              )}
             </form>
           </div>
 
@@ -333,17 +425,19 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
               fontWeight: 500,
               fontSize: "clamp(54px,7vw,100px)",
               lineHeight: 0.95,
-              color: "var(--accent-text)",
+              color: "var(--fg)",
             }}
           >
             Thank you <span style={tilde}>~</span>
           </h1>
           <p style={{ margin: "26px 0 0", fontSize: 22, color: "var(--fg2)" }}>
-            Your viewpoint is now one side of “{topic}”. Others can read it, agree with it, and add their own.
+            {accounts
+              ? `Your viewpoint is now one side of “${topic}”. Others can read it, agree with it, and add their own.`
+              : `This was a preview: accounts aren't connected yet, so your viewpoint on “${topic}” wasn't saved.`}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 16, marginTop: 38 }}>
             <Link
-              href={topicHref("lose-weight")}
+              href={known ? topicHref(known.slug) : "/topics"}
               className="hv-accent-btn"
               style={{
                 fontSize: 19,

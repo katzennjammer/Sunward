@@ -6,6 +6,7 @@ import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { HealthNote } from "@/components/topic/HealthNote";
+import { RealAnswers } from "@/components/topic/RealAnswers";
 import { TopicView } from "@/components/topic/TopicView";
 import { TOPICS } from "@/data/content";
 import { getTopicData } from "@/data/topics";
@@ -27,7 +28,7 @@ const topicH1: CSSProperties = {
   fontSize: "clamp(54px,7vw,112px)",
   lineHeight: 0.94,
   letterSpacing: "-.03em",
-  color: "var(--accent-text)",
+  color: "var(--fg)",
   textWrap: "balance",
 };
 
@@ -38,7 +39,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
 
   return (
     <PageShell>
-      <SiteHeader navBase="/" signIn="link" shareHref={shareHref} />
+      <SiteHeader navBase="/" shareHref={shareHref} />
 
       <nav
         aria-label="Breadcrumb"
@@ -59,6 +60,9 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
         {topic.health && <HealthNote />}
         <div style={{ marginTop: 28 }}>
           <TopicView topic={topic} />
+        </div>
+        <div style={{ paddingBottom: 60 }}>
+          <RealAnswers slug={topic.slug} shareHref={shareHref} />
         </div>
       </section>
 
@@ -88,7 +92,7 @@ function ShareCta({ href }: { href: string }) {
           fontWeight: 500,
           fontSize: "clamp(44px,5vw,76px)",
           lineHeight: 1,
-          color: "var(--accent-text)",
+          color: "var(--fg)",
         }}
       >
         Know something about this? <span style={tilde}>~</span>

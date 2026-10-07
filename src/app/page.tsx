@@ -1,19 +1,18 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SignInModal } from "@/components/SignInModal";
-import { TopicCard, TopicRow } from "@/components/TopicCard";
+import { TopicCard } from "@/components/TopicCard";
+import { ArrowUpRight, AskIcon, GlobeIcon, LightbulbIcon, PrismIcon } from "@/components/icons";
+import { BlurText } from "@/components/home/BlurText";
+import { HeroTower, type Level } from "@/components/home/HeroTower";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import { TrendingFeed } from "@/components/home/TrendingFeed";
 import {
   CONTRIBUTORS,
   FEATURED_TOPIC_SLUG,
-  POPULAR_QUESTION_SLUGS,
   POPULAR_TOPIC_CARDS,
-  getTopicSummary,
   topicHref,
 } from "@/data/content";
 import { getTrending } from "@/data/trending";
@@ -22,7 +21,7 @@ import { answerStats, generateAnswers } from "@/data/topics/answers";
 import { DEFAULT_COUNT } from "@/data/topics/types";
 import { getTopicList, topicStatLine } from "@/data/topics/summary";
 import { Marked } from "@/lib/marked";
-import { SERIF, borderTop18, eyebrow, markStyle, sectionH2, tilde } from "@/lib/styles";
+import { SERIF, borderTop18, container, eyebrow, markStyle, sectionH2, tilde } from "@/lib/styles";
 
 /* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing and hover transforms */
 
@@ -46,52 +45,48 @@ const dlRow: CSSProperties = {
 const dt: CSSProperties = { ...eyebrow, letterSpacing: ".14em", paddingTop: 3 };
 const dd: CSSProperties = { margin: 0, fontSize: 20 };
 const arrowLink: CSSProperties = { display: "inline-flex", gap: 12, fontSize: 20, fontWeight: 700 };
-const stepCard: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 16,
-  padding: "32px 28px",
-  border: "1px solid rgb(var(--fg-rgb) / .22)",
-  borderRadius: 24,
-  background: "rgb(var(--fg-rgb) / .03)",
-};
-const stepH3: CSSProperties = {
-  margin: 0,
-  fontFamily: SERIF,
-  fontWeight: 500,
-  fontSize: 34,
-  lineHeight: 1.05,
-  color: "var(--accent-text)",
-};
-const stepP: CSSProperties = { margin: 0, fontSize: 19, color: "var(--fg2)" };
-const stepLink: CSSProperties = { marginTop: "auto", display: "inline-flex", gap: 10, fontWeight: 700 };
 const nameP: CSSProperties = { margin: "16px 0 0", fontSize: 20, color: "var(--fg2)", textWrap: "pretty" };
 
-const STEPS = [
+/** Topic names along the bottom of the hero. */
+const BOTTOM_TOPIC_SLUGS = ["lose-weight", "get-fit", "sleep", "money", "exams"];
+
+const heroBadge: CSSProperties = {
+  alignSelf: "flex-start",
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 10,
+  borderRadius: 999,
+  padding: "5px 14px 5px 5px",
+  fontSize: 14,
+  color: "var(--fg)",
+};
+const statCard: CSSProperties = { flex: "1 1 150px", maxWidth: 220, padding: 20, borderRadius: 20 };
+const howCard: CSSProperties = { display: "flex", flexDirection: "column", minHeight: 360, padding: 24, borderRadius: 20 };
+
+const HOW = [
   {
-    title: "Search a topic",
-    normal: "Ask your question in your own words, the way you would ask a friend.",
-    link: "Start searching",
-    href: "#hero-title",
+    title: "Ask or share",
+    icon: <AskIcon />,
+    tags: ["Your own words", "Any topic", "Your side"],
+    body: "Ask a question the way you would ask a friend, or add what you know from your own life or work.",
+    link: "Share a viewpoint",
+    href: "/share",
   },
   {
     title: "See every side",
-    normal: "Turn through each viewpoint and read who wrote it and why they believe it.",
+    icon: <PrismIcon />,
+    tags: ["Prism", "Brain Form", "3D maze", "Who says what"],
+    body: "Every answer is grouped into its side. Turn through them and read who wrote each one and why.",
     link: "See an example",
     href: topicHref(FEATURED_TOPIC_SLUG),
   },
   {
     title: "Find the hard truth",
-    normal: "The part all sides agree on is pulled out and shown at the top, with the shared keyword marked.",
+    icon: <LightbulbIcon />,
+    tags: ["Key 0", "% agree", "Daily game"],
+    body: "The part all sides agree on is pulled out and shown at the top, with the shared word marked.",
     link: "Read a hard truth",
     href: topicHref(FEATURED_TOPIC_SLUG),
-  },
-  {
-    title: "Share your viewpoint",
-    normal: "Add what you know from your own life or work. Your side sits next to everyone else's.",
-    link: "Share a viewpoint",
-    href: "/share",
-    highlight: true,
   },
 ];
 
@@ -99,120 +94,164 @@ export default function HomePage() {
   const topicList = getTopicList();
   const topicItems = Object.values(topicList);
   const statLines = Object.fromEntries(topicItems.map((t) => [t.slug, topicStatLine(t)]));
-  const siteStats = [
-    { value: topicItems.reduce((n, t) => n + t.answers, 0).toLocaleString("en-US"), label: "answers shared (test data)" },
-    { value: String(topicItems.length), label: "topics" },
-    { value: String(topicItems.filter((t) => t.claim === "hard-truth").length), label: "hard truths found" },
+  const heroStats = [
+    { icon: <GlobeIcon />, value: String(topicItems.length), label: "Topics people are answering" },
+    { icon: <PrismIcon />, value: String(Object.values(TOPIC_DATA).reduce((n, t) => n + t.groups.length, 0)), label: "Sides of those questions mapped" },
   ];
   const featured = TOPIC_DATA[FEATURED_TOPIC_SLUG];
   const featuredStats = answerStats(featured, generateAnswers(featured, DEFAULT_COUNT));
   const featuredMark = markStyle(6, 6);
 
-  return (
-    <PageShell className="toi-home" overlay={<SignInModal variant="home" />}>
-      <RevealOnScroll />
-      <SiteHeader signIn="button" shareHref="/share" search={false} />
+  // The hero tower: one tier per group of the featured topic, with the hard truth at the summit.
+  const levels: Level[] = [
+    ...featured.groups.map((g, i) => ({
+      label: g.name,
+      pct: Math.round(featuredStats.perGroup[i].pct),
+      href: `${topicHref(featured.slug)}?group=${i}`,
+    })),
+    {
+      label: `Hard truth: “${featured.key0.word}”`,
+      pct: featuredStats.agreePct,
+      href: `${topicHref(featured.slug)}#hard-truth`,
+      truth: true,
+    },
+  ];
+  const asked = BOTTOM_TOPIC_SLUGS.map((slug) => topicList[slug]).filter(Boolean);
 
-      {/* Hero */}
-      <section
-        aria-labelledby="hero-title"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,460px),1fr))",
-          gap: 56,
-          alignItems: "center",
-          padding: "72px 0 56px",
-        }}
-      >
-        <div data-reveal="">
-          <p style={{ ...eyebrow, margin: "0 0 22px" }}>A knowledge commons · open to all</p>
-          <h1
-            id="hero-title"
-            style={{
-              margin: 0,
-              fontFamily: SERIF,
-              fontWeight: 500,
-              fontSize: "clamp(min(60px,15vw),8.4vw,128px)",
-              lineHeight: 0.92,
-              letterSpacing: "-.03em",
-              color: "var(--accent-text)",
-              textWrap: "balance",
-            }}
-          >
-            Everyone knows something <span style={tilde}>~</span>
-          </h1>
-          <p style={{ ...bodyCopy, margin: "28px 0 0", maxWidth: 560 }}>
-            Students, grandparents, farmers, fishermen and professors explain what they know. We put every side next
-            to the others and show you where they agree.
-          </p>
-          <HeroSearch stats={statLines} />
+  return (
+    <div className="toi-home" style={{ minHeight: "100vh" }}>
+      <RevealOnScroll />
+
+      {/* Hero: full screen and always dark, with the 3D tower behind (wide screens) or below (phones) the text */}
+      <section aria-labelledby="hero-title" className="sw-hero sw-force-dark">
+        <div className="sw-hero-bg" aria-hidden="true">
+          <img
+            src={IMG + "pieter-bruegel-de-oude-de-val-van-icarus.jpg"}
+            alt=""
+            style={cover("60% 55%", { opacity: 0.14, filter: "blur(3px) saturate(1.1)", transform: "scale(1.06)" })}
+          />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,#000 0%,rgba(0,0,0,.82) 34%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.6) 100%)" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 22%,transparent 72%,#000 100%)" }} />
         </div>
 
-        <figure data-reveal="" style={{ margin: 0, justifySelf: "center", width: "100%", maxWidth: 520 }}>
-          <div style={{ padding: 14, border: "1px solid rgb(255 122 77 / .6)", borderRadius: "50%" }}>
-            <div style={{ aspectRatio: "4/5", borderRadius: "50%", overflow: "hidden", background: "var(--surface)" }}>
-              <img
-                src={IMG + "pieter-bruegel-the-elder-the-tower-of-babel-vienna-google-art-project-.jpg"}
-                alt="Pieter Bruegel's painting The Tower of Babel: a vast unfinished spiral tower rising above a harbour town"
-                className="hv-zoom-5"
-                style={cover("56% 50%", { transition: "transform 1.6s ease" })}
-              />
+        <div className="sw-hero-inner" style={container}>
+          <SiteHeader shareHref="/share" search={false} />
+
+          <div className="sw-hero-main">
+            <Link href="/play" data-blur-in="" className="liquid-glass" style={{ ...heroBadge, animationDelay: "400ms" }}>
+              <span style={{ background: "var(--fg)", color: "#000", borderRadius: 999, padding: "2px 9px", fontSize: 12, fontWeight: 600 }}>
+                New
+              </span>
+              Daily game: guess today’s hard truth
+              <ArrowUpRight size={14} />
+            </Link>
+            <BlurText
+              id="hero-title"
+              text="Everyone knows something ~"
+              style={{
+                margin: "22px 0 0",
+                fontFamily: SERIF,
+                fontWeight: 400,
+                fontSize: "clamp(54px,6.4vw,92px)",
+                lineHeight: 0.9,
+                letterSpacing: "-.035em",
+                color: "var(--fg)",
+              }}
+            />
+            <p data-blur-in="" style={{ margin: "18px 0 0", maxWidth: 540, fontSize: 18, fontWeight: 300, lineHeight: 1.45, color: "var(--fg)", animationDelay: "800ms" }}>
+              Icarus flew toward the sun alone, and fell. Here students, grandparents, farmers and professors reach for
+              the truth together: every question built up side by side, like a tower, toward the one part they all agree on.
+            </p>
+            <div data-blur-in="" style={{ animationDelay: "1100ms" }}>
+              <HeroSearch stats={statLines} />
+            </div>
+            <div data-blur-in="" style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 28, animationDelay: "1300ms" }}>
+              {heroStats.map((s) => (
+                <div key={s.label} className="liquid-glass" style={statCard}>
+                  <span style={{ color: "var(--fg2)" }}>{s.icon}</span>
+                  <div style={{ fontFamily: SERIF, fontSize: 40, letterSpacing: "-1px", lineHeight: 1, marginTop: 14 }}>{s.value}</div>
+                  <div style={{ marginTop: 6, fontSize: 14, lineHeight: 1.3, color: "var(--fg2)" }}>{s.label}</div>
+                </div>
+              ))}
             </div>
           </div>
-          <figcaption
-            style={{
-              marginTop: 16,
-              display: "flex",
-              justifyContent: "space-between",
-              gap: 16,
-              fontSize: 15,
-              color: "var(--fg3)",
-            }}
-          >
-            <span style={{ letterSpacing: ".14em", textTransform: "uppercase", fontWeight: 700 }}>
-              The Tower of Babel
-            </span>
-            <span>Pieter Bruegel the Elder, 1563</span>
-          </figcaption>
-        </figure>
-      </section>
 
-      {/* Popular questions */}
-      <section
-        aria-label="Popular questions right now"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))",
-          gap: "0 40px",
-          paddingBottom: 40,
-        }}
-      >
-        {POPULAR_QUESTION_SLUGS.map((slug) => (
-          <TopicRow key={slug} slug={slug} title={getTopicSummary(slug)!.title} />
-        ))}
-      </section>
+          <HeroTower levels={levels} topicTitle={featured.title} />
 
-      {/* Numbers */}
-      <section
-        aria-label="In numbers"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))",
-          gap: 32,
-          padding: "48px 0 110px",
-          borderTop: borderTop18,
-        }}
-      >
-        {siteStats.map((s) => (
-          <div data-reveal="" key={s.label}>
-            <div style={{ fontFamily: SERIF, fontSize: "clamp(56px,6vw,84px)", lineHeight: 1, color: "var(--accent-text)" }}>
-              {s.value}
-            </div>
-            <div style={{ marginTop: 10, fontSize: 19, color: "var(--fg2)" }}>{s.label}</div>
+          <div className="sw-hero-bottom" data-blur-in="" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 12, padding: "24px 0 32px", animationDelay: "1400ms" }}>
+            <p className="liquid-glass" style={{ margin: 0, borderRadius: 999, padding: "6px 16px", fontSize: 13, color: "var(--fg2)" }}>
+              People are asking
+            </p>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "4px clamp(20px,3vw,36px)", maxWidth: 640 }}>
+              {asked.map((t) => (
+                <li key={t.slug}>
+                  <Link href={topicHref(t.slug)} className="hv-color" style={{ fontFamily: SERIF, fontSize: "clamp(20px,1.9vw,26px)", letterSpacing: "-.02em", color: "var(--fg)" }}>
+                    {t.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        ))}
+        </div>
       </section>
 
+      {/* How it works: three glass cards over the sun */}
+      <section id="how" aria-labelledby="how-title" className="sw-force-dark" style={{ position: "relative", overflow: "hidden", scrollMarginTop: 0 }}>
+        <div aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
+          <img
+            src={IMG + "nasa-sdo-sun-filament.jpg"}
+            alt=""
+            style={{ position: "absolute", left: "50%", bottom: "-58%", width: "max(1400px,140%)", transform: "translateX(-50%)", opacity: 0.55 }}
+          />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,#000 0%,rgba(0,0,0,.7) 45%,rgba(0,0,0,.35) 100%)" }} />
+        </div>
+        <div style={{ ...container, position: "relative", display: "flex", flexDirection: "column", minHeight: "100svh", padding: "96px clamp(20px,4vw,56px) 40px" }}>
+          <div data-reveal="">
+            <p style={{ margin: "0 0 20px", fontSize: 15, color: "var(--fg2)" }}>{"// How it works"}</p>
+            <h2
+              id="how-title"
+              style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(52px,7vw,96px)", lineHeight: 0.92, letterSpacing: "-.035em" }}
+            >
+              Every side,
+              <br />
+              built together
+            </h2>
+          </div>
+          <ol className="sw-how-grid" style={{ listStyle: "none", margin: "auto 0 0", padding: "64px 0 0" }}>
+            {HOW.map((h) => (
+              <li key={h.title} data-reveal="" className="liquid-glass" style={howCard}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
+                  <span className="liquid-glass" style={{ display: "grid", placeItems: "center", flex: "none", width: 44, height: 44, borderRadius: 12 }}>
+                    {h.icon}
+                  </span>
+                  <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 6 }}>
+                    {h.tags.map((t) => (
+                      <li key={t} className="liquid-glass" style={{ borderRadius: 999, padding: "4px 12px", fontSize: 12, color: "var(--fg2)", whiteSpace: "nowrap" }}>
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div style={{ flex: 1, minHeight: 48 }} />
+                <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(32px,3vw,40px)", letterSpacing: "-1px", lineHeight: 1 }}>
+                  {h.title}
+                </h3>
+                <p style={{ margin: "12px 0 0", fontSize: 16, fontWeight: 300, lineHeight: 1.45, color: "var(--fg2)", maxWidth: "34ch" }}>{h.body}</p>
+                <Link href={h.href} className="hv-gap" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 18, fontWeight: 600, fontSize: 16 }}>
+                  {h.link} <ArrowUpRight size={14} />
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <p style={{ margin: "28px 0 0", fontSize: 13, color: "var(--fg3)" }}>
+            Paintings at the top of the page: Pieter Bruegel the Elder, The “Little” Tower of Babel, c. 1563 (Museum Boijmans Van
+            Beuningen, Rotterdam), and after Bruegel, Landscape with the Fall of Icarus, c. 1560. Photos of the sun: NASA / Solar
+            Dynamics Observatory.
+          </p>
+        </div>
+      </section>
+
+      <div style={container}>
       {/* Trending feed */}
       <TrendingFeed tabs={getTrending()} />
 
@@ -250,15 +289,7 @@ export default function HomePage() {
             {`${featured.title} `}
             <span style={tilde}>~</span>
           </h2>
-          <div
-            style={{
-              marginTop: 32,
-              padding: "28px 30px",
-              background: "rgb(var(--fg-rgb) / .06)",
-              border: "1px solid rgb(255 122 77 / .45)",
-              borderRadius: 20,
-            }}
-          >
+          <div className="liquid-glass" style={{ marginTop: 32, padding: "28px 30px", borderRadius: 20 }}>
             <p style={{ ...eyebrow, margin: "0 0 10px", color: "var(--accent-text)" }}>The hard truth</p>
             <p style={{ margin: 0, fontSize: 25, lineHeight: 1.4, textWrap: "pretty" }}>
               <Marked text={featured.hardTruth.text} markStyle={featuredMark} />
@@ -438,7 +469,7 @@ export default function HomePage() {
                   margin: "0 auto",
                   borderRadius: "50%",
                   overflow: "hidden",
-                  border: "1px solid rgb(255 122 77 / .6)",
+                  border: "1px solid rgb(var(--fg-rgb) / .25)",
                   padding: 6,
                 }}
               >
@@ -446,11 +477,10 @@ export default function HomePage() {
               </div>
               <div
                 style={{
-                  marginTop: 16,
-                  fontSize: 15,
-                  fontWeight: 700,
-                  letterSpacing: ".16em",
-                  textTransform: "uppercase",
+                  marginTop: 14,
+                  fontFamily: SERIF,
+                  fontSize: 24,
+                  letterSpacing: "-.01em",
                 }}
               >
                 {c.label}
@@ -501,67 +531,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section
-        id="how"
-        aria-labelledby="how-title"
-        style={{ padding: "110px 0", borderTop: borderTop18, scrollMarginTop: 20 }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "end",
-            gap: 24,
-            marginBottom: 56,
-          }}
-        >
-          <div>
-            <p style={{ ...eyebrow, margin: "0 0 16px" }}>Four steps</p>
-            <h2 id="how-title" style={sectionH2}>
-              How it works <span style={tilde}>~</span>
-            </h2>
-          </div>
-        </div>
-        <ol
-          style={{
-            listStyle: "none",
-            margin: 0,
-            padding: 0,
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,250px),1fr))",
-            gap: 24,
-          }}
-        >
-          {STEPS.map((s, i) => {
-            const LinkTag = s.href.startsWith("#") ? "a" : Link;
-            return (
-              <li
-                data-reveal=""
-                key={s.title}
-                style={
-                  s.highlight
-                    ? { ...stepCard, border: "1px solid rgb(255 122 77 / .55)", background: "rgb(255 122 77 / .08)" }
-                    : stepCard
-                }
-              >
-                <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: ".16em", color: "var(--fg3)" }}>
-                  {`STEP ${String(i + 1).padStart(2, "0")}`}
-                </span>
-                <h3 style={stepH3}>{s.title}</h3>
-                <p style={stepP}>{s.normal}</p>
-                <LinkTag href={s.href} style={stepLink}>
-                  {s.link} <span aria-hidden="true">→</span>
-                </LinkTag>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
       <SiteFooter />
-    </PageShell>
+      </div>
+    </div>
   );
 }
 

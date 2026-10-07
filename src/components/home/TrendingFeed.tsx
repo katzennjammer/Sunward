@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRight } from "@/components/icons";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { topicHref, type TrendingTab } from "@/data/content";
 import { HEADER_SERIF, borderTop18, eyebrow, sectionH2, tilde } from "@/lib/styles";
@@ -31,6 +32,23 @@ export function TrendingFeed({ tabs: TRENDING }: { tabs: TrendingTab[] }) {
       <h2 id="trending-title" style={sectionH2}>
         Trending <span style={tilde}>~</span>
       </h2>
+      <Link
+        href="/play"
+        className="liquid-glass"
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 10,
+          marginTop: 24,
+          padding: "9px 16px",
+          borderRadius: 999,
+          fontSize: 16,
+          fontWeight: 500,
+          color: "var(--fg)",
+        }}
+      >
+        <span aria-hidden="true" style={{ color: "var(--accent)" }}>☀</span> Daily game: guess today&apos;s hard truth <ArrowUpRight size={14} />
+      </Link>
       <div
         role="tablist"
         aria-label="Trending lists"
@@ -52,17 +70,17 @@ export function TrendingFeed({ tabs: TRENDING }: { tabs: TrendingTab[] }) {
               aria-controls="trend-panel"
               tabIndex={on ? 0 : -1}
               onClick={() => setActive(i)}
-              className={on ? undefined : "hv-outline"}
+              className={on ? undefined : "liquid-glass"}
               style={{
                 font: "inherit",
-                fontSize: 17,
-                fontWeight: 700,
-                border: `1px solid ${on ? "var(--accent)" : "rgb(var(--fg-rgb) / .35)"}`,
+                fontSize: 16,
+                fontWeight: 500,
+                border: 0,
                 borderRadius: 999,
-                padding: "10px 18px",
+                padding: "9px 18px",
                 cursor: "pointer",
-                background: on ? "var(--accent)" : "transparent",
-                color: on ? "var(--on-accent)" : "var(--fg)",
+                background: on ? "var(--fg)" : undefined,
+                color: on ? "var(--bg)" : "var(--fg)",
               }}
             >
               {t.label}

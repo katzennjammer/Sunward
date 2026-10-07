@@ -15,7 +15,7 @@ export function SiteFooter() {
         }}
       >
         <div>
-          <div style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 1, color: "var(--accent-text)" }}>
+          <div style={{ fontFamily: SERIF, fontSize: 44, lineHeight: 1, letterSpacing: "-.02em", color: "var(--fg)" }}>
             Sunward <span style={{ fontStyle: "italic" }}>~</span>
           </div>
           <p style={{ margin: "18px 0 0", fontSize: 18, color: "var(--fg3)", maxWidth: 320 }}>

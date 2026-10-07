@@ -9,9 +9,8 @@
 
 /* Font families (loaded by the Google Fonts <link> in app/layout.tsx) */
 :root {
-  --font-atkinson: "Atkinson Hyperlegible";
-  --font-bodoni: "Bodoni Moda";
-  --font-dm-serif: "DM Serif Display";
+  --font-sans: "Barlow";
+  --font-serif: "Instrument Serif";
 }
 
 /*
@@ -21,38 +20,45 @@
  *   --fg-rgb / --inv-fg-rgb are channel lists for translucent lines:
  *   rgb(var(--fg-rgb) / .18)
  */
-:root {
+/* .sw-force-dark: sections that stay dark (cinematic) in light mode too, e.g. the home hero. */
+:root,
+.sw-force-dark {
   color-scheme: dark;
-  --bg: #1c2a21;
-  --fg: #f3eee2;
-  --fg-rgb: 243 238 226;
-  --fg2: #e4e1d6;
-  --fg3: #c9cdbf;
-  --fg4: #b9bdaf;
-  --accent: #ff7a4d; /* fills, borders, marks */
+  --bg: #000;
+  --fg: #f7f4ee;
+  --fg-rgb: 247 244 238;
+  --fg2: #e6e2da;
+  --fg3: #bdb9b1;
+  --fg4: #a9a59d;
+  --accent: #ff7a4d; /* fills, borders, marks: the sun */
   --accent-hover: #ff9670;
-  --accent-text: #ff7a4d; /* orange text: headings, links, numbers */
-  --accent-text-hover: #ffa27f;
-  --on-accent: #17231c; /* text on --accent fills */
-  --surface: #24372c; /* raised cards, dialogs, image placeholders */
-  --sunk: rgba(0, 0, 0, 0.12); /* recessed panels */
-  --stage: #18251d; /* 3D stage background */
+  --accent-text: #ff8a5f; /* orange text: headings, links, numbers */
+  --accent-text-hover: #ffab8a;
+  --on-accent: #111;
+  --surface: #101010; /* raised cards, dialogs, image placeholders */
+  --sunk: rgba(255, 255, 255, 0.03); /* recessed panels */
+  --stage: #050505; /* 3D stage background */
   --inv-bg: #f3eee2; /* contrast cards (the hard truth) */
-  --inv-fg: #17231c;
-  --inv-fg-rgb: 23 35 28;
-  --inv-muted: #3d4138;
+  --inv-fg: #141414;
+  --inv-fg-rgb: 20 20 20;
+  --inv-muted: #46423b;
   --inv-accent: #a33a12;
-  --field-bg: #f3eee2; /* search box, inputs, suggestion list */
-  --field-fg: #17231c;
-  --field-hover: #e6dfcf;
+  --field-bg: #121212; /* search box, inputs, suggestion list */
+  --field-fg: #f7f4ee;
+  --field-hover: #1f1f1f;
   --warn: #f2b134;
   --key0: #ff9d8a;
   --error-text: #ffa27f;
-  --control-bg: rgba(23, 35, 28, 0.85); /* buttons floating over the 3D stage */
-  --maze-line: #c9c4b3; /* legend swatches, match ExploreScene's palettes */
+  --control-bg: rgba(10, 10, 10, 0.78); /* buttons floating over the 3D stage */
+  --maze-line: #cfcac0; /* legend swatches, match ExploreScene's palettes */
   --maze-hover: #ffd166;
-  --bg-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at 50% 0%, #24362a 0%, #1c2a21 55%, #16221b 100%);
+  /* Liquid glass (see .liquid-glass below) */
+  --glass-fill: rgba(255, 255, 255, 0.01);
+  --glass-fill-strong: rgba(255, 255, 255, 0.03);
+  --glass-edge: 255 255 255;
+  --glass-shine: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  --glass-panel: rgba(12, 12, 12, 0.72); /* menus and dialogs: glass that text sits on */
+  --bg-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 122, 77, 0.07), transparent 70%);
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -70,7 +76,7 @@
   --surface: #fffdf8;
   --sunk: rgba(23, 35, 28, 0.035);
   --stage: #ebe4d4;
-  --inv-bg: #1f3128;
+  --inv-bg: #141414;
   --inv-fg: #f3eee2;
   --inv-fg-rgb: 243 238 226;
   --inv-muted: #c9cdbf;
@@ -84,7 +90,13 @@
   --control-bg: rgba(255, 253, 248, 0.9);
   --maze-line: #3f5a4a;
   --maze-hover: #d98e00;
-  --bg-image: radial-gradient(ellipse at 50% 0%, #fbf8f1 0%, #f6f1e6 55%, #eee7d7 100%);
+  /* Frosted white glass on a warm paper background */
+  --glass-fill: rgba(255, 255, 255, 0.45);
+  --glass-fill-strong: rgba(255, 255, 255, 0.6);
+  --glass-edge: 23 35 28;
+  --glass-shine: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 6px 24px rgba(23, 35, 28, 0.06);
+  --glass-panel: rgba(255, 253, 248, 0.82);
+  --bg-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 122, 77, 0.12), transparent 70%);
 }
 
 /* Equivalent of the design runtime's full-page CSS (support.js FULL_PAGE_CSS) */
@@ -107,11 +119,12 @@ body {
 body {
   margin: 0;
   color: var(--fg);
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 19px;
   line-height: 1.55;
   background-color: var(--bg);
   background-image: var(--bg-image);
+  background-repeat: no-repeat;
 }
 a {
   color: var(--accent-text);
@@ -129,7 +142,111 @@ a:hover {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #6b6f63;
+  color: rgb(var(--fg-rgb) / 0.5);
+}
+
+/*
+ * Headings: every element set in the serif (fontFamily: SERIF in lib/styles)
+ * is italic, the way Instrument Serif is meant to be used. Matching the inline
+ * style keeps the ~70 call sites unchanged. It only has one weight, so never
+ * fake a bold.
+ */
+[style*="var(--font-serif)"] {
+  font-style: italic;
+  font-synthesis: none;
+}
+
+/*
+ * Liquid glass: an almost clear fill that blurs what's behind it, with a thin
+ * gradient edge (bright at top and bottom, fading out at the sides) drawn by a
+ * masked ::before. --strong blurs much more, for buttons over busy backgrounds.
+ */
+.liquid-glass,
+.liquid-glass-strong {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-fill);
+  background-blend-mode: luminosity;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  border: none;
+  box-shadow: var(--glass-shine);
+}
+.liquid-glass-strong {
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(50px);
+  backdrop-filter: blur(50px);
+  box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.05), var(--glass-shine);
+}
+.liquid-glass::before,
+.liquid-glass-strong::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--glass-edge) / 0.45) 0%,
+    rgb(var(--glass-edge) / 0.15) 20%,
+    rgb(var(--glass-edge) / 0) 40%,
+    rgb(var(--glass-edge) / 0) 60%,
+    rgb(var(--glass-edge) / 0.15) 80%,
+    rgb(var(--glass-edge) / 0.45) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.liquid-glass-strong::before {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--glass-edge) / 0.5) 0%,
+    rgb(var(--glass-edge) / 0.2) 20%,
+    rgb(var(--glass-edge) / 0) 40%,
+    rgb(var(--glass-edge) / 0) 60%,
+    rgb(var(--glass-edge) / 0.2) 80%,
+    rgb(var(--glass-edge) / 0.5) 100%
+  );
+}
+:root[data-theme="light"] .liquid-glass::before,
+:root[data-theme="light"] .liquid-glass-strong::before {
+  opacity: 0.55;
+}
+.liquid-glass:is(a, button):hover,
+.liquid-glass-strong:is(a, button):hover {
+  background: rgb(var(--fg-rgb) / 0.08);
+}
+
+/* Blur-in on load: words of a headline one by one (BlurText), and anything with data-blur-in. */
+@keyframes sw-blur-in {
+  from {
+    filter: blur(10px);
+    opacity: 0;
+    transform: translateY(var(--blur-y, 20px));
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: none;
+  }
+}
+.sw-blur-word {
+  display: inline-block;
+  animation: sw-blur-in 0.7s ease-out both;
+  --blur-y: 50px;
+}
+[data-blur-in] {
+  animation: sw-blur-in 0.8s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-blur-word,
+  [data-blur-in] {
+    animation: none;
+  }
 }
 
 /* Smooth anchor scrolling existed only on the Home page */
@@ -234,8 +351,10 @@ html:has(.toi-home) {
   width: 100%;
   max-width: 520px;
   padding: 2px 18px;
-  color: var(--field-fg);
-  background: var(--field-bg);
+  color: var(--fg);
+  background: rgb(var(--fg-rgb) / 0.04);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border: 1px solid rgb(var(--fg-rgb) / 0.16);
   border-radius: 999px;
 }
@@ -266,10 +385,12 @@ html:has(.toi-home) {
   top: calc(100% + 6px);
   width: min(560px, 100%);
   padding: 12px 6px 10px;
-  background: var(--surface);
-  border: 1px solid rgb(var(--fg-rgb) / 0.2);
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: blur(30px) saturate(1.2);
+  backdrop-filter: blur(30px) saturate(1.2);
+  border: 1px solid rgb(var(--fg-rgb) / 0.14);
   border-radius: 22px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--glass-shine), 0 24px 60px rgba(0, 0, 0, 0.35);
   animation: sw-drop 0.16s ease-out;
 }
 .sw-drawer-grid {
@@ -379,5 +500,247 @@ html:has(.toi-home) {
     height: 44px;
     justify-content: center;
     padding: 0 !important;
+  }
+}
+
+/* "Who says what" rows: three columns on wide screens, stacked on phones. */
+.sw-who-row {
+  grid-template-columns: minmax(150px, 1fr) minmax(160px, 1.3fr) minmax(0, 1.3fr);
+}
+.sw-who-row:hover {
+  border-color: var(--accent) !important;
+}
+@media (max-width: 699.98px) {
+  .sw-who-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.sw-force-dark {
+  color: var(--fg);
+  background: #000;
+}
+
+/*
+ * Home hero: full screen. On wide screens the 3D tower fills the whole hero
+ * behind the text (the tower stands on the right); below 1000px it sits in the
+ * flow between the text and the bottom bar.
+ */
+.sw-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 100svh;
+}
+.sw-hero-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+.sw-hero .sw-header {
+  z-index: 30;
+}
+.sw-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+/* One screen tall, so the whole tower is in view on load even when the hero text runs longer. */
+.sw-hero-scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  max-height: 100%;
+  z-index: 1;
+}
+/*
+ * The tower painting. JS places it between the text and the labels; this is
+ * the first paint (and no-JS) position. It fades into the black at its edges
+ * and leans a little toward the pointer.
+ */
+.sw-tower-art {
+  position: absolute;
+  right: 300px;
+  bottom: 2%;
+  height: 72%;
+  aspect-ratio: 1400 / 1310;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.sw-tower-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.92) contrast(1.06) saturate(1.05);
+  /* Fade the sky and ground into the black on every side, keeping the whole tower (top included) clear. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 24%, #000 78%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 78%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 24%, #000 78%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 78%, transparent);
+  mask-composite: intersect;
+}
+.sw-tower-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sw-tower-band {
+  cursor: pointer;
+}
+/* Tower labels: plain text at the end of each line (no pill), legible over the painting's sky. */
+.sw-ray-plain {
+  padding: 4px 2px;
+  border-radius: 6px;
+  text-shadow: 0 1px 2px #000, 0 0 12px rgba(0, 0, 0, 0.9);
+}
+.sw-ray-label.sw-ray-plain:hover,
+.sw-ray-label.sw-ray-plain:focus-visible,
+.sw-ray-label.sw-ray-plain[data-on] {
+  background: none;
+}
+.sw-ray-plain[data-on] .sw-ray-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgb(var(--fg-rgb) / 0.7);
+}
+/* Side labels and their lines fade in when the visitor points at the tower. */
+.sw-tower-callout,
+.sw-tower-label,
+.sw-tower-hint {
+  transition: opacity 0.3s ease;
+}
+.sw-tower-label[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+.sw-tower-label[data-hidden]:focus-within {
+  opacity: 1;
+}
+.sw-tower-hint {
+  position: absolute;
+  top: 100%;
+  left: 4px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--fg3);
+}
+.sw-tower-hint[data-hidden] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-tower-callout,
+  .sw-tower-label,
+  .sw-tower-hint {
+    transition: none;
+  }
+}
+.sw-tower-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+.sw-hero-main,
+.sw-hero-bottom {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.sw-hero-main > *,
+.sw-hero-bottom > * {
+  pointer-events: auto;
+}
+.sw-hero-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 590px;
+  padding: 48px 0 32px;
+}
+.sw-hero-rays {
+  display: none;
+}
+@media (max-width: 999.98px) {
+  .sw-hero-scene {
+    position: relative;
+    inset: auto;
+    height: auto;
+    max-height: none;
+    margin: 8px 0 12px;
+  }
+  .sw-tower-art {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+  }
+  .sw-hero-main {
+    flex: none;
+    padding-bottom: 8px;
+  }
+  .sw-hero-rays {
+    display: grid;
+  }
+}
+
+/* "How it works": three glass cards over the sun. */
+.sw-how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+@media (max-width: 899.98px) {
+  .sw-how-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Tier labels on the hero tower (and the list under it on phones). */
+.sw-ray-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--fg) !important;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.sw-ray-label:hover,
+.sw-ray-label:focus-visible,
+.sw-ray-label[data-on] {
+  background: rgb(var(--fg-rgb) / 0.1);
+  transform: translateX(4px);
+}
+.sw-ray-pct {
+  color: var(--fg3);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-ray-label {
+    transition: none;
   }
 }

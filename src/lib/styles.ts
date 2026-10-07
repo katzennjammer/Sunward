@@ -1,28 +1,30 @@
 import type { CSSProperties } from "react";
 
-/** Font stacks (fonts are loaded with next/font in app/layout.tsx). */
-export const SERIF = "var(--font-bodoni), serif";
-/** Header logo and main navigation. DM Serif Display only ships weight 400. */
-export const HEADER_SERIF = "var(--font-dm-serif), serif";
+/**
+ * Font stacks (loaded by the Google Fonts link in app/layout.tsx). Headings use
+ * Instrument Serif, which globals.css sets in italic wherever it's used.
+ */
+export const SERIF = "var(--font-serif), serif";
+/** Header logo and main navigation (same face as SERIF). */
+export const HEADER_SERIF = SERIF;
 
-/** Small uppercase label used above most headings. */
+/** Small label used above most headings ("// Right now" style, light and quiet). */
 export const eyebrow: CSSProperties = {
-  fontSize: 15,
-  fontWeight: 700,
-  letterSpacing: ".16em",
-  textTransform: "uppercase",
+  fontSize: 14,
+  fontWeight: 500,
+  letterSpacing: ".04em",
   color: "var(--fg3)",
 };
 
-/** Large orange serif section heading (Home sections). */
+/** Large italic serif section heading (Home sections). */
 export const sectionH2: CSSProperties = {
   margin: 0,
   fontFamily: SERIF,
-  fontWeight: 500,
+  fontWeight: 400,
   fontSize: "clamp(46px,5.6vw,84px)",
-  lineHeight: 0.98,
-  letterSpacing: "-.02em",
-  color: "var(--accent-text)",
+  lineHeight: 0.95,
+  letterSpacing: "-.035em",
+  color: "var(--fg)",
 };
 
 /** The italic "~" that follows many headings. */

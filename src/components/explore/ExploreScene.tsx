@@ -57,20 +57,20 @@ const col = (hex: string) => new THREE.Color(hex);
 /** Scene colours per theme. Canvas textures and WebGL can't read CSS variables, so they live here. */
 const PALETTES = {
   dark: {
-    stage: "#18251d",
-    face: "#22352b",
+    stage: "#050505",
+    face: "#141414",
     band: "rgba(0,0,0,.22)",
     bandLine: "rgba(255,122,77,.55)",
     number: "#ff7a4d",
-    name: "#f3eee2",
-    meta: "#c9cdbf",
-    frame: "rgba(243,238,226,.22)",
-    cap: "#1b2b22",
+    name: "#f7f4ee",
+    meta: "#b9b6b0",
+    frame: "rgba(255,255,255,.22)",
+    cap: "#0c0c0c",
     capTitle: "#ff7a4d",
-    popularPill: { bg: "#f3eee2", fg: "#17231c" },
+    popularPill: { bg: "#f7f4ee", fg: "#111111" },
     outlineOpacity: 0.6,
-    line: col("#c9c4b3"),
-    dim: col("#46594c"),
+    line: col("#cfcac0"),
+    dim: col("#3b3b3b"),
     key0: col("#ff9d8a"),
     hover: col("#ffd166"),
     selected: col("#ff7a4d"),
@@ -236,8 +236,8 @@ function paintAnswers(
 
 /* -------------------------------------------------------------- textures */
 
-const SERIF_FONT = '"DM Serif Display", Georgia, serif';
-const SANS_FONT = '"Atkinson Hyperlegible", system-ui, sans-serif';
+const SERIF_FONT = '"Instrument Serif", Georgia, serif';
+const SANS_FONT = '"Barlow", system-ui, sans-serif';
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxLines: number): string[] {
   const words = text.split(" ");
@@ -291,7 +291,7 @@ function faceTexture(face: Face, info: FaceInfo, index: number, maxAniso: number
   const u = Math.min(headerH / 150, W / 480); // type scale follows the band size
   ctx.textBaseline = "top";
   ctx.fillStyle = P.number;
-  ctx.font = `${Math.round(40 * u)}px ${SERIF_FONT}`;
+  ctx.font = `italic ${Math.round(40 * u)}px ${SERIF_FONT}`;
   ctx.fillText(String(index + 1).padStart(2, "0"), pad, pad * 0.8);
 
   // Claim pill, top right.
@@ -312,7 +312,7 @@ function faceTexture(face: Face, info: FaceInfo, index: number, maxAniso: number
   ctx.textBaseline = "top";
   ctx.fillStyle = P.name;
   const nameSize = Math.round(42 * u);
-  ctx.font = `${nameSize}px ${SERIF_FONT}`;
+  ctx.font = `italic ${nameSize}px ${SERIF_FONT}`;
   const lines = wrap(ctx, info.name, W - pad * 2, 2);
   let y = pad * 0.8 + Math.round(52 * u);
   for (const l of lines) {
@@ -347,7 +347,7 @@ function capTexture(title: string, maxAniso: number, P: Palette): THREE.CanvasTe
   ctx.font = `700 34px ${SANS_FONT}`;
   ctx.fillText("T O P I C", S / 2, S * 0.36);
   ctx.fillStyle = P.capTitle;
-  ctx.font = `86px ${SERIF_FONT}`;
+  ctx.font = `italic 86px ${SERIF_FONT}`;
   const lines = wrap(ctx, title, S * 0.62, 3);
   lines.forEach((l, i) => ctx.fillText(l, S / 2, S * 0.5 + (i - (lines.length - 1) / 2) * 96));
   const tex = new THREE.CanvasTexture(canvas);
@@ -362,7 +362,7 @@ function useFontsReady() {
   useEffect(() => {
     let alive = true;
     Promise.all([
-      document.fonts.load(`40px ${SERIF_FONT}`),
+      document.fonts.load(`italic 40px ${SERIF_FONT}`),
       document.fonts.load(`700 20px ${SANS_FONT}`),
       document.fonts.load(`20px ${SANS_FONT}`),
     ])

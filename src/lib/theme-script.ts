@@ -2,7 +2,8 @@
 export const THEME_KEY = "sunward-theme";
 
 /**
- * Inline script for <head>: picks the stored choice, else the device
- * setting, before the page paints (no flash of the wrong theme).
+ * Inline script for <head>: applies the visitor's stored choice before the
+ * page paints (no flash of the wrong theme). Sunward opens in dark mode;
+ * light mode only when the visitor has chosen it with the toggle.
  */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.dataset.theme=t}catch(e){}})()`;
+export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){}})()`;

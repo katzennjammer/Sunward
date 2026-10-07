@@ -4,16 +4,16 @@ import Form from "next/form";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { CreateTopicDialog, useCreatedTopics } from "./CreateTopic";
+import { AccountMenu } from "./AccountMenu";
 import { usePrefs } from "./PrefsProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import { TOPIC_CATEGORIES, TOPICS } from "@/data/content";
 import { HEADER_SERIF } from "@/lib/styles";
+import { ArrowUpRight } from "./icons";
 
 type Props = {
   /** Prefix for the in-page nav anchors: "" on Home, "/" elsewhere. */
   navBase?: string;
-  /** "button" opens the sign-in dialog on this page; "link" goes to the Share page's dialog. */
-  signIn: "button" | "link";
   /** Target of the "Share a viewpoint" link in the menu; omitted on the Share page. */
   shareHref?: string;
   /** Show the header search box (off on Home and Search, which have their own big one). */
@@ -33,6 +33,9 @@ const signInStyle: CSSProperties = {
   whiteSpace: "nowrap",
 };
 const askStyle: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
   font: "inherit",
   fontSize: 16,
   fontWeight: 700,
@@ -59,8 +62,7 @@ const iconBtn: CSSProperties = {
   height: 44,
   padding: 0,
   color: "var(--fg)",
-  background: "transparent",
-  border: "1px solid rgb(var(--fg-rgb) / .3)",
+  border: 0,
   borderRadius: "50%",
   cursor: "pointer",
 };
@@ -103,7 +105,7 @@ function HeaderSearch({ autoFocus }: { autoFocus?: boolean }) {
           background: "transparent",
           font: "inherit",
           fontSize: 17,
-          color: "var(--field-fg)",
+          color: "var(--fg)",
           padding: "10px 0",
         }}
       />
@@ -117,8 +119,8 @@ function HeaderSearch({ autoFocus }: { autoFocus?: boolean }) {
  * the logo, a search button and a "Menu" button that opens the same drawer
  * (see .sw-header rules in globals.css).
  */
-export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: Props) {
-  const { user, openSignin } = usePrefs();
+export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
+  const { user, ready, openSignin, signOut } = usePrefs();
   const created = useCreatedTopics();
   const [open, setOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
@@ -197,9 +199,12 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
   }, [open]);
   useEffect(() => cancelClose, []);
 
-  const signInControl = user ? (
-    <span style={{ fontSize: 15, color: "var(--fg3)", whiteSpace: "nowrap" }}>Hi, {user.name}</span>
-  ) : signIn === "button" ? (
+  // Until the session is checked, keep the space so the bar doesn't jump.
+  const signInControl = !ready ? (
+    <span style={{ display: "inline-block", width: 60 }} aria-hidden="true" />
+  ) : user ? (
+    <AccountMenu user={user} />
+  ) : (
     <button
       type="button"
       onClick={() => {
@@ -210,10 +215,26 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
     >
       Sign in
     </button>
+  );
+  // Phone drawer: plain links instead of a second dropdown.
+  const drawerAccount = !ready ? null : user ? (
+    <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 14px", fontSize: 16 }}>
+      <Link href="/account" onClick={close} style={{ fontWeight: 700 }}>
+        {user.name} · Your account
+      </Link>
+      <button
+        type="button"
+        onClick={async () => {
+          close();
+          await signOut();
+        }}
+        style={{ ...signInStyle, fontSize: 16 }}
+      >
+        Sign out
+      </button>
+    </span>
   ) : (
-    <Link href="/share?signin=1" onClick={close} style={signInStyle}>
-      Sign in
-    </Link>
+    signInControl
   );
   const askButton = (
     <button
@@ -227,11 +248,12 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
     >
       <span className="sw-ask-long">Ask a question</span>
       <span className="sw-ask-short">Ask</span>
+      <ArrowUpRight />
     </button>
   );
 
   return (
-    <header ref={headerRef} className="sw-header" style={{ borderBottom: "1px solid rgb(var(--fg-rgb) / .18)" }}>
+    <header ref={headerRef} className="sw-header" style={{ borderBottom: "1px solid rgb(var(--fg-rgb) / .1)" }}>
       <div className="sw-header-left">
         <Link href="/" aria-label="Sunward, home" style={{ display: "inline-flex", alignItems: "center", gap: 10, color: "var(--fg)" }}>
           <SunMark />
@@ -242,7 +264,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
         <button
           ref={buttonRef}
           type="button"
-          className="sw-menu-button sw-topics-button"
+          className="sw-menu-button sw-topics-button liquid-glass"
           aria-expanded={open}
           aria-controls={menuId}
           onClick={(e) => toggleFrom(e.currentTarget)}
@@ -253,13 +275,13 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
             alignItems: "center",
             gap: 8,
             font: "inherit",
-            fontFamily: HEADER_SERIF,
-            fontSize: 19,
+            fontWeight: 500,
+            fontSize: 16,
             color: "var(--fg)",
-            background: open ? "rgb(var(--fg-rgb) / .08)" : "transparent",
+            background: open ? "rgb(var(--fg-rgb) / .08)" : undefined,
             border: 0,
             borderRadius: 999,
-            padding: "9px 14px",
+            padding: "10px 16px",
             cursor: "pointer",
           }}
         >
@@ -307,6 +329,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
               <p style={sectionLabel}>Sunward</p>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
                 {[
+                  { href: "/play", label: "Daily game", note: "Guess today's hard truth" },
                   { href: navLink("#trending"), label: "Trending", note: "What people agree and disagree on" },
                   { href: navLink("#how"), label: "How it works", note: "From a question to the hard truth" },
                   { href: navLink("#name"), label: "About the name", note: "Babel, Icarus and the sun" },
@@ -332,7 +355,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
           {/* Phones: the bar only has the logo, search and menu buttons, so these live here. */}
           <div className="sw-drawer-phone-only">
             {askButton}
-            {signInControl}
+            {drawerAccount}
             <ThemeToggle />
           </div>
         </nav>
@@ -353,6 +376,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
             aria-label={searchOpen ? "Close search" : "Search"}
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
+            className="liquid-glass"
             style={iconBtn}
           >
             <SearchIcon />
@@ -360,7 +384,7 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
         )}
         <button
           type="button"
-          className="sw-menu-button sw-phone-menu"
+          className="sw-menu-button sw-phone-menu liquid-glass"
           aria-label="Menu"
           aria-expanded={open}
           aria-controls={menuId}
@@ -373,8 +397,8 @@ export function SiteHeader({ navBase = "", signIn, shareHref, search = true }: P
             fontWeight: 700,
             fontSize: 16,
             color: "var(--fg)",
-            background: open ? "rgb(var(--fg-rgb) / .08)" : "transparent",
-            border: "1px solid rgb(var(--fg-rgb) / .3)",
+            background: open ? "rgb(var(--fg-rgb) / .08)" : undefined,
+            border: 0,
             borderRadius: 999,
             padding: "10px 16px",
             cursor: "pointer",

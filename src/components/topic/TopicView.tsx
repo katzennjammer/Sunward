@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { answerStats, generateAnswers, type AnswerStats } from "@/data/topics/answers";
+import { answerStats, generateAnswers, rolePlural, type AnswerStats } from "@/data/topics/answers";
 import { ANSWER_COUNTS, DEFAULT_COUNT, type AnswerCount, type TopicData } from "@/data/topics/types";
 import { ClaimBadge, ClaimLegend } from "@/components/explore/claims";
 import { Explorer } from "@/components/explore/Explorer";
@@ -9,6 +9,7 @@ import {
   AnswerPanel,
   GroupPanel,
   OverviewPanel,
+  SourcePanel,
   fmt,
   segBtn,
   segWrap,
@@ -17,8 +18,11 @@ import {
 } from "@/components/explore/panels";
 import { Marked } from "@/lib/marked";
 import { HEADER_SERIF, SERIF, eyebrow, markStyle } from "@/lib/styles";
+import { useStored } from "@/lib/useStored";
 import { BrainForm } from "./BrainForm";
 import { HexPrism } from "./HexPrism";
+import { WhereYouStand, parseStand, standKey } from "./WhereYouStand";
+import { WhoSaysWhat } from "./WhoSaysWhat";
 
 type View = "prism" | "brain" | "maze";
 const VIEWS: [View, string][] = [
@@ -54,7 +58,8 @@ export function TopicView({ topic }: { topic: TopicData }) {
   const [listLimit, setListLimit] = useState(100);
   const [prismStep, setPrismStep] = useState(0);
 
-  // ?group=N (from Trending and search results) opens that group and turns the prism to it.
+  // ?group=N (from the home tower, Trending and search results) opens that group, turns the prism to it
+  // and scrolls down to it, so each link lands on its own side.
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("group");
     const g = Number(raw);
@@ -62,11 +67,37 @@ export function TopicView({ topic }: { topic: TopicData }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from the URL once after mount (the page is static)
     setSel({ kind: "group", g });
     setPrismStep(g);
+    const frame = requestAnimationFrame(() => document.getElementById("sides-title")?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
   }, [topic.groups.length]);
+
+  const [role, setRole] = useState<string | null>(null);
+  const [storedStand] = useStored(standKey(topic.slug));
+  const mine = parseStand(storedStand, topic.groups.length)?.g ?? null;
 
   const answers = useMemo(() => generateAnswers(topic, count), [topic, count]);
   const stats = useMemo(() => answerStats(topic, answers), [topic, answers]);
-  const groupAnswers = useMemo(() => topic.groups.map((_, g) => answers.filter((a) => a.group === g)), [topic, answers]);
+  // "Who says what" filter: every view, the card and the panel show only this kind of person.
+  const shown = useMemo(() => (role ? answers.filter((a) => a.role === role) : answers), [answers, role]);
+  const shownStats = useMemo(() => (role ? answerStats(topic, shown) : stats), [topic, shown, role, stats]);
+  const groupAnswers = useMemo(() => topic.groups.map((_, g) => shown.filter((a) => a.group === g)), [topic, shown]);
+  const who = role ? rolePlural(role) : null;
+
+  const pickRole = (r: string | null) => {
+    setRole(r);
+    setSel({ kind: "none" });
+  };
+  // Turn the prism (the shortest way round) to group g, open it, and bring the views into sight.
+  const showSide = (g: number) => {
+    const n = topic.groups.length;
+    setPrismStep((s) => {
+      const d = ((((g - s) % n) + n) % n);
+      return s + (d > n / 2 ? d - n : d);
+    });
+    if (view === "maze") setView("prism");
+    openGroup(g);
+    document.getElementById("sides-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const openGroup = (g: number) => {
     setSel({ kind: "group", g });
@@ -75,8 +106,10 @@ export function TopicView({ topic }: { topic: TopicData }) {
 
   return (
     <>
+      <WhereYouStand topic={topic} stats={stats} onSeeSide={showSide} />
+
       {/* Size switch + headline numbers */}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px 28px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px 28px", marginTop: 36 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 28px", fontSize: 18, color: "var(--fg2)" }}>
           <span>
             <strong style={statNum}>{fmt(stats.total)}</strong> answers
@@ -97,15 +130,44 @@ export function TopicView({ topic }: { topic: TopicData }) {
         />
       </div>
 
+      {who && (
+        <p
+          role="status"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: "8px 14px",
+            margin: "20px 0 0",
+            padding: "10px 16px",
+            border: "1px solid var(--accent)",
+            borderRadius: 999,
+            width: "fit-content",
+            maxWidth: "100%",
+            fontSize: 16,
+          }}
+        >
+          <span>
+            Showing only <strong>{who}</strong> · {fmt(shownStats.total)} answers
+          </span>
+          <button type="button" onClick={() => pickRole(null)} style={{ font: "inherit", fontWeight: 700, fontSize: 15, color: "var(--accent-text)", background: "none", border: 0, padding: 0, cursor: "pointer" }}>
+            Show everyone ✕
+          </button>
+        </p>
+      )}
+
       <HardTruthCard
         topic={topic}
-        stats={stats}
+        stats={shownStats}
+        who={who}
         onShow={() => {
           setView("maze");
           setShowTruth(true);
           document.getElementById("sides-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }}
       />
+
+      <WhoSaysWhat topic={topic} answers={answers} role={role} setRole={pickRole} />
 
       <section aria-labelledby="sides-title" style={{ padding: "64px 0 100px" }}>
         <div
@@ -155,17 +217,18 @@ export function TopicView({ topic }: { topic: TopicData }) {
         </div>
 
         {view === "maze" ? (
-          <Explorer topic={topic} answers={answers} stats={stats} showTruth={showTruth} setShowTruth={setShowTruth} />
+          <Explorer topic={topic} answers={shown} stats={shownStats} size={count} showTruth={showTruth} setShowTruth={setShowTruth} />
         ) : (
           <div className="sw-explore-grid">
             <div style={{ minWidth: 0 }}>
               {view === "prism" ? (
-                <HexPrism topic={topic} stats={stats} openGroup={openGroup} step={prismStep} setStep={setPrismStep} />
+                <HexPrism topic={topic} stats={shownStats} openGroup={openGroup} step={prismStep} setStep={setPrismStep} mine={mine} />
               ) : (
                 <BrainForm
                   topic={topic}
-                  answers={answers}
-                  stats={stats}
+                  answers={shown}
+                  stats={shownStats}
+                  mine={mine}
                   openGroup={openGroup}
                   pickAnswer={(i) => setSel({ kind: "answer", i })}
                 />
@@ -183,13 +246,24 @@ export function TopicView({ topic }: { topic: TopicData }) {
               }}
             >
               <p role="status" style={srOnly}>
-                {sel.kind === "answer" ? `Answer ${answers[sel.i]?.id} opened` : sel.kind === "group" ? `${topic.groups[sel.g].name} opened` : ""}
+                {sel.kind === "answer" ? `Answer ${shown[sel.i]?.id} opened` : sel.kind === "group" ? `${topic.groups[sel.g].name} opened` : ""}
               </p>
-              {sel.kind === "answer" && answers[sel.i] ? (
+              {sel.kind === "answer" && shown[sel.i] ? (
                 <AnswerPanel
                   topic={topic}
-                  answer={answers[sel.i]}
+                  answer={shown[sel.i]}
                   onTruth={false}
+                  openGroup={openGroup}
+                  openSource={(name) => setSel({ kind: "source", name })}
+                  size={count}
+                  back={() => setSel({ kind: "none" })}
+                />
+              ) : sel.kind === "source" ? (
+                <SourcePanel
+                  topic={topic}
+                  name={sel.name}
+                  answers={shown}
+                  pickAnswer={(a) => setSel({ kind: "answer", i: shown.indexOf(a) })}
                   openGroup={openGroup}
                   back={() => setSel({ kind: "none" })}
                 />
@@ -197,15 +271,16 @@ export function TopicView({ topic }: { topic: TopicData }) {
                 <GroupPanel
                   topic={topic}
                   g={sel.g}
-                  stats={stats}
+                  stats={shownStats}
                   list={groupAnswers[sel.g]}
                   limit={listLimit}
                   more={() => setListLimit((l) => l + 200)}
-                  pickAnswer={(i) => setSel({ kind: "answer", i })}
+                  pickAnswer={(a) => setSel({ kind: "answer", i: shown.indexOf(a) })}
+                  openSource={(name) => setSel({ kind: "source", name })}
                   back={() => setSel({ kind: "none" })}
                 />
               ) : (
-                <OverviewPanel topic={topic} stats={stats} openGroup={openGroup} />
+                <OverviewPanel topic={topic} stats={shownStats} openGroup={openGroup} />
               )}
             </aside>
           </div>
@@ -325,7 +400,18 @@ function TestDataControl({ count, setCount }: { count: AnswerCount; setCount: (n
   );
 }
 
-function HardTruthCard({ topic, stats, onShow }: { topic: TopicData; stats: AnswerStats; onShow: () => void }) {
+function HardTruthCard({
+  topic,
+  stats,
+  who,
+  onShow,
+}: {
+  topic: TopicData;
+  stats: AnswerStats;
+  /** Plural name of the kind of person the page is filtered to, if any. */
+  who: string | null;
+  onShow: () => void;
+}) {
   const rows = [
     { term: "Key 0", detail: `“${topic.key0.word}” · in ${stats.key0Sides} of ${topic.groups.length} sides` },
     { term: "Key 1", detail: `“${topic.key1.word}” · in ${stats.key1Sides} ${stats.key1Sides === 1 ? "side" : "sides"}` },
@@ -333,9 +419,11 @@ function HardTruthCard({ topic, stats, onShow }: { topic: TopicData; stats: Answ
   ];
   return (
     <div
+      id="hard-truth"
       role="region"
       aria-labelledby="ht-label"
       style={{
+        scrollMarginTop: 24,
         marginTop: 32,
         display: "grid",
         gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))",
@@ -371,7 +459,7 @@ function HardTruthCard({ topic, stats, onShow }: { topic: TopicData; stats: Answ
       </div>
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
-          Based on {fmt(stats.total)} answers · {stats.agreePct}% agree
+          Based on {fmt(stats.total)} answers{who ? ` from ${who}` : ""} · {stats.agreePct}% agree
         </p>
         <div
           role="meter"
