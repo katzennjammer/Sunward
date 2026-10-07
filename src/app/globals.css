@@ -564,6 +564,58 @@ html:has(.toi-home) {
   max-height: 100%;
   z-index: 1;
 }
+/*
+ * The tower painting. JS places it between the text and the labels; this is
+ * the first paint (and no-JS) position. It fades into the black at its edges
+ * and leans a little toward the pointer.
+ */
+.sw-tower-art {
+  position: absolute;
+  right: 300px;
+  bottom: 2%;
+  height: 72%;
+  aspect-ratio: 1400 / 1310;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.sw-tower-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.92) contrast(1.06) saturate(1.05);
+  /* Fade the sky and ground into the black on every side, keeping the whole tower (top included) clear. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 24%, #000 78%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 78%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 24%, #000 78%, transparent),
+    linear-gradient(to bottom, transparent, #000 6%, #000 78%, transparent);
+  mask-composite: intersect;
+}
+.sw-tower-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sw-tower-band {
+  opacity: 0;
+  cursor: pointer;
+  mix-blend-mode: screen;
+  transition: opacity 0.25s ease;
+}
+.sw-tower-band[data-on] {
+  opacity: 0.38;
+}
+.sw-tower-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
 .sw-hero-main,
 .sw-hero-bottom {
   position: relative;
@@ -579,7 +631,7 @@ html:has(.toi-home) {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  max-width: 640px;
+  max-width: 590px;
   padding: 48px 0 32px;
 }
 .sw-hero-rays {
@@ -589,8 +641,16 @@ html:has(.toi-home) {
   .sw-hero-scene {
     position: relative;
     inset: auto;
-    height: min(100vw, 520px);
-    margin: 0 calc(-1 * clamp(20px, 4vw, 56px));
+    height: auto;
+    max-height: none;
+    margin: 8px 0 12px;
+  }
+  .sw-tower-art {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: auto;
   }
   .sw-hero-main {
     flex: none;
@@ -644,19 +704,6 @@ html:has(.toi-home) {
 .sw-ray-pct {
   color: var(--fg3);
   font-variant-numeric: tabular-nums;
-}
-.sw-hero-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 68% 30%, rgba(255, 210, 168, 0.22), transparent 20%),
-    linear-gradient(197deg, transparent 38%, rgba(255, 241, 220, 0.08) 44%, transparent 50%);
-}
-@media (max-width: 999.98px) {
-  .sw-hero-glow {
-    background: radial-gradient(circle at 35% 48%, rgba(255, 210, 168, 0.28), transparent 26%);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .sw-ray-label {

@@ -5,8 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { TopicCard } from "@/components/TopicCard";
 import { ArrowUpRight, AskIcon, GlobeIcon, LightbulbIcon, PrismIcon } from "@/components/icons";
 import { BlurText } from "@/components/home/BlurText";
-import { HeroTower } from "@/components/home/HeroTower";
-import type { Level } from "@/components/home/TowerScene";
+import { HeroTower, type Level } from "@/components/home/HeroTower";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import { TrendingFeed } from "@/components/home/TrendingFeed";
@@ -110,7 +109,6 @@ export default function HomePage() {
     ...featured.groups.map((g, i) => ({
       label: g.name,
       pct: Math.round(featuredStats.perGroup[i].pct),
-      lit: featuredStats.perGroup[i].count ? featuredStats.perGroup[i].key0 / featuredStats.perGroup[i].count : 0,
       href: `${topicHref(featured.slug)}?group=${i}`,
       color: RAY_COLORS[i % RAY_COLORS.length],
     })),
@@ -118,7 +116,6 @@ export default function HomePage() {
       label: `Hard truth: “${featured.key0.word}”`,
       pct: featuredStats.agreePct,
       href: topicHref(featured.slug),
-      lit: 1,
       color: "#fff6ea",
       truth: true,
     },
@@ -135,7 +132,7 @@ export default function HomePage() {
           <img
             src={IMG + "pieter-bruegel-de-oude-de-val-van-icarus.jpg"}
             alt=""
-            style={cover("60% 55%", { opacity: 0.22, filter: "blur(2px) saturate(1.1)", transform: "scale(1.06)" })}
+            style={cover("60% 55%", { opacity: 0.14, filter: "blur(3px) saturate(1.1)", transform: "scale(1.06)" })}
           />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,#000 0%,rgba(0,0,0,.82) 34%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.6) 100%)" }} />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 22%,transparent 72%,#000 100%)" }} />
@@ -251,8 +248,9 @@ export default function HomePage() {
             ))}
           </ol>
           <p style={{ margin: "28px 0 0", fontSize: 13, color: "var(--fg3)" }}>
-            Photos of the sun: NASA / Solar Dynamics Observatory. Painting behind the top of the page: after Pieter Bruegel the
-            Elder, Landscape with the Fall of Icarus, c. 1560.
+            Paintings at the top of the page: Pieter Bruegel the Elder, The “Little” Tower of Babel, c. 1563 (Museum Boijmans Van
+            Beuningen, Rotterdam), and after Bruegel, Landscape with the Fall of Icarus, c. 1560. Photos of the sun: NASA / Solar
+            Dynamics Observatory.
           </p>
         </div>
       </section>
