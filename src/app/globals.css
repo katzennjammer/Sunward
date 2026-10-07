@@ -601,13 +601,55 @@ html:has(.toi-home) {
   height: 100%;
 }
 .sw-tower-band {
-  opacity: 0;
   cursor: pointer;
-  mix-blend-mode: screen;
-  transition: opacity 0.25s ease;
 }
-.sw-tower-band[data-on] {
-  opacity: 0.38;
+/* Tower labels: plain text at the end of each line (no pill), legible over the painting's sky. */
+.sw-ray-plain {
+  padding: 4px 2px;
+  border-radius: 6px;
+  text-shadow: 0 1px 2px #000, 0 0 12px rgba(0, 0, 0, 0.9);
+}
+.sw-ray-label.sw-ray-plain:hover,
+.sw-ray-label.sw-ray-plain:focus-visible,
+.sw-ray-label.sw-ray-plain[data-on] {
+  background: none;
+}
+.sw-ray-plain[data-on] .sw-ray-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ray);
+}
+/* Side labels and their lines fade in when the visitor points at the tower. */
+.sw-tower-callout,
+.sw-tower-label,
+.sw-tower-hint {
+  transition: opacity 0.3s ease;
+}
+.sw-tower-label[data-hidden] {
+  opacity: 0;
+  pointer-events: none;
+}
+.sw-tower-label[data-hidden]:focus-within {
+  opacity: 1;
+}
+.sw-tower-hint {
+  position: absolute;
+  top: 100%;
+  left: 4px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--fg3);
+}
+.sw-tower-hint[data-hidden] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-tower-callout,
+  .sw-tower-label,
+  .sw-tower-hint {
+    transition: none;
+  }
 }
 .sw-tower-lines {
   position: absolute;

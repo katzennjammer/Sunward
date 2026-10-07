@@ -66,6 +66,19 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
   const [ready, setReady] = useState(false);
   const [gl, setGl] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
+  // Only the hard truth is labelled until the visitor points at the tower (or tabs to a label).
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const reveal = () => {
+    clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  // A short delay, so moving from the tower across the gap to a label doesn't hide it.
+  const conceal = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setOpen(false), 350);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
   const [layout, setLayout] = useState<Layout | null>(null);
 
   // Groups bottom to top by size, then the hard truth at the top.
@@ -157,6 +170,8 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
           ref={art}
           className="sw-tower-art"
           style={a ? { left: a.left, top: a.top, width: a.width, height: a.height, right: "auto", bottom: "auto" } : undefined}
+          onPointerEnter={reveal}
+          onPointerLeave={conceal}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- srcset by hand; the mask and tilt need a plain element */}
           <img
@@ -166,7 +181,7 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
             alt="Pieter Bruegel's painting The “Little” Tower of Babel: a huge round tower of arches rising in tiers, its unfinished red-brick top in the clouds"
             fetchPriority="high"
           />
-          {/* Each tier is a link; hovering lights its band in the side's colour. */}
+          {/* Each tier is a clickable area (invisible); pointing at one highlights its label and line. */}
           <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
             {tiers.map(({ l, i, spot: [cy, rx, lx] }) => (
               <rect
@@ -175,10 +190,8 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
                 y={cy - (l.truth ? 0.1 : BAND)}
                 width={rx - lx}
                 height={l.truth ? 0.2 : BAND * 2}
-                rx={0.04}
-                fill={l.color}
+                fill="transparent"
                 className="sw-tower-band"
-                data-on={hover === i || undefined}
                 onClick={() => go(l.href)}
                 onPointerEnter={() => setHover(i)}
                 onPointerLeave={() => setHover((h) => (h === i ? null : h))}
@@ -199,9 +212,10 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
             <svg className="sw-tower-lines" width={layout!.scene.w} height={layout!.scene.h} aria-hidden="true">
               {callouts.map(({ l, i, anchor, y }) => {
                 const on = hover === i;
+                const shown = open || !!l.truth;
                 const elbow = Math.max(anchor.x + 14, labelX - 30);
                 return (
-                  <g key={l.label} opacity={on ? 1 : 0.75}>
+                  <g key={l.label} className="sw-tower-callout" opacity={!shown ? 0 : on ? 1 : 0.75}>
                     <polyline
                       points={`${anchor.x},${anchor.y} ${elbow},${y} ${labelX - 4},${y}`}
                       fill="none"
@@ -213,9 +227,21 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
                 );
               })}
             </svg>
-            <ul aria-label={`“${topicTitle}”: one tier per side`} style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            <ul
+              aria-label={`“${topicTitle}”: one tier per side`}
+              style={{ listStyle: "none", margin: 0, padding: 0 }}
+              onPointerEnter={reveal}
+              onPointerLeave={conceal}
+              onFocus={reveal}
+              onBlur={conceal}
+            >
               {callouts.map(({ l, i, y }) => (
-                <li key={l.label} style={{ position: "absolute", left: labelX, top: y, transform: "translateY(-50%)", zIndex: 3 }}>
+                <li
+                  key={l.label}
+                  className="sw-tower-label"
+                  data-hidden={!open && !l.truth ? "" : undefined}
+                  style={{ position: "absolute", left: labelX, top: y, transform: "translateY(-50%)", zIndex: 3 }}
+                >
                   <a
                     href={l.href}
                     onClick={(e) => {
@@ -223,7 +249,7 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
                       go(l.href);
                     }}
                     {...hoverProps(i)}
-                    className="liquid-glass sw-ray-label"
+                    className="sw-ray-label sw-ray-plain"
                     data-on={hover === i || undefined}
                     style={{ ["--ray" as string]: l.color }}
                   >
@@ -231,6 +257,11 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
                     <span className="sw-ray-name">{l.label}</span>
                     <span className="sw-ray-pct">{l.truth ? `${l.pct}% agree` : `${l.pct}%`}</span>
                   </a>
+                  {l.truth && (
+                    <p className="sw-tower-hint" data-hidden={open ? "" : undefined}>
+                      Point at the tower to see every side
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
