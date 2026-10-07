@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useReducedMotion } from "@/components/explore/panels";
-import type { Level } from "./TowerScene";
+import type { LabelSpot, Level } from "./TowerScene";
 
 // WebGL only runs in the browser, and the scene loads after the page is on screen.
 const TowerScene = dynamic(() => import("./TowerScene"), { ssr: false });
@@ -29,6 +30,10 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
   const [active, setActive] = useState(true);
   const [ready, setReady] = useState(false);
   const [gl, setGl] = useState<boolean | null>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  const [spots, setSpots] = useState<LabelSpot[]>([]);
+  const onLabels = useCallback((s: LabelSpot[]) => setSpots(s), []);
+  const router = useRouter();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- WebGL support can only be checked in the browser
@@ -51,8 +56,38 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
         />
         {gl && (
           <div style={{ position: "absolute", inset: 0, opacity: ready ? 1 : 0, transition: "opacity 1.2s ease" }}>
-            <TowerScene levels={levels} still={still} active={active} onReady={() => setReady(true)} />
+            <TowerScene levels={levels} still={still} active={active} hover={hover} onHover={setHover} onLabels={onLabels} onReady={() => setReady(true)} />
           </div>
+        )}
+        {/* Labels beside the tower (wide screens); the 3D scene draws the line from each one to its tier. */}
+        {ready && spots.length > 0 && (
+          <ul aria-label={`“${topicTitle}”: one tier per side`} style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            {spots.map(({ i, x, y }) => {
+              const l = levels[i];
+              return (
+                <li key={l.label} style={{ position: "absolute", left: x, top: y, transform: "translateY(-50%)", zIndex: 3 }}>
+                  <a
+                    href={l.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      router.push(l.href);
+                    }}
+                    onPointerEnter={() => setHover(i)}
+                    onPointerLeave={() => setHover((h) => (h === i ? null : h))}
+                    onFocus={() => setHover(i)}
+                    onBlur={() => setHover((h) => (h === i ? null : h))}
+                    className="liquid-glass sw-ray-label"
+                    data-on={hover === i || undefined}
+                    style={{ ["--ray" as string]: l.color }}
+                  >
+                    <span className="sw-ray-dot" aria-hidden="true" />
+                    <span className="sw-ray-name">{l.label}</span>
+                    <span className="sw-ray-pct">{l.truth ? `${l.pct}% agree` : `${l.pct}%`}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
       <figure className="sw-hero-rays" style={{ position: "relative", zIndex: 2, margin: "0 0 8px" }}>
