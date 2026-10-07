@@ -23,15 +23,6 @@ export function applyTheme(theme: Theme, remember: boolean) {
   } catch {}
 }
 
-export function storedTheme(): Theme | null {
-  try {
-    const t = localStorage.getItem(THEME_KEY);
-    return t === "light" || t === "dark" ? t : null;
-  } catch {
-    return null;
-  }
-}
-
 function subscribe(cb: () => void) {
   const obs = new MutationObserver(cb);
   obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

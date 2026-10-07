@@ -1,24 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
-import { applyTheme, storedTheme, useTheme } from "@/lib/theme";
-
-const QUERY = "(prefers-color-scheme: light)";
+import { applyTheme, useTheme } from "@/lib/theme";
 
 /** Sun / moon button in the header that switches between light and dark mode. */
 export function ThemeToggle() {
   const theme = useTheme();
   const next = theme === "light" ? "dark" : "light";
 
-  // Until the visitor picks a theme, follow the device setting as it changes.
-  useEffect(() => {
-    const m = window.matchMedia(QUERY);
-    const onChange = () => {
-      if (!storedTheme()) applyTheme(m.matches ? "light" : "dark", false);
-    };
-    m.addEventListener("change", onChange);
-    return () => m.removeEventListener("change", onChange);
-  }, []);
 
   return (
     <button

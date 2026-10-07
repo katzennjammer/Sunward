@@ -617,7 +617,7 @@ html:has(.toi-home) {
 .sw-ray-plain[data-on] .sw-ray-name {
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: var(--ray);
+  text-decoration-color: rgb(var(--fg-rgb) / 0.7);
 }
 /* Side labels and their lines fade in when the visitor points at the tower. */
 .sw-tower-callout,
@@ -734,14 +734,6 @@ html:has(.toi-home) {
 .sw-ray-label[data-on] {
   background: rgb(var(--fg-rgb) / 0.1);
   transform: translateX(4px);
-}
-.sw-ray-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--ray);
-  box-shadow: 0 0 10px var(--ray);
-  flex: none;
 }
 .sw-ray-pct {
   color: var(--fg3);

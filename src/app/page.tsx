@@ -47,8 +47,6 @@ const dd: CSSProperties = { margin: 0, fontSize: 20 };
 const arrowLink: CSSProperties = { display: "inline-flex", gap: 12, fontSize: 20, fontWeight: 700 };
 const nameP: CSSProperties = { margin: "16px 0 0", fontSize: 20, color: "var(--fg2)", textWrap: "pretty" };
 
-/** Hero tower tiers: one colour per side (the terrace line and its label dot). */
-const RAY_COLORS = ["#ff4d3d", "#ff8a3d", "#ffd23f", "#5fe08a", "#4da3ff", "#9b6bff"];
 /** Topic names along the bottom of the hero. */
 const BOTTOM_TOPIC_SLUGS = ["lose-weight", "get-fit", "sleep", "money", "exams"];
 
@@ -110,13 +108,11 @@ export default function HomePage() {
       label: g.name,
       pct: Math.round(featuredStats.perGroup[i].pct),
       href: `${topicHref(featured.slug)}?group=${i}`,
-      color: RAY_COLORS[i % RAY_COLORS.length],
     })),
     {
       label: `Hard truth: “${featured.key0.word}”`,
       pct: featuredStats.agreePct,
-      href: topicHref(featured.slug),
-      color: "#fff6ea",
+      href: `${topicHref(featured.slug)}#hard-truth`,
       truth: true,
     },
   ];

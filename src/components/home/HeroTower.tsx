@@ -8,7 +8,7 @@ import { useReducedMotion } from "@/components/explore/panels";
 import type { Px } from "./TowerScene";
 
 /** One level of the tower: a viewpoint group, or (truth) the hard truth at the top. */
-export type Level = { label: string; pct: number; href: string; color: string; truth?: boolean };
+export type Level = { label: string; pct: number; href: string; truth?: boolean };
 
 // The sky (sun, light, feathers) is WebGL, so it only runs in the browser and loads after the page is on screen.
 const TowerScene = dynamic(() => import("./TowerScene"), { ssr: false });
@@ -215,14 +215,14 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
                 const shown = open || !!l.truth;
                 const elbow = Math.max(anchor.x + 14, labelX - 30);
                 return (
-                  <g key={l.label} className="sw-tower-callout" opacity={!shown ? 0 : on ? 1 : 0.75}>
+                  <g key={l.label} className="sw-tower-callout" opacity={!shown ? 0 : on ? 1 : 0.55}>
                     <polyline
                       points={`${anchor.x},${anchor.y} ${elbow},${y} ${labelX - 4},${y}`}
                       fill="none"
-                      stroke={l.color}
-                      strokeWidth={on ? 2 : 1.2}
+                      stroke="#fff"
+                      strokeWidth={on ? 1.8 : 1}
                     />
-                    <circle cx={anchor.x} cy={anchor.y} r={on ? 5.5 : 4} fill={l.color} stroke="#000" strokeWidth={1.5} />
+                    <circle cx={anchor.x} cy={anchor.y} r={on ? 5 : 3.5} fill="#fff" stroke="#000" strokeWidth={1.5} />
                   </g>
                 );
               })}
@@ -251,9 +251,7 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
                     {...hoverProps(i)}
                     className="sw-ray-label sw-ray-plain"
                     data-on={hover === i || undefined}
-                    style={{ ["--ray" as string]: l.color }}
                   >
-                    <span className="sw-ray-dot" aria-hidden="true" />
                     <span className="sw-ray-name">{l.label}</span>
                     <span className="sw-ray-pct">{l.truth ? `${l.pct}% agree` : `${l.pct}%`}</span>
                   </a>
@@ -276,8 +274,7 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
           {[...tiers].reverse().map(({ l, i }) => (
             <li key={l.label}>
-              <Link href={l.href} {...hoverProps(i)} className="liquid-glass sw-ray-label" style={{ ["--ray" as string]: l.color }}>
-                <span className="sw-ray-dot" aria-hidden="true" />
+              <Link href={l.href} {...hoverProps(i)} className="liquid-glass sw-ray-label">
                 <span className="sw-ray-name">{l.label}</span>
                 <span className="sw-ray-pct">{l.truth ? `${l.pct}% agree` : `${l.pct}%`}</span>
               </Link>

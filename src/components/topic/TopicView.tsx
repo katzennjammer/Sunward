@@ -58,7 +58,8 @@ export function TopicView({ topic }: { topic: TopicData }) {
   const [listLimit, setListLimit] = useState(100);
   const [prismStep, setPrismStep] = useState(0);
 
-  // ?group=N (from Trending and search results) opens that group and turns the prism to it.
+  // ?group=N (from the home tower, Trending and search results) opens that group, turns the prism to it
+  // and scrolls down to it, so each link lands on its own side.
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("group");
     const g = Number(raw);
@@ -66,6 +67,8 @@ export function TopicView({ topic }: { topic: TopicData }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from the URL once after mount (the page is static)
     setSel({ kind: "group", g });
     setPrismStep(g);
+    const frame = requestAnimationFrame(() => document.getElementById("sides-title")?.scrollIntoView({ block: "start" }));
+    return () => cancelAnimationFrame(frame);
   }, [topic.groups.length]);
 
   const [role, setRole] = useState<string | null>(null);
@@ -416,9 +419,11 @@ function HardTruthCard({
   ];
   return (
     <div
+      id="hard-truth"
       role="region"
       aria-labelledby="ht-label"
       style={{
+        scrollMarginTop: 24,
         marginTop: 32,
         display: "grid",
         gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))",
