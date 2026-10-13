@@ -42,7 +42,7 @@ export function AnswersList({ topic, answers, shareHref, answered }: { topic: To
           </h2>
         </div>
         {answers.length > 1 && (
-          <div role="radiogroup" aria-label="Sort answers" className="liquid-glass" style={{ display: "flex", padding: 4, borderRadius: 999, gap: 2 }}>
+          <div role="radiogroup" aria-label="Sort answers" className="sw-card" style={{ display: "flex", padding: 4, borderRadius: 999, gap: 2 }}>
             {(
               [
                 ["top", "Most agreed"],
@@ -75,7 +75,7 @@ export function AnswersList({ topic, answers, shareHref, answered }: { topic: To
       </div>
 
       {answers.length === 0 ? (
-        <div className="liquid-glass" style={{ marginTop: 20, borderRadius: 24, padding: "28px clamp(20px,3vw,32px)" }}>
+        <div className="sw-card" style={{ marginTop: 20, borderRadius: 14, padding: "28px clamp(20px,3vw,32px)" }}>
           <p style={{ margin: 0, fontSize: 18, color: "var(--fg2)" }}>
             Every hard truth starts with one answer. Say what you know from your own life or work, and why.
           </p>
@@ -122,7 +122,7 @@ export function AnswersList({ topic, answers, shareHref, answered }: { topic: To
         <button
           type="button"
           onClick={() => setLimit((l) => l + PAGE)}
-          className="liquid-glass"
+          className="sw-card"
           style={{ marginTop: 16, font: "inherit", fontSize: 16, fontWeight: 600, color: "var(--fg)", border: 0, borderRadius: 999, padding: "10px 20px", cursor: "pointer" }}
         >
           Show more ({(sorted.length - limit).toLocaleString("en-US")} left)

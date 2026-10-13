@@ -83,7 +83,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
           </h2>
           <ol style={{ listStyle: "none", margin: "20px 0 0", padding: 0, display: "grid", gap: 12, maxWidth: 820 }}>
             {updates.map((u) => (
-              <li key={u.id} className="liquid-glass" style={{ borderRadius: 18, padding: "16px 20px" }}>
+              <li key={u.id} className="sw-card" style={{ borderRadius: 12, padding: "16px 20px" }}>
                 <p style={{ margin: 0, fontSize: 13, color: "var(--fg3)" }}>
                   <span suppressHydrationWarning>{`${u.kind === "hard_truth" ? "New hard truth" : "Update"} · ${timeAgo(u.created_at)}`}</span>
                 </p>

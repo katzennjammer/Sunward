@@ -222,7 +222,7 @@ export function Explorer({
             style={{
               position: "relative",
               height: "clamp(380px, 64vh, 660px)",
-              borderRadius: 28,
+              borderRadius: 16,
               overflow: "hidden",
               border: "1px solid rgb(var(--fg-rgb) / .18)",
               background: "var(--stage)",
@@ -261,7 +261,7 @@ export function Explorer({
                 padding: "10px 14px",
                 fontSize: 15,
                 lineHeight: 1.4,
-                boxShadow: "0 12px 30px rgba(0,0,0,.4)",
+                boxShadow: "var(--shadow-pop)",
                 zIndex: 2,
               }}
             >
@@ -337,7 +337,7 @@ export function Explorer({
           style={{
             minWidth: 0,
             border: "1px solid rgb(var(--fg-rgb) / .18)",
-            borderRadius: 28,
+            borderRadius: 16,
             background: "var(--sunk)",
             padding: "24px clamp(18px,2.4vw,28px)",
             alignSelf: "start",
@@ -388,7 +388,7 @@ export function Explorer({
           marginTop: 24,
           padding: "20px clamp(18px,2.4vw,28px)",
           border: "1px solid rgb(var(--fg-rgb) / .18)",
-          borderRadius: 24,
+          borderRadius: 14,
         }}
       >
         <div>

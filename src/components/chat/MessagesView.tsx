@@ -49,7 +49,7 @@ export function MessagesView() {
   const pick = (id: number | null) => router.replace(id ? `/messages?c=${id}` : "/messages", { scroll: false });
 
   return (
-    <section aria-label="Messages" className={`sw-messages liquid-glass${selected ? " sw-messages-open" : ""}`}>
+    <section aria-label="Messages" className={`sw-messages sw-card${selected ? " sw-messages-open" : ""}`}>
       <div className="sw-messages-list">
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "2px 4px 12px" }}>
           <h1 style={{ margin: 0, flex: 1, fontSize: 26, fontWeight: 700 }}>{composing ? "New message" : "Chats"}</h1>

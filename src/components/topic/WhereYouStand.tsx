@@ -103,7 +103,7 @@ export function WhereYouStand({
   const card: CSSProperties = {
     padding: "clamp(20px,3vw,32px)",
     border: "1px solid rgb(255 122 77 / .55)",
-    borderRadius: 28,
+    borderRadius: 16,
     background: "rgb(255 122 77 / .06)",
   };
 

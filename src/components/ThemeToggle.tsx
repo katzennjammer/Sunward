@@ -14,7 +14,7 @@ export function ThemeToggle() {
       onClick={() => applyTheme(next, true)}
       aria-label={`Switch to ${next} mode`}
       title={`Switch to ${next} mode`}
-      className="liquid-glass hv-color"
+      className="sw-card hv-color"
       style={{
         display: "inline-grid",
         placeItems: "center",

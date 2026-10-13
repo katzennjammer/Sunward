@@ -29,7 +29,7 @@ export function ContributionStats({ c, you = false }: { c: Contribution; you?: b
     <>
       <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,180px),1fr))", gap: 14, margin: 0 }}>
         {stats.map(([v, l]) => (
-          <div key={l} className="liquid-glass" style={{ display: "flex", flexDirection: "column-reverse", gap: 6, padding: "16px 18px", borderRadius: 18 }}>
+          <div key={l} style={{ display: "flex", flexDirection: "column-reverse", gap: 6, padding: "14px 16px", borderRadius: 10, background: "var(--sunk)" }}>
             <dt style={{ fontSize: 15, color: "var(--fg3)" }}>{l}</dt>
             <dd style={{ margin: 0, fontFamily: SERIF, fontSize: 38, lineHeight: 1 }}>{fmt(v)}</dd>
           </div>
@@ -38,7 +38,7 @@ export function ContributionStats({ c, you = false }: { c: Contribution; you?: b
       {badges.length > 0 && (
         <ul aria-label="Badges" style={{ listStyle: "none", margin: "16px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: 10 }}>
           {badges.map((b) => (
-            <li key={b.name} className="liquid-glass" style={{ fontSize: 15, padding: "7px 14px", borderRadius: 999 }}>
+            <li key={b.name} style={{ fontSize: 15, padding: "6px 12px", borderRadius: 999, border: "1px solid var(--line)" }}>
               <span aria-hidden="true" style={{ color: "var(--accent-text)" }}>
                 ☀{" "}
               </span>

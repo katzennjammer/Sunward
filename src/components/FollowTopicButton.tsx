@@ -20,7 +20,7 @@ export function FollowTopicButton({ slug, title, compact = false, style }: { slu
         e.stopPropagation();
         follows.toggleTopic(slug);
       }}
-      className={on ? undefined : "liquid-glass"}
+      className={on ? undefined : "sw-card"}
       style={{
         display: "inline-flex",
         alignItems: "center",

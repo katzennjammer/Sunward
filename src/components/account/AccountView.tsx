@@ -19,7 +19,7 @@ type MyAnswer = { id: number; topic_slug: string; topic_title: string; viewpoint
 const card: CSSProperties = {
   marginTop: 24,
   padding: "clamp(20px,3vw,32px)",
-  borderRadius: 24,
+  borderRadius: 14,
   scrollMarginTop: 20,
 };
 const h2: CSSProperties = { margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(26px,3vw,34px)" };
@@ -102,7 +102,7 @@ export function AccountView() {
           ["#history", "Search history"],
           ["#profile", "Profile"],
         ].map(([href, text]) => (
-          <a key={href} href={href} className="liquid-glass" style={{ flex: "none", fontSize: 15, color: "var(--fg)", borderRadius: 999, padding: "7px 14px" }}>
+          <a key={href} href={href} className="sw-card" style={{ flex: "none", fontSize: 15, color: "var(--fg)", borderRadius: 999, padding: "7px 14px" }}>
             {text}
           </a>
         ))}
@@ -114,7 +114,7 @@ export function AccountView() {
       <HistoryCard userId={user.id} />
       <ProfileCard key={user.id} name={user.name} role={user.role} country={user.country} userId={user.id} onSaved={refreshProfile} />
       {!resetMode && <PasswordCard />}
-      <div className="liquid-glass" style={{ ...card, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 20px" }}>
+      <div className="sw-card" style={{ ...card, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 20px" }}>
         <button type="button" style={ghost} onClick={() => signOut()}>
           Sign out
         </button>
@@ -163,7 +163,7 @@ function ProfileCard({ name, role, country, userId, onSaved }: { name: string; r
     }
   };
   return (
-    <form id="profile" onSubmit={save} className="liquid-glass" style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
+    <form id="profile" onSubmit={save} className="sw-card" style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
       <h2 style={h2}>How others see you</h2>
       <label style={label}>
         First name
@@ -212,7 +212,7 @@ function PasswordCard({ highlight }: { highlight?: boolean }) {
     if (!error) setPw("");
   };
   return (
-    <form onSubmit={save} className="liquid-glass" style={{ ...card, display: "flex", flexDirection: "column", gap: 16, ...(highlight ? { outline: "2px solid var(--accent)" } : null) }}>
+    <form onSubmit={save} className="sw-card" style={{ ...card, display: "flex", flexDirection: "column", gap: 16, ...(highlight ? { outline: "2px solid var(--accent)" } : null) }}>
       <h2 style={h2}>{highlight ? "Set a new password" : "Password"}</h2>
       <label style={label}>
         New password
@@ -260,7 +260,7 @@ function AnswersCard({ userId }: { userId: string }) {
   };
 
   return (
-    <div id="answers" className="liquid-glass" style={card}>
+    <div id="answers" className="sw-card" style={card}>
       <h2 style={h2}>Your answers</h2>
       {error && (
         <p role="alert" style={{ color: "var(--error-text)" }}>
@@ -314,7 +314,7 @@ const row: CSSProperties = { display: "flex", flexWrap: "wrap", justifyContent: 
 function PartCard({ userId }: { userId: string }) {
   const c = useContribution(userId);
   return (
-    <div id="part" className="liquid-glass" style={card}>
+    <div id="part" className="sw-card" style={card}>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 16 }}>
         <h2 style={h2}>Your part in the common truth</h2>
         <Link href={`/people/${userId}`} style={{ fontSize: 16, fontWeight: 600 }}>
@@ -335,7 +335,7 @@ function FollowingCard() {
   const follows = useFollows();
   const followed = topics.filter((t) => follows.topics.has(t.slug));
   return (
-    <div id="following" className="liquid-glass" style={card}>
+    <div id="following" className="sw-card" style={card}>
       <h2 style={h2}>Following</h2>
       <p style={{ margin: "8px 0 0", fontSize: 16, color: "var(--fg3)" }}>You get a message when a topic you follow, or one you answered, has a new hard truth.</p>
       {!follows.ready ? (
@@ -388,7 +388,7 @@ function QuestionsCard({ userId }: { userId: string }) {
     };
   }, [userId]);
   return (
-    <div id="questions" className="liquid-glass" style={card}>
+    <div id="questions" className="sw-card" style={card}>
       <h2 style={h2}>Questions you asked</h2>
       {list === null ? (
         <p style={{ color: "var(--fg3)" }}>Loading…</p>
@@ -420,7 +420,7 @@ function QuestionsCard({ userId }: { userId: string }) {
 function HistoryCard({ userId }: { userId: string }) {
   const { items, remove, clear } = useSearchHistory(userId);
   return (
-    <div id="history" className="liquid-glass" style={card}>
+    <div id="history" className="sw-card" style={card}>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
         <h2 style={h2}>Search history</h2>
         {items && items.length > 0 && (

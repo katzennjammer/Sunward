@@ -289,7 +289,7 @@ export function ShareView({
                           role="radio"
                           aria-checked={on}
                           onClick={() => setSide(i)}
-                          className={on ? undefined : "liquid-glass"}
+                          className={on ? undefined : "sw-card"}
                           style={{
                             display: "grid",
                             gap: 4,

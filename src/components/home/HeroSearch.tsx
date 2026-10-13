@@ -53,7 +53,7 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
           Ask Sunward
         </label>
         <div
-          className="liquid-glass-strong"
+          className="sw-card-strong"
           style={{
             display: "flex",
             alignItems: "center",
@@ -115,11 +115,9 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
               padding: 8,
               listStyle: "none",
               background: "var(--glass-panel)",
-              backdropFilter: "blur(30px)",
-              WebkitBackdropFilter: "blur(30px)",
               border: "1px solid rgb(var(--fg-rgb) / .14)",
-              borderRadius: 24,
-              boxShadow: "0 20px 60px rgba(0,0,0,.35)",
+              borderRadius: 14,
+              boxShadow: "var(--shadow-pop)",
             }}
           >
             {matches.map((m) => (
@@ -171,7 +169,7 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
           <Link
             key={e.slug}
             href={topicHref(e.slug)}
-            className="liquid-glass"
+            className="sw-card"
             style={{
               fontSize: 15,
               color: "var(--fg)",

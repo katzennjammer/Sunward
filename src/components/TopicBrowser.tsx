@@ -80,7 +80,7 @@ export function TopicBrowser({ topics, fixedCategory }: { topics: TopicListItem[
       {!fixedCategory && categories.length > 1 && (
         <div className="sw-chips" role="group" aria-label="Category" style={{ marginTop: 14 }}>
           {[null, ...categories].map((c) => (
-            <button key={c ?? "all"} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cat === c ? undefined : "liquid-glass"} style={chip(cat === c)}>
+            <button key={c ?? "all"} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cat === c ? undefined : "sw-card"} style={chip(cat === c)}>
               {c ?? "All categories"}
             </button>
           ))}
@@ -94,7 +94,7 @@ export function TopicBrowser({ topics, fixedCategory }: { topics: TopicListItem[
             aria-pressed={status === st}
             title={st ? TRUTH_STATUS[st].explain : undefined}
             onClick={() => setStatus(st)}
-            className={status === st ? undefined : "liquid-glass"}
+            className={status === st ? undefined : "sw-card"}
             style={chip(status === st)}
           >
             {st ? TRUTH_STATUS[st].label : "Any standing"}

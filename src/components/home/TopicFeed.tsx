@@ -204,7 +204,7 @@ export function TopicFeed({ topics, forYou, initialTab, initialCat }: { topics: 
           <button
             type="button"
             onClick={() => setLimit((l) => l + PAGE)}
-            className="liquid-glass"
+            className="sw-card"
             style={{ marginTop: 16, font: "inherit", fontSize: 16, fontWeight: 600, color: "var(--fg)", border: 0, borderRadius: 999, padding: "10px 20px", cursor: "pointer" }}
           >
             Show more topics
@@ -227,7 +227,7 @@ const linkBtn: CSSProperties = {
 
 function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="liquid-glass" style={{ borderRadius: 22, padding: "26px 24px", fontSize: 18, color: "var(--fg2)" }}>
+    <div className="sw-card" style={{ borderRadius: 14, padding: "26px 24px", fontSize: 18, color: "var(--fg2)" }}>
       {children}
     </div>
   );
@@ -259,7 +259,7 @@ function TopicPost({ t }: { t: TopicListItem }) {
   const act = activity(t);
   const max = Math.max(1, ...t.perSide);
   return (
-    <article className="liquid-glass sw-post" aria-labelledby={`post-${t.slug}`}>
+    <article className="sw-card sw-post sw-stretch-card" aria-labelledby={`post-${t.slug}`}>
       <p style={{ margin: 0, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px", fontSize: 13, color: "var(--fg3)" }}>
         <PaintingDot t={t} size={26} />
         <span style={{ fontWeight: 700, color: "var(--fg2)" }}>{t.category}</span>
@@ -270,7 +270,7 @@ function TopicPost({ t }: { t: TopicListItem }) {
         {t.followers > 0 && <span className="sw-hide-phone">{`· ${fmt(t.followers)} following`}</span>}
       </p>
       <h3 id={`post-${t.slug}`} style={{ margin: "8px 0 0", fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(24px,2vw,28px)", lineHeight: 1.05, letterSpacing: "-.01em" }}>
-        <Link href={href} className="sw-post-title" style={{ color: "var(--fg)" }}>
+        <Link href={href} className="sw-post-title sw-stretch" style={{ color: "var(--fg)" }}>
           {t.title}
         </Link>
       </h3>
@@ -296,19 +296,19 @@ function TopicPost({ t }: { t: TopicListItem }) {
       </ul>
 
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 14 }}>
-        <Link href={`${href}#answers-title`} className="liquid-glass" style={actionPill} aria-label={`${fmt(t.answers)} answers on “${t.title}”`}>
+        <Link href={`${href}#answers-title`} className="sw-card" style={actionPill} aria-label={`${fmt(t.answers)} answers on “${t.title}”`}>
           <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
           </svg>
           {fmt(t.answers)}
         </Link>
         {t.status !== "draft" ? (
-          <span className="liquid-glass" style={actionPill} title={TRUTH_STATUS[t.status].explain}>
+          <span className="sw-card" style={actionPill} title={TRUTH_STATUS[t.status].explain}>
             <TruthBadge status={t.status} style={{ fontSize: 10, padding: "3px 8px" }} />
             {`${t.agreePct}%`}
           </span>
         ) : (
-          <span className="liquid-glass" style={{ ...actionPill, fontWeight: 500, color: "var(--fg3)" }} title={TRUTH_STATUS.draft.explain}>
+          <span className="sw-card" style={{ ...actionPill, fontWeight: 500, color: "var(--fg3)" }} title={TRUTH_STATUS.draft.explain}>
             {`${fmt(t.people)}/${MIN_ANSWERS} to measure`}
           </span>
         )}

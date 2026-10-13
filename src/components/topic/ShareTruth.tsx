@@ -93,11 +93,9 @@ export function ShareTruth({ topic, truth }: { topic: TopicData; truth: TopicTru
             width: 230,
             padding: 6,
             background: "var(--glass-panel)",
-            backdropFilter: "blur(30px)",
-            WebkitBackdropFilter: "blur(30px)",
             border: "1px solid rgb(var(--fg-rgb) / .16)",
             borderRadius: 16,
-            boxShadow: "0 20px 50px rgba(0,0,0,.4)",
+            boxShadow: "var(--shadow-pop)",
           }}
         >
           <button type="button" className="sw-drawer-link" style={item} onClick={() => go(`https://wa.me/?text=${encodeURIComponent(`${text} ${url()}`)}`)}>

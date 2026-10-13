@@ -111,7 +111,7 @@ function MoreMenu({ person }: { person: ProfilePerson }) {
           id={id}
           role="group"
           aria-label="More options"
-          style={{ position: "absolute", zIndex: 20, right: 0, top: "calc(100% + 6px)", width: 230, padding: 6, background: "var(--glass-panel)", backdropFilter: "blur(30px)", WebkitBackdropFilter: "blur(30px)", border: "1px solid rgb(var(--fg-rgb) / .16)", borderRadius: 14, boxShadow: "0 16px 40px rgba(0,0,0,.35)" }}
+          style={{ position: "absolute", zIndex: 20, right: 0, top: "calc(100% + 6px)", width: 230, padding: 6, background: "var(--glass-panel)", border: "1px solid rgb(var(--fg-rgb) / .16)", borderRadius: 14, boxShadow: "var(--shadow-pop)" }}
         >
           <button
             type="button"
@@ -200,7 +200,7 @@ function EditProfileDialog({ person, onClose }: { person: ProfilePerson; onClose
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${id}-t`}
-        style={{ width: "min(620px, 100%)", maxHeight: "calc(100vh - 32px)", overflowY: "auto", padding: "22px clamp(16px,4vw,28px)", background: "var(--surface)", border: "1px solid rgb(var(--fg-rgb) / .16)", borderRadius: 24, boxShadow: "0 30px 80px rgba(0,0,0,.45)" }}
+        style={{ width: "min(620px, 100%)", maxHeight: "calc(100vh - 32px)", overflowY: "auto", padding: "22px clamp(16px,4vw,28px)", background: "var(--surface)", border: "1px solid rgb(var(--fg-rgb) / .16)", borderRadius: 14, boxShadow: "var(--shadow-pop)" }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
           <h2 id={`${id}-t`} style={{ margin: 0, flex: 1, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: 34 }}>
@@ -280,7 +280,7 @@ export function PeopleYouMayKnow({ owner }: { owner: string }) {
   const shown = (list ?? []).filter((p) => !hidden.has(p.id));
   if (!me || !shown.length) return null;
   return (
-    <section aria-labelledby="pymk-title" className="liquid-glass" style={{ borderRadius: 20, padding: "16px 16px 18px", marginBottom: 18 }}>
+    <section aria-labelledby="pymk-title" className="sw-card" style={{ borderRadius: 12, padding: "16px 16px 18px", marginBottom: 18 }}>
       <h2 id="pymk-title" style={{ margin: "0 0 12px", fontSize: 19, fontWeight: 700 }}>
         People you may know
       </h2>

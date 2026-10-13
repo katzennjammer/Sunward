@@ -29,7 +29,7 @@ export default async function TopicsPage() {
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,200px),1fr))", gap: 12 }}>
           {categories.map((c) => (
             <li key={c.name}>
-              <Link href={categoryHref(c.name)} className="liquid-glass" style={{ display: "block", borderRadius: 18, padding: "16px 18px", color: "var(--fg)" }}>
+              <Link href={categoryHref(c.name)} className="sw-card" style={{ display: "block", borderRadius: 12, padding: "16px 18px", color: "var(--fg)" }}>
                 <span style={{ display: "block", fontFamily: HEADER_SERIF, fontSize: 26, lineHeight: 1.1 }}>{c.name}</span>
                 <span style={{ fontSize: 14, color: "var(--fg3)" }}>{`${c.count} ${c.count === 1 ? "topic" : "topics"} →`}</span>
               </Link>

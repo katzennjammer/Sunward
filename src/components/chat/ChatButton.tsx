@@ -68,7 +68,7 @@ export function ChatButton() {
           setComposing(false);
           if (!open) void chat.refresh();
         }}
-        className="liquid-glass"
+        className="sw-card"
         style={{ position: "relative", display: "inline-grid", placeItems: "center", width: 44, height: 44, borderRadius: "50%", border: 0, color: "var(--fg)", cursor: "pointer" }}
       >
         <ChatIcon />
@@ -111,11 +111,9 @@ export function ChatButton() {
             overflowY: "auto",
             padding: "12px 10px 10px",
             background: "var(--glass-panel)",
-            backdropFilter: "blur(30px)",
-            WebkitBackdropFilter: "blur(30px)",
             border: "1px solid rgb(var(--fg-rgb) / .16)",
-            borderRadius: 18,
-            boxShadow: "0 20px 50px rgba(0,0,0,.4)",
+            borderRadius: 12,
+            boxShadow: "var(--shadow-pop)",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 4px 10px" }}>

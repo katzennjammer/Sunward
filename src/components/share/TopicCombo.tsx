@@ -132,7 +132,7 @@ export function TopicCombo({
             background: "var(--field-bg)",
             border: "1px solid rgb(var(--fg-rgb) / .14)",
             borderRadius: 16,
-            boxShadow: "0 20px 50px rgba(0,0,0,.3)",
+            boxShadow: "var(--shadow-pop)",
           }}
         >
           {shown.length ? (

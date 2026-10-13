@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/people/[id]">): P
   return { title: p ? `${p.display_name} · Sunward` : "Sunward", robots: { index: false } };
 }
 
-const card: CSSProperties = { borderRadius: 20, padding: "18px 20px" };
+const card: CSSProperties = { borderRadius: 12, padding: "18px 20px" };
 const cardTitle: CSSProperties = { margin: "0 0 12px", fontSize: 20, fontWeight: 700 };
 
 function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
@@ -95,7 +95,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
 
       <div className="sw-profile-cols">
         <aside id="about" style={{ display: "grid", gap: 16, alignContent: "start" }}>
-          <section aria-labelledby="intro-title" className="liquid-glass" style={card}>
+          <section aria-labelledby="intro-title" className="sw-card" style={card}>
             <h2 id="intro-title" style={cardTitle}>
               Intro
             </h2>
@@ -122,7 +122,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
             </ul>
           </section>
 
-          <section aria-labelledby="part-title" className="liquid-glass" style={card}>
+          <section aria-labelledby="part-title" className="sw-card" style={card}>
             <h2 id="part-title" style={cardTitle}>
               Their part in the truth
             </h2>
@@ -152,11 +152,11 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
         <div style={{ minWidth: 0 }}>
           <PeopleYouMayKnow owner={person.id} />
           <section id="answers" aria-labelledby="answers-title">
-            <h2 id="answers-title" className="liquid-glass" style={{ ...card, ...cardTitle, margin: "0 0 14px", padding: "14px 20px" }}>
+            <h2 id="answers-title" className="sw-card" style={{ ...card, ...cardTitle, margin: "0 0 14px", padding: "14px 20px" }}>
               Answers
             </h2>
             {answers.length === 0 && (
-              <p className="liquid-glass" style={{ ...card, margin: 0, fontSize: 17, color: "var(--fg2)" }}>
+              <p className="sw-card" style={{ ...card, margin: 0, fontSize: 17, color: "var(--fg2)" }}>
                 {`${person.display_name} hasn't answered anything yet.`}
               </p>
             )}
@@ -165,7 +165,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
                 const t = bySlug.get(a.topic_slug);
                 const g = t && a.side !== null ? t.groups[a.side] : undefined;
                 return (
-                  <li key={a.id} className="liquid-glass" style={card}>
+                  <li key={a.id} className="sw-card sw-stretch-card" style={card}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
                       <Avatar name={person.display_name} size={40} />
                       <p style={{ margin: 0, fontSize: 14, color: "var(--fg3)", lineHeight: 1.35 }}>
@@ -178,7 +178,7 @@ export default async function PersonPage({ params }: PageProps<"/people/[id]">) 
                         </span>
                       </p>
                     </div>
-                    <Link href={`/topic/${a.topic_slug}${a.side !== null ? `?group=${a.side}#sides-title` : ""}`} className="hv-color" style={{ display: "block", fontFamily: HEADER_SERIF, fontSize: 24, lineHeight: 1.25, color: "var(--fg)" }}>
+                    <Link href={`/topic/${a.topic_slug}${a.side !== null ? `?group=${a.side}#sides-title` : ""}`} className="hv-color sw-stretch" style={{ display: "block", fontFamily: HEADER_SERIF, fontSize: 24, lineHeight: 1.25, color: "var(--fg)" }}>
                       {a.viewpoint}
                     </Link>
                     <p className="sw-clamp-3" style={{ margin: "6px 0 0", fontSize: 16, lineHeight: 1.5, color: "var(--fg2)" }}>

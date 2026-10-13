@@ -54,7 +54,7 @@ export function CountryNudge() {
     await refreshProfile();
   };
   return (
-    <section aria-label="Where are you from?" className="liquid-glass" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", borderRadius: 14, padding: "10px 14px", marginBottom: 16, fontSize: 15 }}>
+    <section aria-label="Where are you from?" className="sw-card" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", borderRadius: 14, padding: "10px 14px", marginBottom: 16, fontSize: 15 }}>
       <label htmlFor="nudge-country" style={{ fontWeight: 600 }}>
         Where are you from?
       </label>
@@ -123,7 +123,7 @@ export function AskBox() {
     </svg>
   );
   return (
-    <section aria-label="Ask a question" className="liquid-glass" style={{ borderRadius: 18, padding: "12px 14px 6px", marginBottom: 16 }}>
+    <section aria-label="Ask a question" className="sw-card" style={{ borderRadius: 12, padding: "12px 14px 6px", marginBottom: 16 }}>
       {state === "sent" ? (
         <div role="status" style={{ display: "flex", alignItems: "center", gap: 12, padding: "4px 2px 8px" }}>
           <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 40, height: 40, flex: "none", borderRadius: "50%", background: "rgb(60 157 93 / .16)", color: "#3c9d5d", fontWeight: 700 }}>
@@ -140,7 +140,7 @@ export function AskBox() {
         <form onSubmit={send}>
           <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
             <Avatar name={user?.name ?? "?"} size={40} />
-            <div className="sw-askbox" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "flex-end", gap: 4, background: "rgb(var(--fg-rgb) / .06)", borderRadius: 22, padding: "2px 4px 2px 16px" }}>
+            <div className="sw-askbox" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "flex-end", gap: 4, background: "rgb(var(--fg-rgb) / .06)", borderRadius: 14, padding: "2px 4px 2px 16px" }}>
               <label style={{ flex: 1, minWidth: 0, display: "flex" }}>
                 <span className="sr-only">Your question</span>
                 <textarea
@@ -322,7 +322,7 @@ export function PickUp({ topics }: { topics: TopicListItem[] }) {
       </h2>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: 10 }}>
         {picks.map(({ h, t }) => (
-          <li key={t.slug} className="liquid-glass" style={{ borderRadius: 18, padding: "14px 16px", display: "grid", gap: 6 }}>
+          <li key={t.slug} className="sw-card" style={{ borderRadius: 12, padding: "14px 16px", display: "grid", gap: 6 }}>
             <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <PaintingDot t={t} size={28} />
               <Link href={topicHref(t.slug)} style={{ fontSize: 16, fontWeight: 600, color: "var(--fg)", lineHeight: 1.25 }}>
@@ -387,7 +387,7 @@ export function ForYouFeed({ topics }: { topics: TopicListItem[] }) {
             it.kind === "hard_truth" ? "New hard truth on" : it.kind === "answer" ? `${it.actor_name} answered` : `${it.actor_name} replied on`;
           return (
             <li key={`${it.kind}-${it.answer_id ?? ""}-${it.created_at}-${i}`}>
-              <Link href={href} className="liquid-glass sw-ext" style={{ display: "flex", gap: 14, borderRadius: 20, padding: "16px 18px", color: "var(--fg)" }}>
+              <Link href={href} className="sw-card sw-ext" style={{ display: "flex", gap: 14, borderRadius: 12, padding: "16px 18px", color: "var(--fg)" }}>
                 {it.kind === "hard_truth" ? (
                   t ? (
                     <PaintingDot t={t} size={36} />
@@ -415,7 +415,7 @@ export function ForYouFeed({ topics }: { topics: TopicListItem[] }) {
         <button
           type="button"
           onClick={() => setLimit((l) => Math.min(100, l + 30))}
-          className="liquid-glass"
+          className="sw-card"
           style={{ marginTop: 14, font: "inherit", fontSize: 16, fontWeight: 600, color: "var(--fg)", border: 0, borderRadius: 999, padding: "10px 20px", cursor: "pointer" }}
         >
           Show more
@@ -430,7 +430,7 @@ function NothingNew({ topics }: { topics: TopicListItem[] }) {
   const follows = useFollows();
   const followed = topics.filter((t) => follows.topics.has(t.slug));
   return (
-    <div className="liquid-glass" style={{ borderRadius: 22, padding: "24px 22px" }}>
+    <div className="sw-card" style={{ borderRadius: 14, padding: "24px 22px" }}>
       <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>Nothing new yet</p>
       <p style={{ margin: "6px 0 0", fontSize: 16, color: "var(--fg2)" }}>
         When someone answers a topic you follow or answered, when its hard truth changes, or when someone replies to you, it shows up here.
@@ -458,7 +458,7 @@ function NothingNew({ topics }: { topics: TopicListItem[] }) {
       )}
       <Link
         href="/?sort=hot#feed"
-        className="liquid-glass"
+        className="sw-card"
         style={{ display: "inline-block", marginTop: 18, fontSize: 15, fontWeight: 600, color: "var(--fg)", borderRadius: 999, padding: "8px 16px" }}
       >
         See what&apos;s hot
@@ -469,7 +469,7 @@ function NothingNew({ topics }: { topics: TopicListItem[] }) {
 
 function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="liquid-glass" style={{ borderRadius: 22, padding: "24px 22px", fontSize: 17, color: "var(--fg2)" }}>
+    <div className="sw-card" style={{ borderRadius: 14, padding: "24px 22px", fontSize: 17, color: "var(--fg2)" }}>
       {children}
     </div>
   );

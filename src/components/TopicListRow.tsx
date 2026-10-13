@@ -16,13 +16,13 @@ export function TopicListRow({
   match?: { group: number; name: string };
 }) {
   return (
-    <li style={{ borderTop: "1px solid rgb(var(--fg-rgb) / .22)", padding: "24px 0" }}>
+    <li className="sw-stretch-card sw-row" style={{ borderTop: "1px solid rgb(var(--fg-rgb) / .22)", padding: "24px 0" }}>
       <div style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr)", gap: "6px 18px" }}>
         <span style={{ fontFamily: HEADER_SERIF, fontSize: 28, lineHeight: 1.1, color: "var(--accent-text)" }}>
           {String(index + 1).padStart(2, "0")}
         </span>
         <div style={{ minWidth: 0 }}>
-          <Link href={topicHref(topic.slug)} className="hv-color" style={{ fontSize: 26, lineHeight: 1.25, color: "var(--fg)" }}>
+          <Link href={topicHref(topic.slug)} className="hv-color sw-stretch" style={{ fontSize: 26, lineHeight: 1.25, color: "var(--fg)" }}>
             {topic.title}
           </Link>
           <p style={{ margin: "8px 0 0", fontSize: 18, color: "var(--fg2)", textWrap: "pretty" }}>

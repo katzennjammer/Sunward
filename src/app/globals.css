@@ -24,7 +24,7 @@
 :root,
 .sw-force-dark {
   color-scheme: dark;
-  --bg: #000;
+  --bg: #121110; /* warm near-black, like ink on dark paper */
   --fg: #f7f4ee;
   --fg-rgb: 247 244 238;
   --fg2: #e6e2da;
@@ -35,15 +35,19 @@
   --accent-text: #ff8a5f; /* orange text: headings, links, numbers */
   --accent-text-hover: #ffab8a;
   --on-accent: #111;
-  --surface: #101010; /* raised cards, dialogs, image placeholders */
+  --surface: #1c1b19; /* menus, dialogs, image placeholders */
+  --card: #191816; /* cards on the page */
+  --line: rgb(247 244 238 / 0.12); /* hairline borders */
+  --line-strong: rgb(247 244 238 / 0.26);
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.45); /* menus and dialogs only */
   --sunk: rgba(255, 255, 255, 0.03); /* recessed panels */
-  --stage: #050505; /* 3D stage background */
+  --stage: #0d0c0b; /* 3D stage background */
   --inv-bg: #f3eee2; /* contrast cards (the hard truth) */
   --inv-fg: #141414;
   --inv-fg-rgb: 20 20 20;
   --inv-muted: #46423b;
   --inv-accent: #a33a12;
-  --field-bg: #121212; /* search box, inputs, suggestion list */
+  --field-bg: #0e0d0c; /* search box, inputs, suggestion list */
   --field-fg: #f7f4ee;
   --field-hover: #1f1f1f;
   --warn: #f2b134;
@@ -52,13 +56,8 @@
   --control-bg: rgba(10, 10, 10, 0.78); /* buttons floating over the 3D stage */
   --maze-line: #cfcac0; /* legend swatches, match ExploreScene's palettes */
   --maze-hover: #ffd166;
-  /* Liquid glass (see .liquid-glass below) */
-  --glass-fill: rgba(255, 255, 255, 0.01);
-  --glass-fill-strong: rgba(255, 255, 255, 0.03);
-  --glass-edge: 255 255 255;
-  --glass-shine: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-  --glass-panel: rgba(12, 12, 12, 0.72); /* menus and dialogs: glass that text sits on */
-  --bg-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 122, 77, 0.07), transparent 70%);
+  --glass-panel: var(--surface); /* menus and dialogs (solid; the name is kept for older styles) */
+  --bg-image: none;
 }
 :root[data-theme="light"],
 :root[data-theme="light"] .sw-hero {
@@ -75,6 +74,10 @@
   --accent-text-hover: #8c3211;
   --on-accent: #17231c;
   --surface: #fffdf8;
+  --card: #fffdf8;
+  --line: rgb(23 35 28 / 0.13);
+  --line-strong: rgb(23 35 28 / 0.28);
+  --shadow-pop: 0 10px 30px rgba(23, 35, 28, 0.14);
   --sunk: rgba(23, 35, 28, 0.035);
   --stage: #ebe4d4;
   --inv-bg: #141414;
@@ -91,13 +94,8 @@
   --control-bg: rgba(255, 253, 248, 0.9);
   --maze-line: #3f5a4a;
   --maze-hover: #d98e00;
-  /* Frosted white glass on a warm paper background */
-  --glass-fill: rgba(255, 255, 255, 0.45);
-  --glass-fill-strong: rgba(255, 255, 255, 0.6);
-  --glass-edge: 23 35 28;
-  --glass-shine: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 6px 24px rgba(23, 35, 28, 0.06);
-  --glass-panel: rgba(255, 253, 248, 0.82);
-  --bg-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 122, 77, 0.12), transparent 70%);
+  --glass-panel: var(--surface);
+  --bg-image: none;
 }
 
 /* Equivalent of the design runtime's full-page CSS (support.js FULL_PAGE_CSS) */
@@ -158,90 +156,43 @@ textarea::placeholder {
 }
 
 /*
- * Liquid glass: an almost clear fill that blurs what's behind it, with a thin
- * gradient edge (bright at top and bottom, fading out at the sides) drawn by a
- * masked ::before. --strong blurs much more, for buttons over busy backgrounds.
+ * Cards: a solid surface with a hairline border. No blur, no shine, no glow:
+ * the type and the content carry the page. .sw-card-strong is for controls
+ * that sit on top of pictures (the home hero), where they need a solid fill.
  */
-.liquid-glass,
-.liquid-glass-strong {
+.sw-card,
+.sw-card-strong {
   position: relative;
-  isolation: isolate;
-  background: var(--glass-fill);
-  background-blend-mode: luminosity;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  border: none;
-  box-shadow: var(--glass-shine);
+  background: var(--card);
+  border: 1px solid var(--line);
 }
-.liquid-glass-strong {
-  background: var(--glass-fill-strong);
-  -webkit-backdrop-filter: blur(50px);
-  backdrop-filter: blur(50px);
-  box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.05), var(--glass-shine);
+.sw-card-strong {
+  background: var(--surface);
+  border-color: var(--line-strong);
 }
-.liquid-glass::before,
-.liquid-glass-strong::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.4px;
-  background: linear-gradient(
-    180deg,
-    rgb(var(--glass-edge) / 0.45) 0%,
-    rgb(var(--glass-edge) / 0.15) 20%,
-    rgb(var(--glass-edge) / 0) 40%,
-    rgb(var(--glass-edge) / 0) 60%,
-    rgb(var(--glass-edge) / 0.15) 80%,
-    rgb(var(--glass-edge) / 0.45) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-.liquid-glass-strong::before {
-  background: linear-gradient(
-    180deg,
-    rgb(var(--glass-edge) / 0.5) 0%,
-    rgb(var(--glass-edge) / 0.2) 20%,
-    rgb(var(--glass-edge) / 0) 40%,
-    rgb(var(--glass-edge) / 0) 60%,
-    rgb(var(--glass-edge) / 0.2) 80%,
-    rgb(var(--glass-edge) / 0.5) 100%
-  );
-}
-:root[data-theme="light"] .liquid-glass::before,
-:root[data-theme="light"] .liquid-glass-strong::before {
-  opacity: 0.55;
-}
-.liquid-glass:is(a, button):hover,
-.liquid-glass-strong:is(a, button):hover {
-  background: rgb(var(--fg-rgb) / 0.08);
+.sw-card:is(a, button):hover,
+.sw-card-strong:is(a, button):hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
 }
 
-/* Blur-in on load: words of a headline one by one (BlurText), and anything with data-blur-in. */
+/* On load: the hero simply fades in (BlurText and data-blur-in keep their names). */
 @keyframes sw-blur-in {
   from {
-    filter: blur(10px);
     opacity: 0;
-    transform: translateY(var(--blur-y, 20px));
   }
   to {
-    filter: blur(0);
     opacity: 1;
-    transform: none;
   }
 }
 .sw-blur-word {
   display: inline-block;
-  animation: sw-blur-in 0.7s ease-out both;
-  --blur-y: 50px;
+  animation: sw-blur-in 0.4s ease-out both;
+  animation-delay: 0s !important;
 }
 [data-blur-in] {
-  animation: sw-blur-in 0.8s ease-out both;
+  animation: sw-blur-in 0.4s ease-out both;
+  animation-delay: 0s !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .sw-blur-word,
@@ -353,10 +304,8 @@ html:has(.toi-home) {
   max-width: 520px;
   padding: 2px 18px;
   color: var(--fg);
-  background: rgb(var(--fg-rgb) / 0.04);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgb(var(--fg-rgb) / 0.16);
+  background: var(--field-bg);
+  border: 1px solid var(--line);
   border-radius: 999px;
 }
 .sw-header-search:focus-within {
@@ -386,12 +335,10 @@ html:has(.toi-home) {
   top: calc(100% + 6px);
   width: min(560px, 100%);
   padding: 12px 6px 10px;
-  background: var(--glass-panel);
-  -webkit-backdrop-filter: blur(30px) saturate(1.2);
-  backdrop-filter: blur(30px) saturate(1.2);
-  border: 1px solid rgb(var(--fg-rgb) / 0.14);
-  border-radius: 22px;
-  box-shadow: var(--glass-shine), 0 24px 60px rgba(0, 0, 0, 0.35);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-pop);
   animation: sw-drop 0.16s ease-out;
 }
 .sw-drawer-grid {
@@ -845,7 +792,30 @@ html:has(.toi-home) {
   transition: background 0.2s ease;
 }
 .sw-post:hover {
-  background: rgb(var(--fg-rgb) / 0.035);
+  border-color: var(--line-strong);
+}
+/*
+ * Whole card clickable: the card's main link (.sw-stretch) stretches over the
+ * card, and the other links and buttons in it sit on top so they still work.
+ */
+.sw-stretch-card {
+  position: relative;
+}
+.sw-stretch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+}
+.sw-stretch-card :is(a, button, select, input, summary):not(.sw-stretch) {
+  position: relative;
+  z-index: 1;
+}
+.sw-stretch-card:hover .sw-stretch {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
 }
 /* "Your part" in a narrow column: two small stats a row. */
 .sw-part-compact dl {
@@ -968,8 +938,8 @@ html:has(.toi-home) {
   background: var(--surface);
   border: 1px solid rgb(var(--fg-rgb) / 0.16);
   border-bottom: 0;
-  border-radius: 14px 14px 0 0;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  border-radius: 12px 12px 0 0;
+  box-shadow: var(--shadow-pop);
   animation: sw-chat-up 0.16s ease-out;
 }
 @keyframes sw-chat-up {
@@ -1033,7 +1003,7 @@ html:has(.toi-home) {
   height: calc(100vh - 130px);
   min-height: 460px;
   margin: 20px 0 28px;
-  border-radius: 22px;
+  border-radius: 14px;
   overflow: hidden;
 }
 .sw-messages-list {
@@ -1076,7 +1046,7 @@ html:has(.toi-home) {
 .sw-profile-cover {
   position: relative;
   height: clamp(170px, 26vw, 380px);
-  border-radius: 0 0 20px 20px;
+  border-radius: 0 0 12px 12px;
   overflow: hidden;
   background: var(--surface);
 }
@@ -1166,4 +1136,7 @@ html:has(.toi-home) {
 .sw-askbox:focus-within {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+.sw-row:hover {
+  background: var(--sunk);
 }

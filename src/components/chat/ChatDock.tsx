@@ -74,11 +74,9 @@ export function ChatMenu({ id, person, inPage }: { id: number; person: ChatPerso
             width: 220,
             padding: 6,
             background: "var(--glass-panel)",
-            backdropFilter: "blur(30px)",
-            WebkitBackdropFilter: "blur(30px)",
             border: "1px solid rgb(var(--fg-rgb) / .16)",
             borderRadius: 14,
-            boxShadow: "0 16px 40px rgba(0,0,0,.35)",
+            boxShadow: "var(--shadow-pop)",
           }}
         >
           <Link href={`/people/${person.id}`} className="sw-drawer-link" style={menuItem} onClick={() => setOpen(false)}>

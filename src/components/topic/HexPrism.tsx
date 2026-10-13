@@ -85,7 +85,7 @@ export function HexPrism({
     <div
       style={{
         border: "1px solid rgb(var(--fg-rgb) / .18)",
-        borderRadius: 28,
+        borderRadius: 16,
         padding: "40px 0 28px",
         background: "var(--sunk)",
         overflow: "hidden",
@@ -123,7 +123,7 @@ export function HexPrism({
           touchAction: "pan-y",
           cursor: dragging ? "grabbing" : "grab",
           userSelect: "none",
-          borderRadius: 20,
+          borderRadius: 12,
         }}
       >
         <div
@@ -155,7 +155,7 @@ export function HexPrism({
                   WebkitBackfaceVisibility: "hidden",
                   background: "var(--surface)",
                   border: "1px solid rgb(255 122 77 / .5)",
-                  borderRadius: 22,
+                  borderRadius: 14,
                   padding: w < 300 ? 20 : 26,
                   display: "flex",
                   flexDirection: "column",

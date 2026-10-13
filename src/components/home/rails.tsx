@@ -23,14 +23,14 @@ import { HEADER_SERIF } from "@/lib/styles";
 /* eslint-disable @next/next/no-img-element -- small decorative paintings at fixed sizes */
 
 const fmt = (n: number) => n.toLocaleString("en-US");
-const card: CSSProperties = { borderRadius: 18, padding: "16px 18px" };
+const card: CSSProperties = { borderRadius: 12, padding: "16px 18px" };
 const railLabel: CSSProperties = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--fg3)" };
 const small: CSSProperties = { fontSize: 14, color: "var(--fg3)" };
 const rowLink: CSSProperties = { display: "flex", alignItems: "center", gap: 10, padding: "6px 8px", margin: "0 -8px", borderRadius: 10, color: "var(--fg)" };
 
 export function RailCard({ label, action, children, style }: { label: string; action?: ReactNode; children: ReactNode; style?: CSSProperties }) {
   return (
-    <section className="liquid-glass" style={{ ...card, ...style }} aria-label={label}>
+    <section className="sw-card" style={{ ...card, ...style }} aria-label={label}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 12 }}>
         <h2 style={railLabel}>{label}</h2>
         {action}
@@ -79,7 +79,7 @@ export function JoinCard({ className }: { className?: string }) {
     await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
   };
   return (
-    <section className={`liquid-glass ${className ?? ""}`} aria-labelledby="join-title" style={{ ...card, padding: 0, overflow: "hidden" }}>
+    <section className={`sw-card ${className ?? ""}`} aria-labelledby="join-title" style={{ ...card, padding: 0, overflow: "hidden" }}>
       <div style={{ padding: "26px 22px 20px" }}>
         <h2 id="join-title" style={{ margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: 30, lineHeight: 1.05, textAlign: "center" }}>
           Everyone knows something. Add what you know.
@@ -149,7 +149,7 @@ export function LeftNav({ topics }: { topics: TopicListItem[] }) {
   const followed = topics.filter((t) => follows.topics.has(t.slug));
   const categories = [...new Set(topics.map((t) => t.category))];
   return (
-    <nav aria-label="Your Sunward" className="liquid-glass" style={{ ...card, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
+    <nav aria-label="Your Sunward" className="sw-card" style={{ ...card, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2 }}>
         <NavItem href="/" active icon={svg(<path d="M3 11 12 3l9 8v10H3z" />)}>
           Home
@@ -258,7 +258,7 @@ export function PopularTopics({ topics }: { topics: TopicListItem[] }) {
 
 export function DailyGameCard() {
   return (
-    <Link href="/play" className="liquid-glass" style={{ ...card, display: "block", color: "var(--fg)" }}>
+    <Link href="/play" className="sw-card" style={{ ...card, display: "block", color: "var(--fg)" }}>
       <span style={{ ...railLabel, display: "block" }}>Daily game</span>
       <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontFamily: HEADER_SERIF, fontSize: 24, lineHeight: 1.1 }}>
         Spot today&apos;s hard truth <ArrowUpRight size={16} />
@@ -294,7 +294,7 @@ export function RailFooter() {
 /** "Today's tower": the hottest topic, as a card (the dashboard's stand-in for the big hero). */
 export function TowerCard({ t }: { t: TopicListItem }) {
   return (
-    <Link href={topicHref(t.slug)} className="liquid-glass sw-ext" style={{ ...card, padding: 0, overflow: "hidden", display: "block", color: "var(--fg)" }}>
+    <Link href={topicHref(t.slug)} className="sw-card sw-ext" style={{ ...card, padding: 0, overflow: "hidden", display: "block", color: "var(--fg)" }}>
       <span aria-hidden="true" style={{ position: "relative", display: "block", height: 140 }}>
         <img
           src="/assets/images/pieter-bruegel-little-tower-of-babel-rotterdam-900.jpg"

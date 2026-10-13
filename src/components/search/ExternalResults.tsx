@@ -84,12 +84,12 @@ function ResultCard({ r }: { r: ExternalResult }) {
       href={r.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="liquid-glass sw-ext"
+      className="sw-card sw-ext"
       style={{
         display: "block",
         height: "100%",
         padding: "18px 20px",
-        borderRadius: 20,
+        borderRadius: 12,
         color: "var(--fg)",
       }}
     >

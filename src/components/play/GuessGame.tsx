@@ -49,7 +49,7 @@ export const playable = (t: GameTopic) => t.claims.some((c) => c.claim === "hard
 const card: CSSProperties = {
   marginTop: 32,
   padding: "clamp(22px,4vw,40px)",
-  borderRadius: 28,
+  borderRadius: 16,
   maxWidth: 860,
 };
 
@@ -162,7 +162,7 @@ function Round({
   };
 
   return (
-    <div className="liquid-glass" style={card}>
+    <div className="sw-card" style={card}>
       <p style={{ margin: 0, fontSize: 14, color: "var(--fg3)" }}>Today&apos;s question</p>
       <h2 style={{ margin: "6px 0 0", fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(30px,3.6vw,44px)", lineHeight: 1.05 }}>{topic.title}</h2>
       <ul style={{ listStyle: "none", margin: "22px 0 0", padding: 0, display: "grid", gap: 10 }} aria-label="What people say">
@@ -182,7 +182,7 @@ function Round({
                   font: "inherit",
                   color: "var(--fg)",
                   cursor: done ? "default" : "pointer",
-                  borderRadius: 18,
+                  borderRadius: 12,
                   padding: "14px 18px",
                   background: done && isTrue ? "rgb(255 122 77 / .14)" : isPick ? "rgb(var(--fg-rgb) / .08)" : "transparent",
                   border: `1px solid ${done && isTrue ? "var(--accent)" : isPick ? "rgb(var(--fg-rgb) / .6)" : "rgb(var(--fg-rgb) / .22)"}`,

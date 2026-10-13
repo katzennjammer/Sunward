@@ -194,7 +194,7 @@ export function BrainForm({
     <div
       style={{
         border: "1px solid rgb(var(--fg-rgb) / .18)",
-        borderRadius: 28,
+        borderRadius: 16,
         padding: 20,
         background: "var(--sunk)",
       }}
@@ -351,12 +351,12 @@ export function BrainForm({
                   color: "var(--fg)",
                   background: "var(--surface)",
                   border: `${mine === i ? 2 : 1}px solid ${isOpen || mine === i ? "var(--accent)" : "rgb(var(--fg-rgb) / .3)"}`,
-                  borderRadius: 20,
+                  borderRadius: 12,
                   padding: compact && !isOpen ? "8px 10px" : "12px 14px",
                   cursor: "pointer",
                   width: isOpen ? openW : compact ? 132 : 210,
                   maxWidth: "calc(100vw - 72px)",
-                  boxShadow: "0 18px 50px rgba(0,0,0,.3)",
+                  boxShadow: "var(--shadow-pop)",
                   transition: "width .3s ease",
                 }}
               >
@@ -415,7 +415,7 @@ export function BrainForm({
               padding: "10px 14px",
               fontSize: 15,
               lineHeight: 1.4,
-              boxShadow: "0 12px 30px rgba(0,0,0,.4)",
+              boxShadow: "var(--shadow-pop)",
             }}
           >
             <span style={{ display: "block", fontWeight: 700, fontSize: 12, letterSpacing: ".1em", color: "var(--inv-muted)" }}>

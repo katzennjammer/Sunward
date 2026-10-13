@@ -282,7 +282,7 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
           {[...tiers].reverse().map(({ l, i }) => (
             <li key={l.label}>
-              <Link href={l.href} {...hoverProps(i)} className="liquid-glass sw-ray-label">
+              <Link href={l.href} {...hoverProps(i)} className="sw-card sw-ray-label">
                 <span className="sw-ray-name">{l.label}</span>
                 <span className="sw-ray-pct">{l.value}</span>
               </Link>

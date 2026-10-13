@@ -233,7 +233,7 @@ export function TopicView({
           )}
         </div>
         {myAnswer ? (
-          <Link href={shareHref} className="liquid-glass" style={shareBtn}>
+          <Link href={shareHref} className="sw-card" style={shareBtn}>
             Edit your answer
           </Link>
         ) : (
@@ -316,7 +316,7 @@ export function TopicView({
           <div
             role="tablist"
             aria-label="Choose a view"
-            className="liquid-glass"
+            className="sw-card"
             style={{ display: "flex", flexWrap: "wrap", padding: 5, borderRadius: 999, gap: 2 }}
           >
             {views.map(([v, label]) => (
@@ -360,7 +360,7 @@ export function TopicView({
               style={{
                 minWidth: 0,
                 border: "1px solid rgb(var(--fg-rgb) / .18)",
-                borderRadius: 28,
+                borderRadius: 16,
                 background: "var(--sunk)",
                 padding: "24px clamp(18px,2.4vw,28px)",
                 alignSelf: "start",
@@ -411,7 +411,7 @@ export function TopicView({
             marginTop: 28,
             padding: "22px clamp(18px,2.4vw,28px)",
             border: "1px solid rgb(var(--fg-rgb) / .18)",
-            borderRadius: 24,
+            borderRadius: 14,
           }}
         >
           <p style={{ ...eyebrow, fontSize: 13, margin: "0 0 14px" }}>What the labels mean</p>
@@ -441,8 +441,8 @@ function Locked({ view, count, shareHref, answered }: { view: View; count: numbe
   const need = view === "maze" ? MAZE_MIN : 1;
   return (
     <div
-      className="liquid-glass"
-      style={{ borderRadius: 28, padding: "clamp(28px,5vw,64px)", textAlign: "center", display: "grid", justifyItems: "center", gap: 14 }}
+      className="sw-card"
+      style={{ borderRadius: 16, padding: "clamp(28px,5vw,64px)", textAlign: "center", display: "grid", justifyItems: "center", gap: 14 }}
     >
       <p style={{ ...eyebrow, margin: 0 }}>{view === "maze" ? "3D maze" : "Brain Form"}</p>
       <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(28px,3vw,40px)", lineHeight: 1.1 }}>
@@ -515,7 +515,7 @@ function HardTruthCard({
         padding: "clamp(24px,4vw,48px)",
         background: "var(--inv-bg)",
         color: "var(--inv-fg)",
-        borderRadius: 32,
+        borderRadius: 16,
       }}
     >
       <div style={{ minWidth: 0 }}>

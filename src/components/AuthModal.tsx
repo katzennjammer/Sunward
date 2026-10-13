@@ -154,9 +154,9 @@ export function AuthModal({
           background: "var(--surface)",
           color: "var(--fg)",
           border: "1px solid rgb(var(--fg-rgb) / .25)",
-          borderRadius: 28,
+          borderRadius: 16,
           padding: "clamp(24px,5vw,40px) clamp(18px,5vw,36px)",
-          boxShadow: "0 30px 80px rgba(0,0,0,.5)",
+          boxShadow: "var(--shadow-pop)",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 16 }}>

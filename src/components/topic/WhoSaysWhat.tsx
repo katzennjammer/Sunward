@@ -77,7 +77,7 @@ export function WhoSaysWhat({
         marginTop: 32,
         padding: "clamp(20px,3vw,32px)",
         border: "1px solid rgb(var(--fg-rgb) / .18)",
-        borderRadius: 28,
+        borderRadius: 16,
         background: "var(--sunk)",
       }}
     >
@@ -118,7 +118,7 @@ export function WhoSaysWhat({
           <p style={{ ...eyebrow, fontSize: 13, margin: "0 0 10px" }}>{`Where answers come from · ${countries.length} ${countries.length === 1 ? "country" : "countries"}`}</p>
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
             {countries.slice(0, 12).map(([code, r]) => (
-              <li key={code} className="liquid-glass" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 15 }}>
+              <li key={code} className="sw-card" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 15 }}>
                 {countryName(code) ?? code} <span style={{ color: "var(--fg3)" }}>{`${r.n}${r.n >= FEW ? ` · ${Math.round((r.key0 / r.n) * 100)}% back it` : ""}`}</span>
               </li>
             ))}

@@ -26,7 +26,7 @@ const cover = (pos?: string, extra?: CSSProperties): CSSProperties => ({
 });
 const bodyCopy: CSSProperties = { fontSize: 21, color: "var(--fg2)", textWrap: "pretty" };
 const nameP: CSSProperties = { margin: "16px 0 0", fontSize: 20, color: "var(--fg2)", textWrap: "pretty" };
-const howCard: CSSProperties = { display: "flex", flexDirection: "column", minHeight: 360, padding: 24, borderRadius: 20 };
+const howCard: CSSProperties = { display: "flex", flexDirection: "column", minHeight: 360, padding: 24, borderRadius: 12 };
 
 const RULES = [
   { name: "Draft", rule: "Fewer than 30 people", why: "Too few voices to call anything. It shows how many more are needed." },
@@ -95,14 +95,14 @@ export default function AboutPage() {
           </div>
           <ol className="sw-how-grid" style={{ listStyle: "none", margin: "auto 0 0", padding: "64px 0 0" }}>
             {HOW.map((h) => (
-              <li key={h.title} data-reveal="" className="liquid-glass" style={howCard}>
+              <li key={h.title} data-reveal="" className="sw-card" style={howCard}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-                  <span className="liquid-glass" style={{ display: "grid", placeItems: "center", flex: "none", width: 44, height: 44, borderRadius: 12 }}>
+                  <span className="sw-card" style={{ display: "grid", placeItems: "center", flex: "none", width: 44, height: 44, borderRadius: 12 }}>
                     {h.icon}
                   </span>
                   <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 6 }}>
                     {h.tags.map((t) => (
-                      <li key={t} className="liquid-glass" style={{ borderRadius: 999, padding: "4px 12px", fontSize: 12, color: "var(--fg2)", whiteSpace: "nowrap" }}>
+                      <li key={t} className="sw-card" style={{ borderRadius: 999, padding: "4px 12px", fontSize: 12, color: "var(--fg2)", whiteSpace: "nowrap" }}>
                         {t}
                       </li>
                     ))}
@@ -140,7 +140,7 @@ export default function AboutPage() {
         </p>
         <ol style={{ listStyle: "none", margin: "40px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,230px),1fr))", gap: 16 }}>
           {RULES.map((r) => (
-            <li key={r.name} className="liquid-glass" style={{ padding: 24, borderRadius: 20 }}>
+            <li key={r.name} className="sw-card" style={{ padding: 24, borderRadius: 12 }}>
               <p style={{ margin: 0, fontFamily: SERIF, fontSize: 34, lineHeight: 1 }}>{r.name}</p>
               <p style={{ margin: "10px 0 0", fontSize: 17, fontWeight: 600 }}>{r.rule}</p>
               <p style={{ margin: "8px 0 0", fontSize: 16, color: "var(--fg2)" }}>{r.why}</p>

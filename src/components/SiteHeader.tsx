@@ -267,7 +267,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
         <button
           ref={buttonRef}
           type="button"
-          className="sw-menu-button sw-topics-button liquid-glass"
+          className="sw-menu-button sw-topics-button sw-card"
           aria-expanded={open}
           aria-controls={menuId}
           onClick={(e) => toggleFrom(e.currentTarget)}
@@ -382,7 +382,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
             aria-label={searchOpen ? "Close search" : "Search"}
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
-            className="liquid-glass"
+            className="sw-card"
             style={iconBtn}
           >
             <SearchIcon />
@@ -390,7 +390,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
         )}
         <button
           type="button"
-          className="sw-menu-button sw-phone-menu liquid-glass"
+          className="sw-menu-button sw-phone-menu sw-card"
           aria-label="Menu"
           aria-expanded={open}
           aria-controls={menuId}

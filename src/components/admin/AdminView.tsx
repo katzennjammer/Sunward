@@ -34,7 +34,7 @@ type Report = {
   replies?: { id: number; body: string; user_id: string; hidden: boolean } | null;
 };
 
-const card: CSSProperties = { borderRadius: 22, padding: "clamp(18px,3vw,26px)" };
+const card: CSSProperties = { borderRadius: 14, padding: "clamp(18px,3vw,26px)" };
 const label: CSSProperties = { display: "grid", gap: 6, fontSize: 15, fontWeight: 700 };
 const input: CSSProperties = {
   font: "inherit",
@@ -120,7 +120,7 @@ export function AdminView() {
         />
       ) : (
         <>
-          <div role="tablist" aria-label="Admin sections" className="liquid-glass" style={{ display: "inline-flex", flexWrap: "wrap", gap: 2, padding: 4, borderRadius: 999, marginTop: 28 }}>
+          <div role="tablist" aria-label="Admin sections" className="sw-card" style={{ display: "inline-flex", flexWrap: "wrap", gap: 2, padding: 4, borderRadius: 999, marginTop: 28 }}>
             {(
               [
                 ["questions", "Asked questions"],
@@ -223,7 +223,7 @@ function Questions({ onCreate }: { onCreate: (r: Request) => void }) {
       ) : (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
           {list.map((r) => (
-            <li key={r.id} className="liquid-glass" style={card}>
+            <li key={r.id} className="sw-card" style={card}>
               <p style={{ ...note, marginBottom: 6 }} suppressHydrationWarning>
                 {`${r.profiles?.display_name ?? "Someone"} · ${timeAgo(r.created_at)}`}
               </p>
@@ -398,7 +398,7 @@ function Summaries({ topic }: { topic: TopicRow }) {
   };
 
   return (
-    <div className="liquid-glass" style={{ ...card, flexBasis: "100%", marginTop: 8, display: "grid", gap: 12 }}>
+    <div className="sw-card" style={{ ...card, flexBasis: "100%", marginTop: 8, display: "grid", gap: 12 }}>
       <p style={{ ...note, margin: 0 }}>
         The AI reads each side&apos;s answers (up to 40, most agreed first) and writes one or two sentences. Check every one before saving:
         they show on the topic page as “AI summary of N answers”.
@@ -534,7 +534,7 @@ function TopicEditor({ topic, fromRequest, onDone }: { topic: TopicRow | null; f
 
   return (
     <form onSubmit={save} style={{ display: "grid", gap: 18, marginTop: 28, maxWidth: 860 }}>
-      <div className="liquid-glass" style={{ ...card, display: "grid", gap: 16 }}>
+      <div className="sw-card" style={{ ...card, display: "grid", gap: 16 }}>
         <h2 style={{ margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: 32 }}>{isNew ? "New topic" : `Edit “${topic.title}”`}</h2>
         {fromRequest && <p style={note}>{`From a question asked ${timeAgo(fromRequest.created_at)}. Publishing it tells them and makes them follow it.`}</p>}
         {field(
@@ -581,7 +581,7 @@ function TopicEditor({ topic, fromRequest, onDone }: { topic: TopicRow | null; f
         </div>
       </div>
 
-      <div className="liquid-glass" style={{ ...card, display: "grid", gap: 16 }}>
+      <div className="sw-card" style={{ ...card, display: "grid", gap: 16 }}>
         <h3 style={{ margin: 0, fontSize: 20 }}>The hard truth</h3>
         {field(
           "Hard truth",
@@ -618,7 +618,7 @@ function TopicEditor({ topic, fromRequest, onDone }: { topic: TopicRow | null; f
         {field("Where people disagree", <textarea rows={2} value={c.disagreement} onChange={(e) => setC({ ...c, disagreement: e.target.value })} style={input} />)}
       </div>
 
-      <div className="liquid-glass" style={{ ...card, display: "grid", gap: 16 }}>
+      <div className="sw-card" style={{ ...card, display: "grid", gap: 16 }}>
         <h3 style={{ margin: 0, fontSize: 20 }}>Sides</h3>
         <p style={note}>Answers pick a side and stay with it when sides are reordered. Answers on a removed side are shown on the closest remaining one.</p>
         {c.sides.map((s, i) => (
@@ -809,7 +809,7 @@ function Reports() {
             const reply = first.reply_id ? first.replies : null;
             const thing = first.reply_id ? "reply" : "answer";
             return (
-              <li key={key} className="liquid-glass" style={card}>
+              <li key={key} className="sw-card" style={card}>
                 <p style={{ ...note, marginBottom: 6 }}>
                   {a ? (
                     <>
@@ -911,7 +911,7 @@ function MessageReports() {
           {[...groups.entries()].map(([id, reports]) => {
             const m = reports[0].messages;
             return (
-              <li key={id} className="liquid-glass" style={card}>
+              <li key={id} className="sw-card" style={card}>
                 <p style={{ ...note, marginBottom: 6 }} suppressHydrationWarning>
                   {m ? (
                     <>
@@ -966,7 +966,7 @@ function Countries() {
   const known = rows.filter((r) => r.country !== "??");
   const unknown = rows.find((r) => r.country === "??");
   return (
-    <section aria-labelledby="countries-title" className="liquid-glass" style={{ ...card, maxWidth: 820 }}>
+    <section aria-labelledby="countries-title" className="sw-card" style={{ ...card, maxWidth: 820 }}>
       <h2 id="countries-title" style={{ margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: 30 }}>
         Answers by country
       </h2>

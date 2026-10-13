@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import type { CSSProperties } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ArrowUpRight, GlobeIcon, PrismIcon } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
 import { BlurText } from "@/components/home/BlurText";
 import { HeroTower, type Level } from "@/components/home/HeroTower";
 import { HeroSearch } from "@/components/home/HeroSearch";
@@ -25,13 +25,14 @@ const heroBadge: CSSProperties = {
   alignSelf: "flex-start",
   display: "inline-flex",
   alignItems: "center",
-  gap: 10,
-  borderRadius: 999,
-  padding: "5px 14px 5px 5px",
-  fontSize: 14,
-  color: "var(--fg)",
+  gap: 6,
+  fontSize: 15,
+  color: "var(--fg2)",
+  textDecoration: "underline",
+  textDecorationColor: "rgb(var(--fg-rgb) / .35)",
+  textUnderlineOffset: 4,
 };
-const statCard: CSSProperties = { flex: "1 1 150px", maxWidth: 220, padding: 20, borderRadius: 20 };
+const statCard: CSSProperties = { display: "flex", flexDirection: "column", paddingLeft: 14, borderLeft: "2px solid var(--accent)" };
 
 const TABS: FeedTab[] = ["foryou", "hot", "new", "top", "reliable", "disputed", "following"];
 
@@ -48,9 +49,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const statLines = Object.fromEntries(list.map((t) => [t.slug, topicStatLine(t)]));
   const totalAnswers = list.reduce((n, t) => n + t.answers, 0);
   const heroStats = [
-    { icon: <GlobeIcon />, value: fmt(list.length), label: list.length === 1 ? "Topic open for answers" : "Topics open for answers" },
+    { value: fmt(list.length), label: list.length === 1 ? "Topic open for answers" : "Topics open for answers" },
     {
-      icon: <PrismIcon />,
       value: fmt(totalAnswers || list.reduce((n, t) => n + t.groups, 0)),
       label: totalAnswers ? "Answers from real people" : "Sides of those questions mapped",
     },
@@ -99,11 +99,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <SiteHeader shareHref="/share" search={false} />
 
         <div className="sw-hero-main">
-          <Link href="/play" data-blur-in="" className="liquid-glass" style={{ ...heroBadge, animationDelay: "400ms" }}>
-            <span style={{ background: "var(--fg)", color: "var(--bg)", borderRadius: 999, padding: "2px 9px", fontSize: 12, fontWeight: 600 }}>
-              New
-            </span>
-            Daily game: spot the hard truth
+          <Link href="/play" data-blur-in="" className="hv-color" style={heroBadge}>
+            Today&apos;s game: spot the hard truth
             <ArrowUpRight size={14} />
           </Link>
           <BlurText
@@ -127,23 +124,20 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <div data-blur-in="" style={{ animationDelay: "1100ms" }}>
             <HeroSearch stats={statLines} />
           </div>
-          <div data-blur-in="" style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 28, animationDelay: "1300ms" }}>
+          <dl data-blur-in="" style={{ display: "flex", flexWrap: "wrap", gap: "14px 32px", margin: "30px 0 0" }}>
             {heroStats.map((s) => (
-              <div key={s.label} className="liquid-glass" style={statCard}>
-                <span style={{ color: "var(--fg2)" }}>{s.icon}</span>
-                <div style={{ fontFamily: SERIF, fontSize: 40, letterSpacing: "-1px", lineHeight: 1, marginTop: 14 }}>{s.value}</div>
-                <div style={{ marginTop: 6, fontSize: 14, lineHeight: 1.3, color: "var(--fg2)" }}>{s.label}</div>
+              <div key={s.label} style={statCard}>
+                <dt style={{ order: 2, marginTop: 4, fontSize: 14, lineHeight: 1.3, color: "var(--fg2)" }}>{s.label}</dt>
+                <dd style={{ order: 1, margin: 0, fontFamily: SERIF, fontSize: 40, letterSpacing: "-1px", lineHeight: 1 }}>{s.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
 
         {tower && <HeroTower levels={levels} topicTitle={tower.title} />}
 
         <div className="sw-hero-bottom" data-blur-in="" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 12, padding: "24px 0 32px", animationDelay: "1400ms" }}>
-          <p className="liquid-glass" style={{ margin: 0, borderRadius: 999, padding: "6px 16px", fontSize: 13, color: "var(--fg2)" }}>
-            People are asking
-          </p>
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--fg3)" }}>People are asking</p>
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "4px clamp(20px,3vw,36px)", maxWidth: 640 }}>
             {asked.map((t) => (
               <li key={t.slug}>

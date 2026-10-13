@@ -89,7 +89,7 @@ export function AccountMenu({ user }: { user: User }) {
             background: "var(--surface)",
             border: "1px solid rgb(var(--fg-rgb) / .2)",
             borderRadius: 16,
-            boxShadow: "0 20px 50px rgba(0,0,0,.35)",
+            boxShadow: "var(--shadow-pop)",
           }}
         >
           <p style={{ margin: "6px 12px 8px", fontSize: 15, lineHeight: 1.35 }}>

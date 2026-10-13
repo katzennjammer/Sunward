@@ -42,7 +42,7 @@ export function AnswerButtons({ answer, compact = false, linkable = false }: { a
             type="button"
             aria-pressed={on}
             onClick={() => actions.toggleAgree(answer)}
-            className={on ? undefined : "liquid-glass"}
+            className={on ? undefined : "sw-card"}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -70,7 +70,7 @@ export function AnswerButtons({ answer, compact = false, linkable = false }: { a
           type="button"
           aria-expanded={thread}
           onClick={() => setThread((t) => !t)}
-          className="liquid-glass"
+          className="sw-card"
           style={{
             display: "inline-flex",
             alignItems: "center",

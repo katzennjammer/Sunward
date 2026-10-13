@@ -81,7 +81,7 @@ export function NotificationBell({ userId }: { userId: string }) {
           setOpen((o) => !o);
           if (!open) void load();
         }}
-        className="liquid-glass"
+        className="sw-card"
         style={{ position: "relative", display: "inline-grid", placeItems: "center", width: 44, height: 44, borderRadius: "50%", border: 0, color: "var(--fg)", cursor: "pointer" }}
       >
         <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -127,11 +127,9 @@ export function NotificationBell({ userId }: { userId: string }) {
             overflowY: "auto",
             padding: 8,
             background: "var(--glass-panel)",
-            backdropFilter: "blur(30px)",
-            WebkitBackdropFilter: "blur(30px)",
             border: "1px solid rgb(var(--fg-rgb) / .16)",
-            borderRadius: 18,
-            boxShadow: "0 20px 50px rgba(0,0,0,.4)",
+            borderRadius: 12,
+            boxShadow: "var(--shadow-pop)",
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "6px 12px 8px" }}>
