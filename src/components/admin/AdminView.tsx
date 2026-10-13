@@ -8,6 +8,7 @@ import { timeAgo } from "@/data/topics/list";
 import { firstSentence, plain } from "@/data/topics/stats";
 import { CLAIM_LABELS, type ClaimKind, type TopicContent, type TopicGroup, type TopicStatus } from "@/data/topics/types";
 import { useIsAdmin } from "@/lib/me";
+import { answerHref } from "@/lib/notifications";
 import { getSupabase } from "@/lib/supabase/client";
 import { HEADER_SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
 
@@ -28,6 +29,8 @@ type Report = {
   created_at: string;
   answer_id: number;
   answers: { id: number; topic_slug: string; topic_title: string; viewpoint: string; explanation: string; hidden: boolean; user_id: string } | null;
+  reply_id?: number | null;
+  replies?: { id: number; body: string; user_id: string; hidden: boolean } | null;
 };
 
 const card: CSSProperties = { borderRadius: 22, padding: "clamp(18px,3vw,26px)" };
@@ -522,12 +525,12 @@ function Reports() {
   const [list, setList] = useState<Report[] | null>(null);
   const [msg, setMsg] = useState("");
   const load = useCallback(async () => {
-    const { data, error } = await getSupabase()!
-      .from("reports")
-      .select("id, reason, created_at, answer_id, answers(id, topic_slug, topic_title, viewpoint, explanation, hidden, user_id)")
-      .is("resolved_at", null)
-      .order("created_at", { ascending: false })
-      .limit(200);
+    const supabase = getSupabase()!;
+    const base = "id, reason, created_at, answer_id, answers(id, topic_slug, topic_title, viewpoint, explanation, hidden, user_id)";
+    const query = (cols: string) => supabase.from("reports").select(cols).is("resolved_at", null).order("created_at", { ascending: false }).limit(200);
+    let { data, error } = await query(`${base}, reply_id, replies(id, body, user_id, hidden)`);
+    // Before the replies migration: answers only.
+    if (error) ({ data, error } = await query(base));
     if (error) setMsg(error.message);
     else setList(data as unknown as Report[]);
   }, []);
@@ -536,45 +539,64 @@ function Reports() {
     void load();
   }, [load]);
 
-  const decide = async (answerId: number, hide: boolean) => {
+  const decide = async (r: Report, hide: boolean) => {
     const supabase = getSupabase()!;
-    const { error } = hide
-      ? await supabase.rpc("set_answer_hidden", { p_answer_id: answerId, p_hidden: true })
-      : await supabase.from("reports").update({ resolved_at: new Date().toISOString() }).eq("answer_id", answerId).is("resolved_at", null);
+    const now = new Date().toISOString();
+    const { error } = r.reply_id
+      ? hide
+        ? await supabase.rpc("set_reply_hidden", { p_reply_id: r.reply_id, p_hidden: true })
+        : await supabase.from("reports").update({ resolved_at: now }).eq("reply_id", r.reply_id).is("resolved_at", null)
+      : hide
+        ? await supabase.rpc("set_answer_hidden", { p_answer_id: r.answer_id, p_hidden: true })
+        : await supabase.from("reports").update({ resolved_at: now }).eq("answer_id", r.answer_id).is("reply_id", null).is("resolved_at", null);
     if (error) setMsg(error.message);
     else void load();
   };
 
   if (!list) return <p style={{ color: "var(--fg3)" }}>{msg || "Loading…"}</p>;
-  // One card per reported answer, with every reason given.
-  const byAnswer = new Map<number, Report[]>();
-  for (const r of list) byAnswer.set(r.answer_id, [...(byAnswer.get(r.answer_id) ?? []), r]);
+  // One card per reported answer or reply, with every reason given.
+  const groups = new Map<string, Report[]>();
+  for (const r of list) {
+    const key = r.reply_id ? `reply-${r.reply_id}` : `answer-${r.answer_id}`;
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
   return (
     <>
       <ErrorText msg={msg} />
-      {byAnswer.size === 0 ? (
+      {groups.size === 0 ? (
         <p style={{ fontSize: 18, color: "var(--fg2)" }}>No open reports.</p>
       ) : (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
-          {[...byAnswer.entries()].map(([answerId, reports]) => {
-            const a = reports[0].answers;
+          {[...groups.entries()].map(([key, reports]) => {
+            const first = reports[0];
+            const a = first.answers;
+            const reply = first.reply_id ? first.replies : null;
+            const thing = first.reply_id ? "reply" : "answer";
             return (
-              <li key={answerId} className="liquid-glass" style={card}>
+              <li key={key} className="liquid-glass" style={card}>
                 <p style={{ ...note, marginBottom: 6 }}>
                   {a ? (
                     <>
-                      On <Link href={`${topicHref(a.topic_slug)}#answers-title`}>{a.topic_title}</Link> · by{" "}
-                      <Link href={`/people/${a.user_id}`}>this person</Link>
+                      {first.reply_id ? "A reply under an answer on " : "On "}
+                      <Link href={answerHref(a.topic_slug, a.id)}>{a.topic_title}</Link> · by{" "}
+                      <Link href={`/people/${reply?.user_id ?? a.user_id}`}>this person</Link>
                     </>
                   ) : (
                     "Answer deleted"
                   )}
                 </p>
-                {a && (
+                {reply ? (
                   <>
-                    <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{a.viewpoint}</p>
-                    <p style={{ margin: "4px 0 0", fontSize: 16, color: "var(--fg2)" }}>{a.explanation}</p>
+                    <p style={{ margin: 0, fontSize: 18, fontWeight: 600, whiteSpace: "pre-wrap" }}>{reply.body}</p>
+                    {a && <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--fg3)" }}>{`Replying to: “${a.viewpoint}”`}</p>}
                   </>
+                ) : (
+                  a && (
+                    <>
+                      <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{a.viewpoint}</p>
+                      <p style={{ margin: "4px 0 0", fontSize: 16, color: "var(--fg2)" }}>{a.explanation}</p>
+                    </>
+                  )
                 )}
                 <ul style={{ margin: "12px 0 0", paddingLeft: 18, fontSize: 15, color: "var(--fg2)" }}>
                   {reports.map((r) => (
@@ -582,10 +604,10 @@ function Reports() {
                   ))}
                 </ul>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
-                  <button type="button" style={btn} onClick={() => decide(answerId, true)}>
-                    Hide the answer
+                  <button type="button" style={btn} onClick={() => decide(first, true)}>
+                    {`Hide the ${thing}`}
                   </button>
-                  <button type="button" style={ghost} onClick={() => decide(answerId, false)}>
+                  <button type="button" style={ghost} onClick={() => decide(first, false)}>
                     Keep it
                   </button>
                 </div>

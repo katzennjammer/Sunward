@@ -3,45 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { topicHref } from "@/data/content";
 import { timeAgo } from "@/data/topics/list";
+import { NOTE_COLUMNS, NOTE_COLUMNS_OLD, describe, noteHref as href, type Note } from "@/lib/notifications";
 import { getSupabase } from "@/lib/supabase/client";
 
-type Note = {
-  id: number;
-  kind: "topic_update" | "agrees" | "request";
-  topic_slug: string | null;
-  answer_id: number | null;
-  title: string;
-  body: string | null;
-  count: number;
-  created_at: string;
-  read_at: string | null;
-};
-
 const POLL_MS = 60_000;
-
-/** What a notification says, in plain words. */
-function describe(n: Note): { head: string; text: string } {
-  if (n.kind === "agrees")
-    return { head: n.count === 1 ? "Someone agrees with you" : `${n.count} people agree with you`, text: `Your answer on “${n.title}”` };
-  if (n.kind === "request") return { head: "Your question is open", text: `“${n.title}” is ready for answers. You follow it now.` };
-  return { head: "New hard truth", text: n.body ? `${n.title}: ${n.body}` : n.title };
-}
-
-function href(n: Note) {
-  if (!n.topic_slug) return "/account";
-  if (n.kind === "topic_update") return `${topicHref(n.topic_slug)}#hard-truth`;
-  if (n.kind === "agrees") return `${topicHref(n.topic_slug)}#answers-title`;
-  return topicHref(n.topic_slug);
-}
 
 const item: CSSProperties = { display: "grid", gap: 2, padding: "10px 12px", borderRadius: 12, color: "var(--fg)" };
 
 /**
  * The bell in the header for signed-in people: new hard truths on topics they
- * follow or answered, people agreeing with them, and questions they asked
- * going live. Checks every minute and whenever the tab comes back.
+ * follow or answered, people agreeing with or replying to them, and questions
+ * they asked going live. Checks every minute and whenever the tab comes back.
  */
 export function NotificationBell({ userId }: { userId: string }) {
   const router = useRouter();
@@ -54,12 +27,11 @@ export function NotificationBell({ userId }: { userId: string }) {
   const load = useCallback(async () => {
     const supabase = getSupabase();
     if (!supabase) return;
-    const { data } = await supabase
-      .from("notifications")
-      .select("id, kind, topic_slug, answer_id, title, body, count, created_at, read_at")
-      .order("created_at", { ascending: false })
-      .limit(20);
-    if (data) setNotes(data as Note[]);
+    const query = (cols: string) => supabase.from("notifications").select(cols).order("created_at", { ascending: false }).limit(20);
+    let { data, error } = await query(NOTE_COLUMNS);
+    // Replies migration not run yet: read without the new column.
+    if (error) ({ data, error } = await query(NOTE_COLUMNS_OLD));
+    if (data) setNotes(data as unknown as Note[]);
   }, []);
 
   useEffect(() => {

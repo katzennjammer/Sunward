@@ -96,6 +96,9 @@ export function AccountMenu({ user }: { user: User }) {
             <strong>{user.name}</strong>
             <span style={{ display: "block", fontSize: 13, color: "var(--fg3)", overflowWrap: "anywhere" }}>{user.email}</span>
           </p>
+          <Link href="/" onClick={() => setOpen(false)} className="sw-drawer-link" style={menuItem}>
+            Home
+          </Link>
           <Link href="/account" onClick={() => setOpen(false)} className="sw-drawer-link" style={menuItem}>
             Your account
           </Link>

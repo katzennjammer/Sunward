@@ -1,14 +1,29 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import type { Answer } from "@/data/topics/types";
 import { REPORT_REASONS, useAnswerActions } from "./answer-actions";
+import { Replies } from "./Replies";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** "I agree" (with the count) and "Report" for one answer. Nothing to agree with on your own answer. */
-export function AnswerButtons({ answer, compact = false }: { answer: Answer; compact?: boolean }) {
+/**
+ * "I agree" (with the count), "Reply" (opens the discussion) and "Report" for
+ * one answer. Nothing to agree with on your own answer. `linkable` answers open
+ * their replies when the page address points at them (?answer=ID, from a
+ * notification).
+ */
+export function AnswerButtons({ answer, compact = false, linkable = false }: { answer: Answer; compact?: boolean; linkable?: boolean }) {
   const actions = useAnswerActions();
+  const [thread, setThread] = useState(false);
+  const [replies, setReplies] = useState(answer.replies);
+  const onCount = useCallback((n: number) => setReplies(n), []);
+  useEffect(() => {
+    if (!linkable || new URLSearchParams(window.location.search).get("answer") !== String(answer.id)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- open the thread a notification links to
+    setThread(true);
+    setTimeout(() => document.getElementById(`answer-${answer.id}`)?.scrollIntoView({ block: "start" }), 300);
+  }, [linkable, answer.id]);
   const [reporting, setReporting] = useState(false);
   const [reason, setReason] = useState(REPORT_REASONS[0]);
   const [msg, setMsg] = useState("");
@@ -51,6 +66,30 @@ export function AnswerButtons({ answer, compact = false }: { answer: Answer; com
           {fmt(answer.agree)} {answer.agree === 1 ? "person agrees" : "people agree"}
           {own ? " · your answer" : ""}
         </span>
+        <button
+          type="button"
+          aria-expanded={thread}
+          onClick={() => setThread((t) => !t)}
+          className="liquid-glass"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            font: "inherit",
+            fontSize: compact ? 14 : 15,
+            fontWeight: 600,
+            color: "var(--fg)",
+            border: 0,
+            borderRadius: 999,
+            padding: compact ? "5px 12px" : "7px 14px",
+            cursor: "pointer",
+          }}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+          </svg>
+          {replies ? `${fmt(replies)} ${replies === 1 ? "reply" : "replies"}` : "Reply"}
+        </button>
         {!own &&
           (reported ? (
             <span style={{ fontSize: 13, color: "var(--fg4)" }}>Reported. Thank you.</span>
@@ -66,6 +105,7 @@ export function AnswerButtons({ answer, compact = false }: { answer: Answer; com
             </button>
           ))}
       </div>
+      {thread && <Replies answerId={answer.id} answerAuthor={answer.name} onCount={onCount} />}
       {reporting && !reported && (
         <form
           id={id}

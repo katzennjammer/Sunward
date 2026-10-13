@@ -91,6 +91,8 @@ export type Answer = {
   source: string | null;
   /** People who agree with this answer. */
   agree: number;
+  /** Visible replies under it. */
+  replies: number;
   createdAt: string;
 };
 

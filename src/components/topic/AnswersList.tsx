@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Answer, TopicData } from "@/data/topics/types";
 import { timeAgo } from "@/data/topics/list";
 import { Avatar } from "@/components/explore/panels";
@@ -22,6 +22,14 @@ export function AnswersList({ topic, answers, shareHref, answered }: { topic: To
       ),
     [answers, sort],
   );
+  // A notification links here with ?answer=ID: make sure that answer is on screen.
+  useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("answer"));
+    const at = sorted.findIndex((a) => a.id === id);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- show enough answers to include the linked one
+    if (at >= PAGE) setLimit(at + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   return (
     <section aria-labelledby="answers-title" style={{ paddingBottom: 60 }}>
@@ -79,7 +87,7 @@ export function AnswersList({ topic, answers, shareHref, answered }: { topic: To
       ) : (
         <ul style={{ listStyle: "none", margin: "20px 0 0", padding: 0 }}>
           {sorted.slice(0, limit).map((a) => (
-            <li key={a.id} style={{ display: "flex", gap: 14, padding: "18px 0", borderTop: "1px solid rgb(var(--fg-rgb) / .14)" }}>
+            <li key={a.id} id={`answer-${a.id}`} style={{ scrollMarginTop: 20, display: "flex", gap: 14, padding: "18px 0", borderTop: "1px solid rgb(var(--fg-rgb) / .14)" }}>
               <Link href={`/people/${a.person}`} aria-label={`${a.name}'s profile`} style={{ flex: "none" }}>
                 <Avatar name={a.name} size={40} />
               </Link>
@@ -102,7 +110,7 @@ export function AnswersList({ topic, answers, shareHref, answered }: { topic: To
                     {a.source}
                   </p>
                 )}
-                <AnswerButtons answer={a} compact />
+                <AnswerButtons answer={a} compact linkable />
               </div>
             </li>
           ))}

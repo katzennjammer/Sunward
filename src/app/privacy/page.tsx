@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         </p>
 
         <Part title="What everyone can see">
-          Your first name, the role you chose (for example “Teacher”), your answers, how many people agree with them, and the numbers on
+          Your first name, the role you chose (for example “Teacher”), your answers and replies, how many people agree with them, and the numbers on
           your profile page. Your email address is never shown to anyone.
         </Part>
         <Part title="What only you can see">

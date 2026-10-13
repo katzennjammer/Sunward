@@ -109,6 +109,8 @@ type AnswerRow = {
   source: string | null;
   supports_truth: boolean;
   agrees: number;
+  /** Missing before the replies migration has been run. */
+  replies?: number;
   created_at: string;
 };
 
@@ -128,6 +130,7 @@ export function answerFromRow(topic: Pick<TopicData, "groups">, r: AnswerRow): A
     role: r.role,
     source: r.source,
     agree: r.agrees,
+    replies: r.replies ?? 0,
     createdAt: r.created_at,
   };
 }

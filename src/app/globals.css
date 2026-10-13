@@ -746,44 +746,85 @@ html:has(.toi-home) {
 }
 
 /* ---------------------------------------------------------------- Home feed (Reddit-style) */
-.sw-feed-layout {
+/* Three columns on wide screens: left (join card or navigation), the feed, right (topics, you, links). */
+.sw-3col {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 32px;
+  grid-template-columns: 260px minmax(0, 1fr) 330px;
+  gap: 28px;
   align-items: start;
 }
-.sw-feed-side {
+.sw-3col-left,
+.sw-3col-right {
   position: sticky;
   top: 20px;
   display: grid;
   gap: 16px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sw-3col-left::-webkit-scrollbar,
+.sw-3col-right::-webkit-scrollbar {
+  display: none;
+}
+/* Shown only where the left column is hidden (and the other way round). */
+.sw-wide-only {
+  display: block;
+}
+.sw-narrow-only {
+  display: none;
+}
+@media (max-width: 1279.98px) {
+  .sw-3col {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .sw-3col-left {
+    display: none;
+  }
+  .sw-wide-only {
+    display: none;
+  }
+  .sw-narrow-only {
+    display: block;
+  }
 }
 @media (max-width: 999.98px) {
-  .sw-feed-layout {
+  .sw-3col {
     grid-template-columns: minmax(0, 1fr);
   }
-  .sw-feed-side {
+  .sw-3col-right {
     position: static;
+    max-height: none;
+    overflow: visible;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   }
 }
 .sw-post {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 104px;
-  gap: 18px;
-  padding: 18px 20px;
+  display: block;
+  padding: 18px 22px;
   border-radius: 22px;
   transition: background 0.2s ease;
 }
 .sw-post:hover {
   background: rgb(var(--fg-rgb) / 0.035);
 }
-.sw-post-thumb {
-  width: 104px;
-  height: 104px;
-  border-radius: 16px;
-  overflow: hidden;
-  background: var(--surface);
+/* "Your part" in a narrow column: two small stats a row. */
+.sw-part-compact dl {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+.sw-part-compact dl > div {
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+}
+.sw-part-compact dd {
+  font-size: 28px !important;
+}
+.sw-part-compact dt {
+  font-size: 13px !important;
+}
+.sw-part-compact ul li {
+  font-size: 13px !important;
 }
 .sw-post-title:hover {
   text-decoration: underline;
@@ -808,11 +849,9 @@ html:has(.toi-home) {
 }
 @media (max-width: 639.98px) {
   .sw-post {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 14px;
     padding: 16px;
   }
-  .sw-post-thumb {
+  .sw-hide-phone {
     display: none;
   }
 }

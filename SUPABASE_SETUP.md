@@ -11,20 +11,23 @@ About 15 minutes.
    Sunward doesn't need it).
 
 ## 2. Create the tables
-In the project, open **SQL Editor → New query** and run these three files,
+In the project, open **SQL Editor → New query** and run these four files,
 in this order (paste the whole file, click **Run**, wait for "Success"):
 
 1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
 2. `supabase/migrations/20261013000000_real_data.sql`: topics, notifications,
    search history, asked questions, reports, and the numbers for the feed.
-3. `supabase/seed/topics.sql`: the 11 starting topics.
+3. `supabase/migrations/20261014000000_replies.sql`: replies under answers,
+   reply notifications, and the signed-in "For you" feed.
+4. `supabase/seed/topics.sql`: the 11 starting topics.
 
 Make sure nothing is highlighted in the editor when you click **Run** (with
 text selected, Supabase runs only the selection), and that the whole file was
 pasted (it ends with `commit;`).
 
-**Already ran step 1 before?** Run only files 2 and 3. All three files are
-safe to run again (for example after an error part-way); they keep existing data.
+**Already ran some of them?** Just run the ones you haven't (for example only
+file 3). All of them are safe to run again (for example after an error part-way);
+they keep existing data.
 
 Row level security does the protecting: answers and first names are public;
 search history, notifications and follows are private to each person; only
@@ -47,7 +50,7 @@ Sign in again and **Admin** appears in your account menu (or go to `/admin`). Th
 - **Topics:** edit the question, sides and hard truth, or add a topic. Changing a
   published hard truth notifies everyone who follows or answered the topic.
   The starting topics' sides and hard truths are a first draft: please review them.
-- **Reports:** hide a reported answer, or keep it.
+- **Reports:** hide a reported answer or reply, or keep it.
 
 Topic lists refresh within a minute of an edit; a topic's own page updates at once.
 
@@ -107,7 +110,8 @@ testing. Before launch, add your own SMTP (e.g. Resend) under
 | `notifications` | only the person | the database (the person marks them read) |
 | `search_history` (latest 50) | only the person | only the person |
 | `topic_requests` (asked questions) | the person and admins | the person asks; admins decide |
-| `reports` | the person and admins | the person reports; admins resolve |
+| `replies` (under answers) | everyone (unless hidden) | the person (at most 30 a day) |
+| `reports` (answers or replies) | the person and admins | the person reports; admins resolve |
 | `stands`, `topic_follows`, `follows`, `saved_sources` | only the person | only the person |
 
 A topic shows its agreement numbers once it has 30 answers; until then it
