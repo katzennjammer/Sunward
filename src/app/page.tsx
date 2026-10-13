@@ -91,8 +91,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           alt=""
           style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "60% 55%", display: "block", opacity: 0.14, filter: "blur(3px) saturate(1.1)", transform: "scale(1.06)" }}
         />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,#000 0%,rgba(0,0,0,.82) 34%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.6) 100%)" }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 22%,transparent 72%,#000 100%)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,rgb(var(--hero-shade-rgb)) 0%,rgb(var(--hero-shade-rgb) / .82) 34%,rgb(var(--hero-shade-rgb) / .35) 70%,rgb(var(--hero-shade-rgb) / .6) 100%)" }} />
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgb(var(--hero-shade-rgb) / .55) 0%,transparent 22%,transparent 72%,rgb(var(--hero-shade-rgb)) 100%)" }} />
       </div>
 
       <div className="sw-hero-inner" style={container}>
@@ -100,7 +100,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
         <div className="sw-hero-main">
           <Link href="/play" data-blur-in="" className="liquid-glass" style={{ ...heroBadge, animationDelay: "400ms" }}>
-            <span style={{ background: "var(--fg)", color: "#000", borderRadius: 999, padding: "2px 9px", fontSize: 12, fontWeight: 600 }}>
+            <span style={{ background: "var(--fg)", color: "var(--bg)", borderRadius: 999, padding: "2px 9px", fontSize: 12, fontWeight: 600 }}>
               New
             </span>
             Daily game: spot the hard truth

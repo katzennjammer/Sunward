@@ -60,7 +60,8 @@
   --glass-panel: rgba(12, 12, 12, 0.72); /* menus and dialogs: glass that text sits on */
   --bg-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 122, 77, 0.07), transparent 70%);
 }
-:root[data-theme="light"] {
+:root[data-theme="light"],
+:root[data-theme="light"] .sw-hero {
   color-scheme: light;
   --bg: #f6f1e6;
   --fg: #17231c;
@@ -530,6 +531,30 @@ html:has(.toi-home) {
 .sw-force-dark {
   color: var(--fg);
   background: #000;
+  /* Colour the hero's edges fade into (black at night, paper by day). */
+  --hero-shade-rgb: 0 0 0;
+}
+/*
+ * Light mode: the hero turns to paper. The painting is printed onto it
+ * (multiply), the sun is a line drawing, and the buttons are ink.
+ */
+:root[data-theme="light"] .sw-hero.sw-force-dark {
+  background: var(--bg);
+  --hero-shade-rgb: 246 241 230;
+  --accent: #1d1b17;
+  --accent-hover: #000;
+  --on-accent: #f6f1e6;
+}
+:root[data-theme="light"] .sw-hero .hv-accent-bg:hover {
+  background: #000 !important;
+}
+:root[data-theme="light"] .sw-hero-bg img {
+  mix-blend-mode: multiply;
+  opacity: 0.06 !important;
+}
+:root[data-theme="light"] .sw-tower-art img {
+  mix-blend-mode: multiply;
+  filter: sepia(0.22) saturate(0.85) contrast(1.05);
 }
 
 /*
@@ -894,4 +919,8 @@ html:has(.toi-home) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+}
+/* On paper the labels need no glow behind them. */
+:root[data-theme="light"] .sw-hero .sw-ray-plain {
+  text-shadow: none;
 }

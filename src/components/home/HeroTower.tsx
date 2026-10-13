@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/components/explore/panels";
+import { useTheme } from "@/lib/theme";
 import type { Px } from "./TowerScene";
 
 /**
@@ -63,6 +64,7 @@ function hasWebGL() {
  */
 export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle: string }) {
   const still = useReducedMotion();
+  const light = useTheme() === "light";
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
   const art = useRef<HTMLDivElement>(null);
@@ -204,7 +206,9 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
           </svg>
         </div>
 
-        {gl && layout && (
+        {/* Light mode: a line-drawn sun on paper instead of the night sky. */}
+        {light && layout && <LineSun at={sun} bright={hover === truthIndex} />}
+        {gl && layout && !light && (
           <div style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: ready ? 1 : 0, transition: "opacity 1.2s ease" }}>
             <TowerScene still={still} active={active} sun={sun} summit={peak} bright={hover === truthIndex} onReady={() => setReady(true)} />
           </div>
@@ -223,10 +227,10 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
                     <polyline
                       points={`${anchor.x},${anchor.y} ${elbow},${y} ${labelX - 4},${y}`}
                       fill="none"
-                      stroke="#fff"
+                      style={{ stroke: "var(--fg)" }}
                       strokeWidth={on ? 1.8 : 1}
                     />
-                    <circle cx={anchor.x} cy={anchor.y} r={on ? 5 : 3.5} fill="#fff" stroke="#000" strokeWidth={1.5} />
+                    <circle cx={anchor.x} cy={anchor.y} r={on ? 5 : 3.5} strokeWidth={1.5} style={{ fill: "var(--fg)", stroke: "var(--bg)" }} />
                   </g>
                 );
               })}
@@ -287,5 +291,36 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
         </ul>
       </figure>
     </>
+  );
+}
+
+/** The sun as a simple ink drawing with a soft yellow glow (light mode). Brighter while the hard truth is pointed at. */
+function LineSun({ at, bright }: { at: Px; bright: boolean }) {
+  const r = 30;
+  const rays = Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2;
+    return `M${(Math.cos(a) * (r + 9)).toFixed(1)} ${(Math.sin(a) * (r + 9)).toFixed(1)}L${(Math.cos(a) * (r + 27)).toFixed(1)} ${(Math.sin(a) * (r + 27)).toFixed(1)}`;
+  }).join("");
+  return (
+    <svg
+      aria-hidden="true"
+      width={200}
+      height={200}
+      viewBox="-100 -100 200 200"
+      style={{ position: "absolute", left: at.x - 100, top: at.y - 100, pointerEvents: "none", overflow: "visible", zIndex: 1 }}
+    >
+      <defs>
+        <radialGradient id="sw-sun-glow">
+          <stop offset="0" stopColor="#f4c430" stopOpacity=".85" />
+          <stop offset=".55" stopColor="#f4c430" stopOpacity=".35" />
+          <stop offset="1" stopColor="#f4c430" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle r={bright ? 90 : 72} fill="url(#sw-sun-glow)" style={{ transition: "r .4s ease" }} />
+      <g fill="none" stroke="#1d1b17" strokeWidth={1.8} strokeLinecap="round">
+        <circle r={r} />
+        <path d={rays} />
+      </g>
+    </svg>
   );
 }
