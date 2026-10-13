@@ -214,7 +214,7 @@ begin
   if me is null then raise exception 'Sign in first' using errcode = '42501'; end if;
   if p_other is null or p_other = me then raise exception 'Pick someone else' using errcode = '22023'; end if;
   if not exists (select 1 from public.profiles p where p.id = p_other) then raise exception 'No such person' using errcode = '22023'; end if;
-  if public.is_blocked(me, p_other) then raise exception 'You can''t message this person' using errcode = '42501'; end if;
+  if public.is_blocked(me, p_other) then raise exception 'You cannot message this person' using errcode = '42501'; end if;
   lo := least(me, p_other);
   hi := greatest(me, p_other);
   select c.id into cid from public.conversations c where c.a = lo and c.b = hi;
@@ -228,7 +228,7 @@ begin
     return cid;
   end if;
   if (select count(*) from public.conversations c where c.started_by = me and c.created_at > now() - interval '1 day') >= 20 then
-    raise exception 'You''ve started a lot of chats today. Try again tomorrow.' using errcode = '42501';
+    raise exception 'You have started a lot of chats today. Try again tomorrow.' using errcode = '42501';
   end if;
   they_follow := exists (select 1 from public.follows f where f.follower = p_other and f.followee = me);
   insert into public.conversations (a, b, started_by, a_accepted, b_accepted)
