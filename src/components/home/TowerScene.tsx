@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { seededRandom } from "@/data/topics/answers";
+import { seededRandom } from "@/data/topics/stats";
 
 /** A point in CSS pixels from the top left of the canvas. */
 export type Px = { x: number; y: number };

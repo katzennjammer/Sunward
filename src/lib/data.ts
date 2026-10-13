@@ -1,0 +1,200 @@
+/**
+ * Server-side reads for pages: topics, their live numbers and answers,
+ * profiles. Uses the public (anon) key, so row level security decides what is
+ * visible. Without Supabase settings, or before the real-data migration has
+ * been run, it falls back to the built-in topics with no answers, so the site
+ * always renders.
+ */
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { connection } from "next/server";
+import seed from "@/data/topics/seed.json";
+import { emptyStat, toListItem, type TopicListItem, type TopicStat } from "@/data/topics/list";
+import { closestGroup } from "@/data/topics/stats";
+import { topicFromRow, type Answer, type TopicContent, type TopicData } from "@/data/topics/types";
+import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/config";
+
+type Freshness = "live" | "minute";
+const clients: Partial<Record<Freshness, SupabaseClient>> = {};
+
+/** Live reads skip Next's data cache; the topic list may be up to a minute old. */
+function db(freshness: Freshness = "live"): SupabaseClient | null {
+  if (!supabaseConfigured) return null;
+  clients[freshness] ??= createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: (input, init) =>
+        fetch(input, freshness === "live" ? { ...init, cache: "no-store" } : { ...init, next: { revalidate: 60, tags: ["topics"] } }),
+    },
+  });
+  return clients[freshness]!;
+}
+
+/**
+ * Client for per-request reads. `connection()` tells Next the page is dynamic
+ * up front (supabase-js would otherwise catch Next's signal as a fetch error).
+ */
+async function live(): Promise<SupabaseClient | null> {
+  const client = db("live");
+  if (client) await connection();
+  return client;
+}
+
+function warn(what: string, error: { message: string } | null) {
+  if (error) console.warn(`Sunward: couldn't load ${what} from Supabase (${error.message}). Showing built-in topics.`);
+}
+
+const SEED_TOPICS: TopicData[] = (seed as { slug: string; title: string; category: string; health: boolean; content: TopicContent }[]).map(
+  (t) => topicFromRow({ ...t, status: "published" }),
+);
+
+const TOPIC_COLUMNS = "slug, title, category, health, status, content, created_at, truth_updated_at";
+
+/** Published topics, oldest first. */
+export async function getTopics(): Promise<TopicData[]> {
+  const client = db("minute");
+  if (!client) return SEED_TOPICS;
+  const { data, error } = await client.from("topics").select(TOPIC_COLUMNS).eq("status", "published").order("created_at");
+  if (error || !data) {
+    warn("topics", error);
+    return SEED_TOPICS;
+  }
+  return data.map(topicFromRow);
+}
+
+/** One published topic (always fresh, so edits show at once), or null. */
+export async function getTopic(slug: string): Promise<TopicData | null> {
+  const client = await live();
+  if (!client) return SEED_TOPICS.find((t) => t.slug === slug) ?? null;
+  const { data, error } = await client.from("topics").select(TOPIC_COLUMNS).eq("slug", slug).eq("status", "published").maybeSingle();
+  if (error) {
+    warn("the topic", error);
+    return SEED_TOPICS.find((t) => t.slug === slug) ?? null;
+  }
+  return data ? topicFromRow(data) : null;
+}
+
+type StatRow = { slug: string; answers: number; sides: number[]; supports: number; followers: number; week_answers: number; last_answer_at: string | null };
+
+/** Live numbers for every published topic, keyed by slug. */
+export async function getTopicStats(): Promise<Record<string, TopicStat>> {
+  const client = await live();
+  if (!client) return {};
+  const { data, error } = await client.rpc("topic_stats");
+  if (error || !data) {
+    warn("topic numbers", error);
+    return {};
+  }
+  return Object.fromEntries(
+    (data as StatRow[]).map((r) => [
+      r.slug,
+      { answers: r.answers, sides: r.sides ?? [], supports: r.supports, followers: r.followers, weekAnswers: r.week_answers, lastAnswerAt: r.last_answer_at },
+    ]),
+  );
+}
+
+/** Topics with their numbers, for lists and the feed. */
+export async function getTopicList(): Promise<TopicListItem[]> {
+  const [topics, stats] = await Promise.all([getTopics(), getTopicStats()]);
+  return topics.map((t) => toListItem(t, stats[t.slug] ?? emptyStat(t.groups.length)));
+}
+
+type AnswerRow = {
+  id: number;
+  user_id: string;
+  name: string;
+  role: string | null;
+  side: number | null;
+  viewpoint: string;
+  explanation: string;
+  source: string | null;
+  supports_truth: boolean;
+  agrees: number;
+  created_at: string;
+};
+
+export function answerFromRow(topic: Pick<TopicData, "groups">, r: AnswerRow): Answer {
+  const text = `${r.viewpoint} ${r.explanation}`;
+  // Answers from before sides existed: place them on the closest side.
+  const placed = r.side !== null && r.side < topic.groups.length ? r.side : Math.max(0, closestGroup(topic, text));
+  return {
+    id: Number(r.id),
+    group: placed,
+    viewpoint: r.viewpoint,
+    explanation: r.explanation,
+    text,
+    key0: r.supports_truth,
+    person: r.user_id,
+    name: r.name,
+    role: r.role,
+    source: r.source,
+    agree: r.agrees,
+    createdAt: r.created_at,
+  };
+}
+
+/** A topic's visible answers, newest first. */
+export async function getTopicAnswers(topic: TopicData): Promise<Answer[]> {
+  const client = await live();
+  if (!client) return [];
+  const { data, error } = await client.rpc("topic_answers", { p_slug: topic.slug });
+  if (error || !data) {
+    warn("answers", error);
+    return [];
+  }
+  return (data as AnswerRow[]).map((r) => answerFromRow(topic, r));
+}
+
+export type TopicUpdate = { id: number; kind: string; title: string; body: string | null; created_at: string };
+
+/** A topic's latest news (new hard truths), newest first. */
+export async function getTopicUpdates(slug: string): Promise<TopicUpdate[]> {
+  const client = await live();
+  if (!client) return [];
+  const { data, error } = await client
+    .from("topic_updates")
+    .select("id, kind, title, body, created_at")
+    .eq("topic_slug", slug)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  if (error) return [];
+  return (data ?? []) as TopicUpdate[];
+}
+
+export type Profile = { id: string; display_name: string; role: string | null; created_at: string };
+
+export async function getProfile(id: string): Promise<Profile | null> {
+  const client = await live();
+  if (!client || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await client.from("profiles").select("id, display_name, role, created_at").eq("id", id).maybeSingle();
+  return (data as Profile | null) ?? null;
+}
+
+export type PersonAnswer = {
+  id: number;
+  topic_slug: string;
+  topic_title: string;
+  side: number | null;
+  viewpoint: string;
+  explanation: string;
+  supports_truth: boolean;
+  agrees: number;
+  created_at: string;
+};
+
+export async function getPersonAnswers(id: string): Promise<PersonAnswer[]> {
+  const client = await live();
+  if (!client) return [];
+  const { data } = await client.rpc("person_answers", { p_user: id });
+  return (data ?? []) as PersonAnswer[];
+}
+
+export type Contribution = { answers: number; topics: number; agrees_received: number; supports: number; early: number };
+
+export const emptyContribution: Contribution = { answers: 0, topics: 0, agrees_received: 0, supports: 0, early: 0 };
+
+export async function getContribution(id: string): Promise<Contribution> {
+  const client = await live();
+  if (!client) return emptyContribution;
+  const { data } = await client.rpc("contribution", { p_user: id });
+  return ((data as Contribution[] | null)?.[0] ?? emptyContribution) as Contribution;
+}

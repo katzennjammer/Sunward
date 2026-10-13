@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { InlineScript } from "@/components/InlineScript";
 import { PrefsProvider } from "@/components/PrefsProvider";
+import { TopicsProvider } from "@/components/TopicsProvider";
+import { getTopics } from "@/lib/data";
 import { THEME_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 
@@ -15,7 +17,9 @@ export const metadata: Metadata = {
  * glyph edges measurably differently. The link reproduces the design exactly.
  * Instrument Serif (italic) is for headings, Barlow for everything else.
  */
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Published topics for the menus, search suggestions and pickers (cached for a minute).
+  const topics = (await getTopics()).map(({ slug, title, category, health }) => ({ slug, title, category, health }));
   return (
     // suppressHydrationWarning: THEME_SCRIPT sets data-theme on <html> before React hydrates.
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
@@ -31,7 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
-        <PrefsProvider>{children}</PrefsProvider>
+        <TopicsProvider topics={topics}>
+          <PrefsProvider>{children}</PrefsProvider>
+        </TopicsProvider>
       </body>
     </html>
   );

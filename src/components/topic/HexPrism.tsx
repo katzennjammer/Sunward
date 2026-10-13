@@ -3,8 +3,9 @@
 /* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
 
 import { useEffect, useRef, useState } from "react";
-import type { AnswerStats } from "@/data/topics/answers";
-import type { TopicData } from "@/data/topics/types";
+import Link from "next/link";
+import { key0Regex, markFirst, type AnswerStats } from "@/data/topics/stats";
+import type { Answer, TopicData } from "@/data/topics/types";
 import { ClaimBadge } from "@/components/explore/claims";
 import { accentBtn, fmt, linkBtn, pillBtn, useReducedMotion } from "@/components/explore/panels";
 import { Marked } from "@/lib/marked";
@@ -15,13 +16,15 @@ const sideMark = markStyle(5, 5, true);
 const STEP_DEG = 60; // six faces
 
 /**
- * Hexagonal prism of a topic's six groups. Each face shows the group's
- * featured person, label and size, using the same numbers as the rest of
- * the page. Turn it by dragging, with the arrow keys or the buttons.
+ * Hexagonal prism of a topic's six sides. Each face shows the side, its label,
+ * how many people answered there and its most agreed-with real answer, using
+ * the same numbers as the rest of the page. Turn it by dragging, with the
+ * arrow keys or the buttons.
  */
 export function HexPrism({
   topic,
   stats,
+  top,
   openGroup,
   step,
   setStep,
@@ -29,6 +32,8 @@ export function HexPrism({
 }: {
   topic: TopicData;
   stats: AnswerStats;
+  /** Each side's most agreed-with answer (or null). */
+  top: (Answer | null)[];
   openGroup: (g: number) => void;
   /** Which side faces the viewer (any integer; side = step mod 6). Owned by the page so links can turn it. */
   step: number;
@@ -38,6 +43,7 @@ export function HexPrism({
 }) {
   const groups = topic.groups;
   const N = groups.length;
+  const re = key0Regex(topic);
   const reduced = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const dx0 = useRef(0);
@@ -91,7 +97,7 @@ export function HexPrism({
         tabIndex={0}
         role="group"
         aria-roledescription="hexagonal prism"
-        aria-label={`${N} groups. Drag sideways or use the left and right arrow keys to turn.`}
+        aria-label={`${N} sides. Drag sideways or use the left and right arrow keys to turn.`}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
             e.preventDefault();
@@ -136,6 +142,7 @@ export function HexPrism({
             const front = Math.abs(rel) < STEP_DEG / 2;
             const shade = Math.min(narrow ? 0.94 : 0.85, (1 - Math.cos((rel * Math.PI) / 180)) * (narrow ? 1.9 : 0.6));
             const s = stats.perGroup[i];
+            const best = top[i];
             return (
               <article
                 key={g.name}
@@ -158,57 +165,78 @@ export function HexPrism({
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                  <img
-                    src={g.side.img}
-                    alt=""
-                    draggable={false}
-                    style={{
-                      width: 60,
-                      height: 60,
-                      borderRadius: "50%",
-                      objectFit: "cover",
-                      objectPosition: g.side.pos,
-                      border: "1px solid rgb(255 122 77 / .6)",
-                      flex: "none",
-                    }}
-                  />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
+                  {g.img && (
+                    <img
+                      src={g.img}
+                      alt=""
+                      draggable={false}
                       style={{
-                        fontSize: 13,
-                        fontWeight: 700,
-                        letterSpacing: ".14em",
-                        textTransform: "uppercase",
-                        color: "var(--accent-text)",
+                        width: 56,
+                        height: 56,
+                        borderRadius: "50%",
+                        objectFit: "cover",
+                        objectPosition: g.pos,
+                        border: "1px solid rgb(var(--fg-rgb) / .25)",
+                        flex: "none",
                       }}
-                    >
-                      {g.side.role}
-                    </div>
-                    <div style={{ fontSize: 16, color: "var(--fg3)" }}>{g.side.who}</div>
+                    />
+                  )}
+                  <div style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 8px" }}>
+                    <ClaimBadge kind={g.claim} style={{ fontSize: 11, padding: "3px 9px" }} />
+                    {mine === i && <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--on-accent)", background: "var(--accent)", borderRadius: 999, padding: "3px 9px", whiteSpace: "nowrap" }}>You&apos;re here</span>}
                   </div>
                   <span style={{ fontFamily: SERIF, fontSize: 28, color: "var(--accent-text)" }}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 </div>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 10px", fontSize: 15, color: "var(--fg3)" }}>
-                  <ClaimBadge kind={g.claim} style={{ fontSize: 11, padding: "3px 9px" }} />
-                  {mine === i && <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--on-accent)", background: "var(--accent)", borderRadius: 999, padding: "3px 9px", whiteSpace: "nowrap" }}>You&apos;re here</span>}
-                  <span>
-                    {g.name} · {fmt(s.count)} people · {Math.round(s.pct)}%
-                  </span>
-                </div>
-                <h3 style={{ margin: 0, fontSize: w < 300 ? 21 : 24, lineHeight: 1.25, fontWeight: 700, color: "var(--fg)" }}>
-                  {g.side.head}
+                <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: w < 300 ? 28 : 32, lineHeight: 1.05, letterSpacing: "-.02em", color: "var(--fg)" }}>
+                  {g.name}
                 </h3>
-                <p style={{ margin: 0, fontSize: w < 300 ? 16 : 17, lineHeight: 1.55, color: "var(--fg2)" }}>
-                  <Marked text={g.side.text} markStyle={sideMark} />
-                </p>
+                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, color: "var(--fg2)" }}>{g.summary}</p>
+                <div style={{ paddingTop: 12, borderTop: "1px solid rgb(var(--fg-rgb) / .18)", minHeight: 0, overflow: "hidden" }}>
+                  {best ? (
+                    <>
+                      <p style={{ margin: 0, fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fg3)" }}>
+                        Most agreed with
+                      </p>
+                      <p style={{ margin: "6px 0 0", fontSize: w < 300 ? 18 : 19, lineHeight: 1.3, fontWeight: 600, color: "var(--fg)" }}>
+                        <Marked text={markFirst(best.viewpoint, re)} markStyle={sideMark} />
+                      </p>
+                      <p
+                        style={{
+                          margin: "6px 0 0",
+                          fontSize: 15,
+                          lineHeight: 1.5,
+                          color: "var(--fg2)",
+                          display: "-webkit-box",
+                          WebkitLineClamp: w < 300 ? 4 : 5,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                        }}
+                      >
+                        <Marked text={markFirst(best.explanation, re)} markStyle={sideMark} />
+                      </p>
+                      <p style={{ margin: "8px 0 0", fontSize: 14, color: "var(--fg3)" }}>
+                        {best.name}
+                        {best.role ? ` · ${best.role}` : ""} · {fmt(best.agree)} agree
+                      </p>
+                    </>
+                  ) : (
+                    <p style={{ margin: 0, fontSize: 16, color: "var(--fg2)" }}>
+                      No one has answered on this side yet.{" "}
+                      <Link href={`/share?t=${topic.slug}&side=${i}`} style={{ fontWeight: 700 }}>
+                        Be the first →
+                      </Link>
+                    </p>
+                  )}
+                </div>
                 <div
                   style={{
                     marginTop: "auto",
                     display: "flex",
                     flexWrap: "wrap",
                     justifyContent: "space-between",
+                    alignItems: "center",
                     gap: 8,
                     fontSize: 15,
                     color: "var(--fg3)",
@@ -216,17 +244,19 @@ export function HexPrism({
                     borderTop: "1px solid rgb(var(--fg-rgb) / .18)",
                   }}
                 >
-                  <span>Source: {g.side.source}</span>
-                  <span>{fmt(s.sideAgree)} people agree</span>
+                  <span>
+                    {fmt(s.count)} {s.count === 1 ? "answer" : "answers"}
+                    {stats.enough ? ` · ${Math.round(s.pct)}%` : ""}
+                  </span>
+                  <button type="button" onClick={() => openGroup(i)} style={linkBtn}>
+                    {s.count ? `Read ${s.count === 1 ? "it" : `all ${fmt(s.count)}`} →` : "About this side →"}
+                  </button>
                 </div>
-                <button type="button" onClick={() => openGroup(i)} style={{ ...linkBtn, alignSelf: "flex-start" }}>
-                  Read all {fmt(s.count)} answers →
-                </button>
                 <div
                   style={{
                     position: "absolute",
                     inset: 0,
-                    background: "#0d1510",
+                    background: "#000",
                     opacity: shade,
                     pointerEvents: "none",
                     transition: dragging || reduced ? "none" : "opacity .8s",

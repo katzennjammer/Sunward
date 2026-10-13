@@ -1,11 +1,10 @@
 /**
  * Topic search for the /search page. Scores each topic by how many of the
- * query's words appear in its title, category, hard truth, group names and
- * keywords, and remembers which group matched so results can say why.
- * Server-only (reads every topic's content).
+ * query's words appear in its title, category, hard truth, side names and
+ * key words, and remembers which side matched so results can say why.
  */
-import { TOPIC_DATA } from "./index";
-import { plain } from "./answers";
+import { plain } from "./stats";
+import type { TopicData } from "./types";
 
 export type SearchHit = { slug: string; score: number; group: number | null };
 
@@ -20,12 +19,12 @@ const words = (q: string) =>
 /** Very small stemmer so "sleeping" finds "sleep" and "friends" finds "friend". */
 const stem = (w: string) => w.replace(/(ing|ers|er|es|s)$/, "");
 
-export function searchTopics(query: string): SearchHit[] {
+export function searchTopics(topics: TopicData[], query: string): SearchHit[] {
   const qs = words(query).map(stem).filter((w) => w.length > 1);
   if (!qs.length) return [];
   const has = (text: string, w: string) => text.toLowerCase().includes(w);
   const hits: SearchHit[] = [];
-  for (const t of Object.values(TOPIC_DATA)) {
+  for (const t of topics) {
     let score = 0;
     let bestGroup: number | null = null;
     let bestGroupScore = 0;

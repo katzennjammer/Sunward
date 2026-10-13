@@ -4,10 +4,11 @@ import { CreateTopicPrompt } from "@/components/CreateTopic";
 import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
+import { RecordSearch } from "@/components/RecordSearch";
 import { TopicListRow } from "@/components/TopicListRow";
-import { TOPIC_DATA } from "@/data/topics";
 import { searchTopics } from "@/data/topics/search";
-import { getTopicList } from "@/data/topics/summary";
+import { getTopicStats, getTopics } from "@/lib/data";
+import { toListItem } from "@/data/topics/list";
 import { eyebrow, sectionH2, tilde } from "@/lib/styles";
 
 export const metadata: Metadata = { title: "Search · Sunward", robots: { index: false } };
@@ -16,12 +17,14 @@ export const metadata: Metadata = { title: "Search · Sunward", robots: { index:
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw ?? "").trim().slice(0, 200);
-  const list = getTopicList();
-  const hits = q ? searchTopics(q) : [];
+  const [topics, stats] = q ? await Promise.all([getTopics(), getTopicStats()]) : [[], {}];
+  const bySlug = new Map(topics.map((t) => [t.slug, t]));
+  const hits = q ? searchTopics(topics, q) : [];
 
   return (
     <PageShell>
       <SiteHeader navBase="/" shareHref="/share" search={false} />
+      {q && <RecordSearch query={q} topicSlug={hits[0]?.slug ?? null} />}
       <section aria-labelledby="search-title" style={{ padding: "64px 0 100px" }}>
         <p style={{ ...eyebrow, margin: "0 0 16px" }}>Search</p>
         <h1 id="search-title" style={{ ...sectionH2, overflowWrap: "anywhere" }}>
@@ -94,14 +97,17 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
         {hits.length > 0 && (
           <ol style={{ listStyle: "none", margin: "28px 0 0", padding: 0 }}>
-            {hits.map((h, i) => (
-              <TopicListRow
-                key={h.slug}
-                topic={list[h.slug]}
-                index={i}
-                match={h.group !== null ? { group: h.group, name: TOPIC_DATA[h.slug].groups[h.group].name } : undefined}
-              />
-            ))}
+            {hits.map((h, i) => {
+              const t = bySlug.get(h.slug)!;
+              return (
+                <TopicListRow
+                  key={h.slug}
+                  topic={toListItem(t, stats[h.slug])}
+                  index={i}
+                  match={h.group !== null ? { group: h.group, name: t.groups[h.group].name } : undefined}
+                />
+              );
+            })}
           </ol>
         )}
       </section>

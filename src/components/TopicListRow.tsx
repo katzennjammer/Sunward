@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ClaimBadge } from "@/components/explore/claims";
 import { topicHref } from "@/data/content";
-import { topicStatLine, type TopicListItem } from "@/data/topics/summary";
+import { topicStatLine, type TopicListItem } from "@/data/topics/list";
 import { HEADER_SERIF } from "@/lib/styles";
 
 /** One topic in a list (All topics page, search results). */
@@ -30,14 +30,14 @@ export function TopicListRow({
             {topic.hardTruth}
           </p>
           <p style={{ margin: "8px 0 0", fontSize: 16, color: "var(--fg3)" }}>
-            {topic.category} · {topicStatLine(topic)} · {topic.groups} groups
+            {topic.category} · {topicStatLine(topic)} · {topic.groups} sides
           </p>
           {match && (
             <Link
               href={`${topicHref(topic.slug)}?group=${match.group}#sides-title`}
               style={{ display: "inline-block", marginTop: 10, fontSize: 16, fontWeight: 700 }}
             >
-              {`Matches the group “${match.name}” →`}
+              {`Matches the side “${match.name}” →`}
             </Link>
           )}
         </div>

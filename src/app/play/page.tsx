@@ -3,33 +3,40 @@ import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { GuessGame, type GameTopic } from "@/components/play/GuessGame";
-import { TOPIC_DATA } from "@/data/topics";
-import { answerStats, generateAnswers, plain } from "@/data/topics/answers";
-import { DEFAULT_COUNT } from "@/data/topics/types";
+import { toListItem } from "@/data/topics/list";
+import { plain } from "@/data/topics/stats";
+import { getTopicStats, getTopics } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Guess the hard truth · Sunward",
   description: "A daily game: guess how many people agree with today's hard truth.",
 };
 
-/** Daily game. The topic data is computed here (same numbers as the topic pages) and the game runs in the browser. */
-export default function PlayPage() {
-  const topics: GameTopic[] = Object.values(TOPIC_DATA).map((t) => {
-    const s = answerStats(t, generateAnswers(t, DEFAULT_COUNT));
-    return {
+/** Daily game, from topics with enough real answers to measure. The game itself runs in the browser. */
+export default async function PlayPage() {
+  const [topics, stats] = await Promise.all([getTopics(), getTopicStats()]);
+  const items = topics.map((t) => ({ t, item: toListItem(t, stats[t.slug]) }));
+  const ready: GameTopic[] = items
+    .filter(({ item }) => item.enough)
+    .map(({ t, item }) => ({
       slug: t.slug,
       title: t.title,
       hardTruth: plain(t.hardTruth.text),
       key0: t.key0.word,
-      agreePct: s.agreePct,
-      total: s.total,
-      groups: t.groups.map((g, i) => ({ name: g.name, pct: Math.round(s.perGroup[i].pct), claim: g.claim })),
-    };
-  });
+      agreePct: item.agreePct ?? 0,
+      total: item.answers,
+      groups: t.groups.map((g, i) => ({ name: g.name, pct: Math.round((item.perSide[i] / item.answers) * 100), claim: g.claim })),
+    }));
+  const soon = items
+    .filter(({ item }) => !item.enough)
+    .sort((a, b) => b.item.answers - a.item.answers)
+    .slice(0, 3)
+    .map(({ item }) => ({ slug: item.slug, title: item.title, answers: item.answers }));
+
   return (
     <PageShell>
       <SiteHeader navBase="/" shareHref="/share" />
-      <GuessGame topics={topics} />
+      <GuessGame topics={ready} soon={soon} />
       <CompactFooter />
     </PageShell>
   );

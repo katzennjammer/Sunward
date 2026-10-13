@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import type { AnswerStats } from "@/data/topics/answers";
-import type { TopicData } from "@/data/topics/types";
+import Link from "next/link";
+import { closestGroup, type AnswerStats } from "@/data/topics/stats";
+import { MIN_ANSWERS, type TopicData } from "@/data/topics/types";
 import { ClaimBadge } from "@/components/explore/claims";
 import { accentBtn, fmt, linkBtn, pillBtn } from "@/components/explore/panels";
 import { HEADER_SERIF, eyebrow } from "@/lib/styles";
@@ -25,31 +26,6 @@ export function parseStand(raw: string | null, groups: number): Stand | null {
 
 export const standKey = (slug: string) => `sunward-stand-${slug}`;
 
-const STOP = new Set(["i", "a", "an", "the", "to", "and", "or", "of", "it", "is", "my", "me", "you", "your", "in", "on", "for", "do", "be", "that", "this", "with", "just", "so", "but", "not", "are", "at", "as"]);
-const words = (s: string) =>
-  s
-    .toLowerCase()
-    .split(/[^a-z0-9']+/)
-    .filter((w) => w.length > 2 && !STOP.has(w))
-    .map((w) => w.replace(/(ing|ed|es|s)$/, ""));
-
-/** Closest group to free text, by shared words with the group's name, keywords, summary and answers. */
-function closestGroup(topic: TopicData, text: string): number {
-  const q = new Set(words(text));
-  if (!q.size) return -1;
-  let best = -1;
-  let bestScore = 0;
-  topic.groups.forEach((g, i) => {
-    const bag = words([g.name, g.keywords.join(" "), g.summary, ...g.says, ...g.why].join(" "));
-    const score = bag.reduce((n, w) => n + (q.has(w) ? 1 : 0), 0) + words(g.name + " " + g.keywords.join(" ")).filter((w) => q.has(w)).length * 3;
-    if (score > bestScore) {
-      bestScore = score;
-      best = i;
-    }
-  });
-  return best;
-}
-
 const optionBtn = (on: boolean): CSSProperties => ({
   display: "grid",
   gap: 2,
@@ -68,17 +44,20 @@ const optionBtn = (on: boolean): CSSProperties => ({
  * "Where do you stand?": the visitor picks the group closest to their own view
  * (or describes it and we find the closest group), says whether the key 0 idea
  * matters to them, then sees where they land among everyone's answers.
- * Kept on this device only until there are accounts.
+ * Kept on this device, and privately in the account when signed in.
  */
 export function WhereYouStand({
   topic,
   stats,
   onSeeSide,
+  myAnswerGroup = null,
 }: {
   topic: TopicData;
   stats: AnswerStats;
   /** Show the visitor's group in the views below. */
   onSeeSide: (g: number) => void;
+  /** The side of the visitor's own shared answer on this topic, if any. */
+  myAnswerGroup?: number | null;
 }) {
   const [raw, setRaw] = useStored(standKey(topic.slug));
   const stand = parseStand(raw, topic.groups.length);
@@ -133,11 +112,24 @@ export function WhereYouStand({
     const s = stats.perGroup[stand.g];
     const pct = Math.round(s.pct);
     const biggest = stats.perGroup.reduce((bi, x, i, arr) => (x.count > arr[bi].count ? i : bi), 0);
+    // People on the same side, not counting the visitor's own answer.
+    const others = s.count - (myAnswerGroup === stand.g ? 1 : 0);
+    const answered = myAnswerGroup !== null;
     return (
       <section aria-labelledby="stand-title" style={card}>
         <p style={{ ...eyebrow, fontSize: 13, margin: "0 0 8px", color: "var(--accent-text)" }}>Where you stand</p>
         <h2 id="stand-title" style={{ margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(28px,3.4vw,42px)", lineHeight: 1.1 }}>
-          You stand with <span style={{ color: "var(--accent-text)" }}>{pct}%</span> of people
+          {stats.enough ? (
+            <>
+              You stand with <span style={{ color: "var(--accent-text)" }}>{pct}%</span> of people
+            </>
+          ) : others > 0 ? (
+            <>
+              You stand with <span style={{ color: "var(--accent-text)" }}>{fmt(others)}</span> {others === 1 ? "person" : "people"} so far
+            </>
+          ) : (
+            "You're the first on this side"
+          )}
         </h2>
         <p style={{ margin: "12px 0 0", fontSize: 18, color: "var(--fg2)", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 10px" }}>
           <strong style={{ color: "var(--fg)" }}>{g.name}</strong>
@@ -147,12 +139,16 @@ export function WhereYouStand({
           </span>
         </p>
         <ul style={{ margin: "14px 0 0", paddingLeft: 20, fontSize: 17, color: "var(--fg2)", display: "grid", gap: 6 }}>
-          <li>
-            {biggest === stand.g
-              ? "Yours is the biggest group."
-              : `The biggest group is “${topic.groups[biggest].name}” (${Math.round(stats.perGroup[biggest].pct)}%).${pct < 15 ? " Yours is a less common view." : ""}`}
-          </li>
-          {stand.key0 !== null && (
+          {stats.enough ? (
+            <li>
+              {biggest === stand.g
+                ? "Yours is the biggest side."
+                : `The biggest side is “${topic.groups[biggest].name}” (${Math.round(stats.perGroup[biggest].pct)}%).${pct < 15 ? " Yours is a less common view." : ""}`}
+            </li>
+          ) : (
+            <li>{`Once ${MIN_ANSWERS} people have answered, you'll see how your side compares. Add your answer to help get there.`}</li>
+          )}
+          {stand.key0 !== null && stats.enough && (
             <li>
               {stand.key0
                 ? `Like ${stats.agreePct}% of people, you say ${topic.key0.idea} matters: you're on the hard-truth side.`
@@ -164,6 +160,11 @@ export function WhereYouStand({
           <button type="button" className="hv-accent-bg" style={accentBtn} onClick={() => onSeeSide(stand.g)}>
             See your side →
           </button>
+          {!answered && (
+            <Link href={`/share?t=${topic.slug}&side=${stand.g}`} style={{ fontWeight: 700, fontSize: 17 }}>
+              Add your answer
+            </Link>
+          )}
           <button
             type="button"
             style={linkBtn}
@@ -188,7 +189,7 @@ export function WhereYouStand({
         Where do you stand?
       </h2>
       <p style={{ margin: "10px 0 0", fontSize: 17, color: "var(--fg2)" }}>
-        Pick the answer closest to yours, then see how many people agree with you.
+        Pick the side closest to yours, then see how many people stand with you.
       </p>
 
       <ul role="radiogroup" aria-label="Closest answer" style={{ listStyle: "none", margin: "18px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 8 }}>

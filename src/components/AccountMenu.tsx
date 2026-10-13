@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePrefs, type User } from "./PrefsProvider";
+import { useIsAdmin } from "@/lib/me";
 
 const menuItem: React.CSSProperties = {
   display: "block",
@@ -22,6 +23,7 @@ const menuItem: React.CSSProperties = {
 export function AccountMenu({ user }: { user: User }) {
   const { signOut } = usePrefs();
   const [open, setOpen] = useState(false);
+  const admin = useIsAdmin(user.id);
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
   const initials = user.name
@@ -97,6 +99,14 @@ export function AccountMenu({ user }: { user: User }) {
           <Link href="/account" onClick={() => setOpen(false)} className="sw-drawer-link" style={menuItem}>
             Your account
           </Link>
+          <Link href={`/people/${user.id}`} onClick={() => setOpen(false)} className="sw-drawer-link" style={menuItem}>
+            Your public profile
+          </Link>
+          {admin && (
+            <Link href="/admin" onClick={() => setOpen(false)} className="sw-drawer-link" style={menuItem}>
+              Admin
+            </Link>
+          )}
           <button
             type="button"
             className="sw-drawer-link"

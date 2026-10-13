@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { AnswerStats } from "@/data/topics/answers";
+import { key0Regex, key1Regex, markFirst, type AnswerStats } from "@/data/topics/stats";
 import type { Answer, TopicData } from "@/data/topics/types";
 import { fmt } from "@/components/explore/panels";
 import { Marked } from "@/lib/marked";
@@ -95,15 +95,16 @@ function buildClouds(answers: Answer[], groups: number, w: number, h: number, co
 }
 
 /**
- * Brain Form: key 0 in the centre, the six groups around it, and between
- * them a cloud with one dot per answer, so the crowd behind each side is
- * visible at 100, 1,000 or 10,000 answers. Hover a dot to read it, click to
- * open it.
+ * Brain Form: the hard truth's key word in the centre, the six sides around
+ * it, and between them a cloud with one dot per real answer, so the crowd
+ * behind each side is visible at any size. Hover a dot to read it, click to
+ * open it. Each side's card opens to its most agreed-with answer.
  */
 export function BrainForm({
   topic,
   answers,
   stats,
+  top,
   openGroup,
   pickAnswer,
   mine = null,
@@ -111,6 +112,8 @@ export function BrainForm({
   topic: TopicData;
   answers: Answer[];
   stats: AnswerStats;
+  /** Each side's most agreed-with answer (or null). */
+  top: (Answer | null)[];
   openGroup: (g: number) => void;
   pickAnswer: (i: number) => void;
   /** The visitor's own group from "Where do you stand?", marked "You". */
@@ -182,7 +185,10 @@ export function BrainForm({
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
 
-  const k1 = groups.flatMap((g, i) => (g.side.k1 ? [i] : []));
+  // Sides whose answers share the second key word are linked around the ring.
+  const k1re = key1Regex(topic);
+  const k1 = groups.flatMap((_, i) => (answers.some((a) => a.group === i && k1re.test(a.text)) ? [i] : []));
+  const re = key0Regex(topic);
   const k1Links = k1.length > 1 ? k1.map((a, i) => [a, k1[(i + 1) % k1.length]] as const) : [];
   const hovered = hover ? answers[hover.i] : null;
   // Narrow screens use smaller cards so the six don't overlap (an opened card still shows everything).
@@ -200,7 +206,7 @@ export function BrainForm({
       <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 24px", fontSize: 15, color: "var(--fg3)", padding: "4px 8px 0" }}>
         <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ width: 10, height: 10, borderRadius: "50%", background: "var(--accent)" }} />
-          {`Mentions key 0 “${topic.key0.word}”`}
+          {`Mentions the hard truth “${topic.key0.word}”`}
         </span>
         <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ width: 10, height: 10, borderRadius: "50%", background: "rgb(var(--fg-rgb) / .42)" }} />
@@ -306,12 +312,12 @@ export function BrainForm({
             pointerEvents: "none",
           }}
         >
-          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".16em" }}>KEY 0</span>
+          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: ".16em" }}>HARD TRUTH</span>
           <span style={{ fontFamily: SERIF, fontSize: (topic.key0.word.length > 10 ? 22 : 32) - (compact ? 3 : 0), lineHeight: 1.05, padding: "0 14px" }}>
             {topic.key0.word}
           </span>
           <span style={{ fontSize: 13 }}>
-            {stats.key0Sides} of {groups.length} sides · {stats.agreePct}%
+            {stats.enough ? `${stats.key0Sides} of ${groups.length} sides · ${stats.agreePct}%` : `${fmt(stats.key0)} ${stats.key0 === 1 ? "answer says" : "answers say"} it`}
           </span>
         </div>
         {groups.map((g, i) => {
@@ -319,7 +325,7 @@ export function BrainForm({
           const box = cardBox(compact);
           const mx = isOpen ? openW / 2 + 4 : box.mx;
           const my = isOpen ? (compact ? 170 : 190) : box.my;
-          const v = g.side;
+          const best = top[i];
           return (
             <div
               key={g.name}
@@ -359,22 +365,25 @@ export function BrainForm({
                 }}
               >
                 <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <img
-                    src={v.img}
-                    alt=""
-                    style={{ width: compact ? 32 : 48, height: compact ? 32 : 48, borderRadius: "50%", objectFit: "cover", objectPosition: v.pos, flex: "none" }}
-                  />
+                  {g.img && (
+                    <img
+                      src={g.img}
+                      alt=""
+                      style={{ width: compact ? 32 : 44, height: compact ? 32 : 44, borderRadius: "50%", objectFit: "cover", objectPosition: g.pos, flex: "none" }}
+                    />
+                  )}
                   <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-                    <span style={{ fontSize: compact ? 10 : 13, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--accent-text)" }}>
-                      {v.role}
+                    <span style={{ fontSize: compact ? 10 : 12, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--accent-text)" }}>
+                      Side {i + 1}
                       {mine === i && <span style={{ marginLeft: 6, color: "var(--on-accent)", background: "var(--accent)", borderRadius: 999, padding: "1px 6px" }}>You</span>}
                     </span>
-                    <span style={{ fontSize: compact ? 13 : 16, lineHeight: 1.25 }}>{v.short}</span>
+                    <span style={{ fontSize: compact ? 13 : 16, lineHeight: 1.25 }}>{g.name}</span>
                   </span>
                 </span>
                 <span style={{ fontSize: 14, color: "var(--fg3)", display: compact && !isOpen ? "none" : undefined }}>
-                  {fmt(stats.perGroup[i].count)} people · {Math.round(stats.perGroup[i].pct)}% ·{" "}
-                  {Math.round((stats.perGroup[i].key0 / Math.max(1, stats.perGroup[i].count)) * 100)}% say key 0
+                  {fmt(stats.perGroup[i].count)} {stats.perGroup[i].count === 1 ? "answer" : "answers"}
+                  {stats.enough ? ` · ${Math.round(stats.perGroup[i].pct)}%` : ""}
+                  {stats.perGroup[i].count ? ` · ${Math.round((stats.perGroup[i].key0 / stats.perGroup[i].count) * 100)}% say it` : ""}
                 </span>
                 {isOpen && (
                   <span
@@ -386,13 +395,22 @@ export function BrainForm({
                       borderTop: "1px solid rgb(var(--fg-rgb) / .18)",
                     }}
                   >
-                    <span style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.3 }}>{v.head}</span>
-                    <span style={{ fontSize: 17, lineHeight: 1.5, color: "var(--fg2)" }}>
-                      <Marked text={v.text} markStyle={sideMark} />
-                    </span>
-                    <span style={{ fontSize: 14, color: "var(--fg3)" }}>
-                      {v.who} · {fmt(stats.perGroup[i].sideAgree)} people agree
-                    </span>
+                    {best ? (
+                      <>
+                        <span style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.3 }}>
+                          <Marked text={markFirst(best.viewpoint, re)} markStyle={sideMark} />
+                        </span>
+                        <span style={{ fontSize: 17, lineHeight: 1.5, color: "var(--fg2)" }}>
+                          <Marked text={markFirst(best.explanation, re)} markStyle={sideMark} />
+                        </span>
+                        <span style={{ fontSize: 14, color: "var(--fg3)" }}>
+                          {best.name}
+                          {best.role ? ` · ${best.role}` : ""} · {fmt(best.agree)} agree
+                        </span>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: 16, lineHeight: 1.5, color: "var(--fg2)" }}>{g.summary}</span>
+                    )}
                   </span>
                 )}
               </button>
@@ -419,9 +437,10 @@ export function BrainForm({
             }}
           >
             <span style={{ display: "block", fontWeight: 700, fontSize: 12, letterSpacing: ".1em", color: "var(--inv-muted)" }}>
-              {hovered.name.toUpperCase()} · {hovered.role.toUpperCase()}, {hovered.age} · {groups[hovered.group].name.toUpperCase()}
+              {hovered.name.toUpperCase()}
+              {hovered.role ? ` · ${hovered.role.toUpperCase()}` : ""} · {groups[hovered.group].name.toUpperCase()}
             </span>
-            {hovered.text}
+            <strong>{hovered.viewpoint}</strong> {hovered.explanation}
           </div>
         )}
       </div>

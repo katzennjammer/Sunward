@@ -1,7 +1,8 @@
 # Connecting Sunward to Supabase (accounts + database)
 
-Until these steps are done, Sunward runs exactly as before: test data, and
-"Sign in" explains that accounts aren't switched on yet. About 15 minutes.
+Until these steps are done, Sunward shows its 11 starting topics with no
+answers, and "Sign in" explains that accounts aren't switched on yet.
+About 15 minutes.
 
 ## 1. Create the project
 1. Go to <https://supabase.com>, sign up (free), and click **New project**.
@@ -10,15 +11,41 @@ Until these steps are done, Sunward runs exactly as before: test data, and
    Sunward doesn't need it).
 
 ## 2. Create the tables
-1. In the project, open **SQL Editor → New query**.
-2. Paste the whole file `supabase/migrations/20261003000000_init.sql` and click **Run**.
-   You should see "Success. No rows returned".
+In the project, open **SQL Editor → New query** and run these three files,
+in this order (paste the whole file, click **Run**, wait for "Success"):
 
-This creates `profiles`, `answers`, `agrees`, `stands`, `topic_follows`,
-`follows` and `saved_sources`, with row level security: answers and names
-are public, everything else is private to each person, and the database
-itself enforces **one answer per person per topic** and **one agree per
-person per answer**. Emails are never public.
+1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
+2. `supabase/migrations/20261013000000_real_data.sql`: topics, notifications,
+   search history, asked questions, reports, and the numbers for the feed.
+3. `supabase/seed/topics.sql`: the 11 starting topics.
+
+**Already ran step 1 before?** Run only files 2 and 3. Both are safe to run on a
+database that already has answers; they keep everything.
+
+Row level security does the protecting: answers and first names are public;
+search history, notifications and follows are private to each person; only
+admins can publish topics or hide answers. The database itself enforces
+**one answer per person per topic**, **one agree per person per answer**, no
+agreeing with your own answer, and at most 5 asked questions a day per person.
+Emails are never public.
+
+## 2b. Make yourself an admin
+Sign up on the site first (step 7), then in **SQL Editor** run (with your email):
+
+```sql
+update public.profiles set is_admin = true
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+Sign in again and **Admin** appears in your account menu (or go to `/admin`). There you:
+- **Asked questions:** turn a question into a topic (the asker gets a
+  notification and follows it), or decline it.
+- **Topics:** edit the question, sides and hard truth, or add a topic. Changing a
+  published hard truth notifies everyone who follows or answered the topic.
+  The starting topics' sides and hard truths are a first draft: please review them.
+- **Reports:** hide a reported answer, or keep it.
+
+Topic lists refresh within a minute of an edit; a topic's own page updates at once.
 
 ## 3. Copy the two keys into the app
 In **Project Settings → API** (or **Connect**), copy:
@@ -69,10 +96,16 @@ testing. Before launch, add your own SMTP (e.g. Resend) under
 ## What's stored where
 | Table | Who can read | Who can write |
 |---|---|---|
-| `profiles` (first name, role) | everyone | the person |
-| `answers` | everyone | the person (one per topic) |
-| `agrees` | everyone (counts) | the person (one per answer) |
+| `profiles` (first name, role) | everyone | the person (admins are set in SQL only) |
+| `topics`, `topic_updates` | everyone (published ones) | admins |
+| `answers` | everyone (unless hidden) | the person (one per topic) |
+| `agrees` | everyone (counts) | the person (one per answer, not their own) |
+| `notifications` | only the person | the database (the person marks them read) |
+| `search_history` (latest 50) | only the person | only the person |
+| `topic_requests` (asked questions) | the person and admins | the person asks; admins decide |
+| `reports` | the person and admins | the person reports; admins resolve |
 | `stands`, `topic_follows`, `follows`, `saved_sources` | only the person | only the person |
 
-Follows of the generated **test people** stay on the device (they aren't
-real accounts).
+A topic shows its agreement numbers once it has 30 answers; until then it
+shows progress toward 30 and calls its hard truth a draft. The daily game uses
+only topics with 30 or more answers.

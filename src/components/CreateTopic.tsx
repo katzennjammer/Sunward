@@ -1,10 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { createPortal } from "react-dom";
+import { topicHref } from "@/data/content";
+import { getSupabase } from "@/lib/supabase/client";
 import { SERIF } from "@/lib/styles";
+import { usePrefs } from "./PrefsProvider";
+import { useTopics } from "./TopicsProvider";
 
-type CreatedTopic = { question: string; description: string };
+type Asked = { question: string; description: string };
 
 const fieldLabel: CSSProperties = { display: "flex", flexDirection: "column", gap: 8, fontSize: 18 };
 const fieldInput: CSSProperties = {
@@ -36,7 +41,7 @@ const ghostBtn: CSSProperties = {
   padding: "14px 24px",
 };
 
-/** The "Not what you meant? Create your own topic." line; the caller owns the dialog. */
+/** The "Not what you meant? Ask it as a question." line; the caller owns the dialog. */
 export function CreateTopicLink({
   onOpen,
   tone = "light",
@@ -48,7 +53,7 @@ export function CreateTopicLink({
   style?: CSSProperties;
 }) {
   return (
-    <span style={{ fontSize: 17, color: tone === "light" ? "#3d4138" : "var(--fg3)", ...style }}>
+    <span style={{ fontSize: 17, color: tone === "light" ? "var(--fg2)" : "var(--fg3)", ...style }}>
       Not what you meant?{" "}
       <button
         type="button"
@@ -58,7 +63,7 @@ export function CreateTopicLink({
         style={{
           font: "inherit",
           fontWeight: 700,
-          color: tone === "light" ? "#b23d12" : "var(--accent-text)",
+          color: "var(--accent-text)",
           background: "none",
           border: 0,
           padding: 0,
@@ -67,17 +72,13 @@ export function CreateTopicLink({
           textUnderlineOffset: 3,
         }}
       >
-        Create your own topic.
+        Ask it as a question.
       </button>
     </span>
   );
 }
 
-/**
- * Link plus dialog in one, for places that don't need to control the dialog.
- * There is no database yet: created topics live in component state and are
- * gone on reload.
- */
+/** Link plus dialog in one, for places that don't need to control the dialog. */
 export function CreateTopicPrompt({
   query = "",
   tone = "dark",
@@ -88,33 +89,44 @@ export function CreateTopicPrompt({
   style?: CSSProperties;
 }) {
   const [open, setOpen] = useState(false);
-  const created = useCreatedTopics();
   return (
     <>
       <CreateTopicLink tone={tone} style={style} onOpen={() => setOpen(true)} />
-      {open && <CreateTopicDialog query={query} created={created} onClose={() => setOpen(false)} />}
+      {open && <CreateTopicDialog query={query} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-/** Topics created during this visit (local state only, no database yet). */
-export function useCreatedTopics() {
-  const [list, setList] = useState<CreatedTopic[]>([]);
-  return { list, add: (t: CreatedTopic) => setList((l) => [...l, t]) };
-}
-export type CreatedTopics = ReturnType<typeof useCreatedTopics>;
-
-/** The form dialog, rendered into <body> so it never ends up inside another form. */
-export function CreateTopicDialog(props: { query: string; created: CreatedTopics; onClose: () => void }) {
+/**
+ * "Ask a question": a signed-in person asks for a new topic. It's saved as a
+ * request; the Sunward team researches the sides and publishes it, and the
+ * person is notified (and follows it) when it's live. Rendered into <body>
+ * so it never ends up inside another form.
+ */
+export function CreateTopicDialog(props: { query: string; onClose: () => void }) {
   return createPortal(<DialogBody {...props} />, document.body);
 }
 
-function DialogBody({ query, created, onClose }: { query: string; created: CreatedTopics; onClose: () => void }) {
+const words = (s: string) =>
+  s
+    .toLowerCase()
+    .split(/[^a-z0-9']+/)
+    .filter((w) => w.length > 3 && !["what", "does", "with", "should", "about", "from", "have", "your"].includes(w));
+
+function DialogBody({ query, onClose }: { query: string; onClose: () => void }) {
   const id = useId();
+  const { user, accounts, openSignin } = usePrefs();
+  const topics = useTopics();
   const [question, setQuestion] = useState(query.trim());
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
-  const [done, setDone] = useState<CreatedTopic | null>(null);
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState<Asked | null>(null);
+  // Topics that already cover the question, so people can go straight there.
+  const qw = new Set(words(question));
+  const similar = qw.size
+    ? topics.filter((t) => words(t.title).filter((w) => qw.has(w) || qw.has(w.replace(/s$/, ""))).length > 0).slice(0, 3)
+    : [];
   const boxRef = useRef<HTMLDivElement>(null);
   const firstRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
@@ -151,6 +163,20 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  const send = async (t: Asked) => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    setSending(true);
+    const { error: err } = await supabase.from("topic_requests").insert({ title: t.question.slice(0, 160), details: t.description || null });
+    setSending(false);
+    if (err) {
+      // Row-level security refuses a 6th question in a day.
+      setError(err.code === "42501" ? "You've asked 5 questions today. Please try again tomorrow." : "Couldn't send your question. Please try again.");
+      return;
+    }
+    setDone(t);
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const q = question.trim();
@@ -159,8 +185,24 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
       return;
     }
     const t = { question: q.endsWith("?") ? q : `${q}?`, description: description.trim() };
-    created.add(t);
-    setDone(t);
+    if (!accounts) {
+      setDone(t);
+      return;
+    }
+    if (!user) {
+      openSignin({
+        title: "One last step",
+        cta: "Sign in and ask",
+        intro: (
+          <p style={{ margin: "16px 0 0", fontSize: 18, color: "var(--fg2)" }}>
+            Sign in to ask, so we can tell you when every side of your question is ready.
+          </p>
+        ),
+        onSignedIn: () => void send(t),
+      });
+      return;
+    }
+    void send(t);
   };
 
   return (
@@ -170,7 +212,7 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
         position: "fixed",
         inset: 0,
         zIndex: 60,
-        background: "rgba(10,16,12,.72)",
+        background: "rgba(0,0,0,.72)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -188,9 +230,11 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
           width: "100%",
           maxWidth: 520,
           margin: "auto",
-          background: "var(--surface)",
+          background: "var(--glass-panel)",
+          WebkitBackdropFilter: "blur(30px)",
+          backdropFilter: "blur(30px)",
           color: "var(--fg)",
-          border: "1px solid rgb(var(--fg-rgb) / .25)",
+          border: "1px solid rgb(var(--fg-rgb) / .18)",
           borderRadius: 28,
           padding: "clamp(24px,5vw,40px) clamp(18px,5vw,36px)",
           boxShadow: "0 30px 80px rgba(0,0,0,.5)",
@@ -211,7 +255,7 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
               outline: "none",
             }}
           >
-            {done ? "Topic created" : "Create your own topic"} <span style={{ fontStyle: "italic" }}>~</span>
+            {done ? "Question sent" : "Ask a question"} <span style={{ fontStyle: "italic" }}>~</span>
           </h2>
           <button
             type="button"
@@ -239,9 +283,10 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
           <div role="status">
             <p style={{ margin: "22px 0 0", fontSize: 22, lineHeight: 1.35 }}>“{done.question}”</p>
             {done.description && <p style={{ margin: "10px 0 0", fontSize: 17, color: "var(--fg2)" }}>{done.description}</p>}
-            <p style={{ margin: "18px 0 0", fontSize: 16, color: "var(--fg3)" }}>
-              Thanks! Your topic is saved on this page only for now, because there is no database yet. It will be
-              gone when you reload. {created.list.length > 0 ? `Topics you created this visit: ${created.list.length}.` : ""}
+            <p style={{ margin: "18px 0 0", fontSize: 16, color: "var(--fg2)" }}>
+              {accounts
+                ? "Thanks! We'll gather every side of your question from people and sources. When it's live you'll get a notification, and you'll follow it automatically."
+                : "Thanks! Accounts aren't connected yet, so this was a preview and your question wasn't saved."}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 24 }}>
               <button type="button" onClick={onClose} className="hv-accent-bg" style={primaryBtn}>
@@ -257,7 +302,7 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
                 className="hv-outline"
                 style={ghostBtn}
               >
-                Create another
+                Ask another
               </button>
             </div>
           </div>
@@ -287,20 +332,39 @@ function DialogBody({ query, created, onClose }: { query: string; created: Creat
             )}
             <label style={fieldLabel}>
               <span>
-                Description <span style={{ color: "var(--fg3)" }}>(optional)</span>
+                Details <span style={{ color: "var(--fg3)" }}>(optional)</span>
               </span>
               <textarea
                 value={description}
                 maxLength={500}
                 rows={3}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Add a little context, if you like."
+                placeholder="Add a little context, if you like (what you've tried, why you ask)."
                 style={{ ...fieldInput, resize: "vertical" }}
               />
             </label>
-            <button type="submit" className="hv-accent-bg" style={{ ...primaryBtn, alignSelf: "flex-start" }}>
-              Create topic →
-            </button>
+            {similar.length > 0 && (
+              <div style={{ fontSize: 16, color: "var(--fg2)" }}>
+                <p style={{ margin: 0 }}>Already asked:</p>
+                <ul style={{ margin: "6px 0 0", paddingLeft: 20, display: "grid", gap: 4 }}>
+                  {similar.map((t) => (
+                    <li key={t.slug}>
+                      <Link href={topicHref(t.slug)} onClick={onClose} style={{ fontWeight: 600 }}>
+                        {t.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px 16px" }}>
+              <button type="submit" disabled={sending} className="hv-accent-bg" style={{ ...primaryBtn, opacity: sending ? 0.7 : 1 }}>
+                {sending ? "Sending…" : "Ask →"}
+              </button>
+              <span style={{ fontSize: 15, color: "var(--fg3)" }}>
+                {user ? `Asking as ${user.name}.` : accounts ? "You'll be asked to sign in." : "Preview: accounts aren't connected yet."}
+              </span>
+            </div>
           </form>
         )}
       </div>

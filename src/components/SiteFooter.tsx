@@ -65,7 +65,9 @@ export function SiteFooter() {
           color: "var(--fg4)",
         }}
       >
-        <span>© 2026 Sunward</span>
+        <span>
+          © 2026 Sunward · <a href="/about">About</a> · <a href="/privacy">Privacy</a>
+        </span>
         <span>Paintings: public domain, via Wikimedia Commons</span>
       </div>
     </footer>
@@ -89,6 +91,9 @@ export function CompactFooter() {
     >
       <span>
         © 2026 Sunward · <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      </span>
+      <span>
+        <a href="/about">About</a> · <a href="/privacy">Privacy</a>
       </span>
     </footer>
   );

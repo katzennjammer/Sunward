@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { seededRandom, type AnswerStats } from "@/data/topics/answers";
+import { seededRandom, type AnswerStats } from "@/data/topics/stats";
 import { CLAIM_LABELS, type Answer, type TopicData } from "@/data/topics/types";
 import { buildLayout, type ShapeKind } from "@/lib/maze";
 import { eyebrow } from "@/lib/styles";
@@ -42,15 +42,12 @@ export function Explorer({
   topic,
   answers,
   stats,
-  size,
   showTruth,
   setShowTruth,
 }: {
   topic: TopicData;
   answers: Answer[];
   stats: AnswerStats;
-  /** Size of the test set (100 / 1,000 / 10,000), for profile links. */
-  size: number;
   showTruth: boolean;
   setShowTruth: (fn: (v: boolean) => boolean) => void;
 }) {
@@ -356,7 +353,6 @@ export function Explorer({
               onTruth={layout.onTruth.has(sel.i)}
               openGroup={(g) => goSide(g)}
               openSource={(name) => setSel({ kind: "source", name })}
-              size={size}
               back={resetSelection}
             />
           ) : sel.kind === "source" ? (

@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { answerStats, generateAnswers, rolePlural, type AnswerStats } from "@/data/topics/answers";
-import { ANSWER_COUNTS, DEFAULT_COUNT, type AnswerCount, type TopicData } from "@/data/topics/types";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { answerStats, rolePlural, topAnswers, type AnswerStats } from "@/data/topics/stats";
+import { MIN_ANSWERS, type Answer, type TopicData } from "@/data/topics/types";
+import { timeAgo } from "@/data/topics/list";
+import { usePrefs } from "@/components/PrefsProvider";
+import { getSupabase } from "@/lib/supabase/client";
 import { ClaimBadge, ClaimLegend } from "@/components/explore/claims";
 import { Explorer } from "@/components/explore/Explorer";
 import {
@@ -11,8 +15,6 @@ import {
   OverviewPanel,
   SourcePanel,
   fmt,
-  segBtn,
-  segWrap,
   srOnly,
   type Selection,
 } from "@/components/explore/panels";
@@ -21,8 +23,10 @@ import { HEADER_SERIF, SERIF, eyebrow, markStyle } from "@/lib/styles";
 import { useStored } from "@/lib/useStored";
 import { BrainForm } from "./BrainForm";
 import { HexPrism } from "./HexPrism";
+import { AnswerActionsContext, type AnswerActions } from "./answer-actions";
+import { AnswersList } from "./AnswersList";
 import { WhereYouStand, parseStand, standKey } from "./WhereYouStand";
-import { WhoSaysWhat } from "./WhoSaysWhat";
+import { WhoSaysWhat, roleOf } from "./WhoSaysWhat";
 
 type View = "prism" | "brain" | "maze";
 const VIEWS: [View, string][] = [
@@ -45,56 +49,142 @@ const tabBtn = (on: boolean): CSSProperties => ({
 });
 const statNum: CSSProperties = { fontFamily: SERIF, fontSize: 34, color: "var(--fg)", fontWeight: 500 };
 
+/** Below this many answers the 3D maze has too few paths to read. */
+const MAZE_MIN = 10;
+
 /**
- * Everything on a topic page that depends on the answers: the size switch,
- * the hard-truth card and the three views. One set of answers feeds them all,
- * so every number on the page agrees.
+ * Everything on a topic page that depends on the answers: the hard-truth
+ * card, "Where do you stand?", "Who says what", the three views and the
+ * answers list. One set of real answers feeds them all, so every number on
+ * the page agrees. Agreeing and reporting update the page right away.
  */
-export function TopicView({ topic }: { topic: TopicData }) {
-  const [count, setCount] = useState<AnswerCount>(DEFAULT_COUNT);
+export function TopicView({ topic, initialAnswers }: { topic: TopicData; initialAnswers: Answer[] }) {
+  const { user, openSignin } = usePrefs();
+  const [answers, setAnswers] = useState(initialAnswers);
+  const [agreed, setAgreed] = useState<ReadonlySet<number>>(new Set());
+  const [reported, setReported] = useState<ReadonlySet<number>>(new Set());
   const [view, setView] = useState<View>("prism");
   const [showTruth, setShowTruth] = useState(false);
   const [sel, setSel] = useState<Selection>({ kind: "none" });
   const [listLimit, setListLimit] = useState(100);
   const [prismStep, setPrismStep] = useState(0);
 
-  // ?group=N (from the home tower, Trending and search results) opens that group, turns the prism to it
+  // ?group=N (from the home tower, the feed and search results) opens that side, turns the prism to it
   // and scrolls down to it, so each link lands on its own side.
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get("group");
     const g = Number(raw);
     if (raw === null || !Number.isInteger(g) || g < 0 || g >= topic.groups.length) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from the URL once after mount (the page is static)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync from the URL once after mount
     setSel({ kind: "group", g });
     setPrismStep(g);
     const frame = requestAnimationFrame(() => document.getElementById("sides-title")?.scrollIntoView({ block: "start" }));
     return () => cancelAnimationFrame(frame);
   }, [topic.groups.length]);
 
+  // Which answers the signed-in person already agrees with.
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase || !user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- signed out: nothing agreed
+      setAgreed(new Set());
+      return;
+    }
+    let alive = true;
+    supabase
+      .from("agrees")
+      .select("answer_id")
+      .eq("user_id", user.id)
+      .then(({ data }) => {
+        if (alive) setAgreed(new Set(((data ?? []) as { answer_id: number }[]).map((r) => Number(r.answer_id))));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [user]);
+
+  /** Writes an agree to the database and updates the page; puts it back if refused. */
+  const writeAgree = useCallback(async (a: Answer, on: boolean) => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    const bump = (d: number) => setAnswers((list) => list.map((x) => (x.id === a.id ? { ...x, agree: Math.max(0, x.agree + d) } : x)));
+    const mark = (v: boolean) =>
+      setAgreed((s) => {
+        const n = new Set(s);
+        if (v) n.add(a.id);
+        else n.delete(a.id);
+        return n;
+      });
+    mark(on);
+    bump(on ? 1 : -1);
+    const { error } = on
+      ? await supabase.from("agrees").insert({ answer_id: a.id })
+      : await supabase.from("agrees").delete().eq("answer_id", a.id);
+    if (error && !(on && error.code === "23505")) {
+      mark(!on);
+      bump(on ? -1 : 1);
+    }
+  }, []);
+
+  const actions: AnswerActions = {
+    me: user?.id ?? null,
+    agreed,
+    reported,
+    toggleAgree(a) {
+      if (!user) {
+        openSignin({
+          title: "Sign in to agree",
+          intro: "Agreeing is how the hard truth is found, so it needs an account (one agree per person).",
+          cta: "Sign in",
+          onSignedIn: (u) => {
+            if (u.id !== a.person) void writeAgree(a, true);
+          },
+        });
+        return;
+      }
+      if (a.person === user.id) return;
+      void writeAgree(a, !agreed.has(a.id));
+    },
+    async report(a, reason) {
+      const supabase = getSupabase();
+      if (!supabase) return "Reporting needs accounts to be switched on.";
+      if (!user) {
+        openSignin({ title: "Sign in to report", cta: "Sign in", intro: "Reports come from signed-in people, so they can't be used for spam." });
+        return "Sign in first, then report it again.";
+      }
+      const { error } = await supabase.from("reports").insert({ answer_id: a.id, reason });
+      if (error && error.code !== "23505") return "Couldn't send the report. Please try again.";
+      setReported((s) => new Set(s).add(a.id));
+      return null;
+    },
+  };
+
   const [role, setRole] = useState<string | null>(null);
   const [storedStand] = useStored(standKey(topic.slug));
   const mine = parseStand(storedStand, topic.groups.length)?.g ?? null;
+  const myAnswer = user ? answers.find((a) => a.person === user.id) ?? null : null;
 
-  const answers = useMemo(() => generateAnswers(topic, count), [topic, count]);
   const stats = useMemo(() => answerStats(topic, answers), [topic, answers]);
   // "Who says what" filter: every view, the card and the panel show only this kind of person.
-  const shown = useMemo(() => (role ? answers.filter((a) => a.role === role) : answers), [answers, role]);
+  const shown = useMemo(() => (role ? answers.filter((a) => roleOf(a) === role) : answers), [answers, role]);
   const shownStats = useMemo(() => (role ? answerStats(topic, shown) : stats), [topic, shown, role, stats]);
   const groupAnswers = useMemo(() => topic.groups.map((_, g) => shown.filter((a) => a.group === g)), [topic, shown]);
+  const top = useMemo(() => topAnswers(topic, shown), [topic, shown]);
   const who = role ? rolePlural(role) : null;
+  const shareHref = `/share?t=${topic.slug}`;
 
   const pickRole = (r: string | null) => {
     setRole(r);
     setSel({ kind: "none" });
   };
-  // Turn the prism (the shortest way round) to group g, open it, and bring the views into sight.
+  // Turn the prism (the shortest way round) to side g, open it, and bring the views into sight.
   const showSide = (g: number) => {
     const n = topic.groups.length;
     setPrismStep((s) => {
       const d = ((((g - s) % n) + n) % n);
       return s + (d > n / 2 ? d - n : d);
     });
-    if (view === "maze") setView("prism");
+    if (view !== "prism") setView("prism");
     openGroup(g);
     document.getElementById("sides-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -104,30 +194,37 @@ export function TopicView({ topic }: { topic: TopicData }) {
     setListLimit(100);
   };
 
-  return (
-    <>
-      <WhereYouStand topic={topic} stats={stats} onSeeSide={showSide} />
+  const views: [View, string][] = VIEWS;
+  const locked = (v: View) => (v === "brain" ? shown.length === 0 : v === "maze" ? shown.length < MAZE_MIN : false);
 
-      {/* Size switch + headline numbers */}
+  return (
+    <AnswerActionsContext.Provider value={actions}>
+      <WhereYouStand topic={topic} stats={stats} onSeeSide={showSide} myAnswerGroup={myAnswer?.group ?? null} />
+
+      {/* Headline numbers + share */}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px 28px", marginTop: 36 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 28px", fontSize: 18, color: "var(--fg2)" }}>
           <span>
-            <strong style={statNum}>{fmt(stats.total)}</strong> answers
+            <strong style={statNum}>{fmt(stats.total)}</strong> {stats.total === 1 ? "answer" : "answers"}
           </span>
           <span>
-            <strong style={statNum}>{topic.groups.length}</strong> groups
+            <strong style={statNum}>{topic.groups.length}</strong> sides
           </span>
-          <span>
-            <strong style={statNum}>{stats.kindsOfPeople}</strong> kinds of people
-          </span>
+          {stats.kindsOfPeople > 0 && (
+            <span>
+              <strong style={statNum}>{stats.kindsOfPeople}</strong> {stats.kindsOfPeople === 1 ? "kind of person" : "kinds of people"}
+            </span>
+          )}
         </div>
-        <TestDataControl
-          count={count}
-          setCount={(n) => {
-            setCount(n);
-            setSel({ kind: "none" });
-          }}
-        />
+        {myAnswer ? (
+          <Link href={shareHref} className="liquid-glass" style={shareBtn}>
+            Edit your answer
+          </Link>
+        ) : (
+          <Link href={shareHref} className="hv-accent-bg" style={{ ...shareBtn, color: "var(--on-accent)", background: "var(--accent)" }}>
+            Add your answer →
+          </Link>
+        )}
       </div>
 
       {who && (
@@ -160,6 +257,8 @@ export function TopicView({ topic }: { topic: TopicData }) {
         topic={topic}
         stats={shownStats}
         who={who}
+        shareHref={shareHref}
+        canShow={shown.length >= MAZE_MIN}
         onShow={() => {
           setView("maze");
           setShowTruth(true);
@@ -167,9 +266,9 @@ export function TopicView({ topic }: { topic: TopicData }) {
         }}
       />
 
-      <WhoSaysWhat topic={topic} answers={answers} role={role} setRole={pickRole} />
+      {stats.enough && <WhoSaysWhat topic={topic} answers={answers} role={role} setRole={pickRole} />}
 
-      <section aria-labelledby="sides-title" style={{ padding: "64px 0 100px" }}>
+      <section aria-labelledby="sides-title" style={{ padding: "64px 0 40px" }}>
         <div
           style={{
             display: "flex",
@@ -199,9 +298,10 @@ export function TopicView({ topic }: { topic: TopicData }) {
           <div
             role="tablist"
             aria-label="Choose a view"
-            style={{ display: "flex", flexWrap: "wrap", padding: 5, border: "1px solid rgb(var(--fg-rgb) / .3)", borderRadius: 999, gap: 2 }}
+            className="liquid-glass"
+            style={{ display: "flex", flexWrap: "wrap", padding: 5, borderRadius: 999, gap: 2 }}
           >
-            {VIEWS.map(([v, label]) => (
+            {views.map(([v, label]) => (
               <button
                 key={v}
                 type="button"
@@ -216,18 +316,21 @@ export function TopicView({ topic }: { topic: TopicData }) {
           </div>
         </div>
 
-        {view === "maze" ? (
-          <Explorer topic={topic} answers={shown} stats={shownStats} size={count} showTruth={showTruth} setShowTruth={setShowTruth} />
+        {locked(view) ? (
+          <Locked view={view} count={shown.length} shareHref={shareHref} answered={!!myAnswer} />
+        ) : view === "maze" ? (
+          <Explorer topic={topic} answers={shown} stats={shownStats} showTruth={showTruth} setShowTruth={setShowTruth} />
         ) : (
           <div className="sw-explore-grid">
             <div style={{ minWidth: 0 }}>
               {view === "prism" ? (
-                <HexPrism topic={topic} stats={shownStats} openGroup={openGroup} step={prismStep} setStep={setPrismStep} mine={mine} />
+                <HexPrism topic={topic} stats={shownStats} top={top} openGroup={openGroup} step={prismStep} setStep={setPrismStep} mine={mine} />
               ) : (
                 <BrainForm
                   topic={topic}
                   answers={shown}
                   stats={shownStats}
+                  top={top}
                   mine={mine}
                   openGroup={openGroup}
                   pickAnswer={(i) => setSel({ kind: "answer", i })}
@@ -246,7 +349,7 @@ export function TopicView({ topic }: { topic: TopicData }) {
               }}
             >
               <p role="status" style={srOnly}>
-                {sel.kind === "answer" ? `Answer ${shown[sel.i]?.id} opened` : sel.kind === "group" ? `${topic.groups[sel.g].name} opened` : ""}
+                {sel.kind === "answer" ? `Answer by ${shown[sel.i]?.name} opened` : sel.kind === "group" ? `${topic.groups[sel.g].name} opened` : ""}
               </p>
               {sel.kind === "answer" && shown[sel.i] ? (
                 <AnswerPanel
@@ -255,7 +358,6 @@ export function TopicView({ topic }: { topic: TopicData }) {
                   onTruth={false}
                   openGroup={openGroup}
                   openSource={(name) => setSel({ kind: "source", name })}
-                  size={count}
                   back={() => setSel({ kind: "none" })}
                 />
               ) : sel.kind === "source" ? (
@@ -298,103 +400,44 @@ export function TopicView({ topic }: { topic: TopicData }) {
           <ClaimLegend />
         </div>
       </section>
-    </>
+
+      <AnswersList topic={topic} answers={shown} shareHref={shareHref} answered={!!myAnswer} />
+    </AnswerActionsContext.Provider>
   );
 }
 
-/**
- * "Test data" button with a small panel: explains that the answers are
- * generated, and holds the 100 / 1,000 / 10,000 switch for trying the page
- * at different sizes. Goes away once real answers exist.
- */
-function TestDataControl({ count, setCount }: { count: AnswerCount; setCount: (n: AnswerCount) => void }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  const wrapRef = useRef<HTMLDivElement>(null);
+const shareBtn: CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 8,
+  fontSize: 16,
+  fontWeight: 600,
+  color: "var(--fg)",
+  borderRadius: 999,
+  padding: "11px 20px",
+};
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
+/** A view that needs more answers than the topic has yet. */
+function Locked({ view, count, shareHref, answered }: { view: View; count: number; shareHref: string; answered: boolean }) {
+  const need = view === "maze" ? MAZE_MIN : 1;
   return (
-    <div ref={wrapRef} style={{ position: "relative" }}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 8,
-          font: "inherit",
-          fontSize: 13,
-          fontWeight: 700,
-          letterSpacing: ".12em",
-          textTransform: "uppercase",
-          color: "var(--warn)",
-          background: "transparent",
-          border: "1px dashed var(--warn)",
-          borderRadius: 999,
-          padding: "7px 14px",
-          cursor: "pointer",
-        }}
-      >
-        Test data · {fmt(count)}
-        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ transform: open ? "rotate(180deg)" : undefined }}>
-          <path d="M6 9l6 6 6-6" />
-        </svg>
-      </button>
-      {open && (
-        <div
-          id={id}
-          role="group"
-          aria-label="Test data settings"
-          style={{
-            position: "absolute",
-            zIndex: 20,
-            right: 0,
-            top: "calc(100% + 8px)",
-            width: "min(340px, calc(100vw - 32px))",
-            padding: 18,
-            background: "var(--surface)",
-            border: "1px solid rgb(var(--fg-rgb) / .2)",
-            borderRadius: 18,
-            boxShadow: "0 20px 50px rgba(0,0,0,.35)",
-          }}
-        >
-          <p style={{ margin: 0, fontSize: 15, color: "var(--fg2)" }}>
-            These answers are generated for testing, not written by real people. Real answers arrive with the
-            database.
-          </p>
-          <p style={{ ...eyebrow, fontSize: 12, margin: "14px 0 8px" }}>Try the page with</p>
-          <div role="radiogroup" aria-label="Number of test answers" style={segWrap}>
-            {ANSWER_COUNTS.map((n) => (
-              <button
-                key={n}
-                type="button"
-                role="radio"
-                aria-checked={count === n}
-                onClick={() => n !== count && setCount(n)}
-                style={segBtn(count === n)}
-              >
-                {fmt(n)}
-              </button>
-            ))}
-          </div>
-        </div>
+    <div
+      className="liquid-glass"
+      style={{ borderRadius: 28, padding: "clamp(28px,5vw,64px)", textAlign: "center", display: "grid", justifyItems: "center", gap: 14 }}
+    >
+      <p style={{ ...eyebrow, margin: 0 }}>{view === "maze" ? "3D maze" : "Brain Form"}</p>
+      <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(28px,3vw,40px)", lineHeight: 1.1 }}>
+        {view === "maze" ? `Opens at ${need} answers` : "Opens with the first answer"}
+      </h3>
+      <p style={{ margin: 0, maxWidth: 520, fontSize: 17, color: "var(--fg2)" }}>
+        {view === "maze"
+          ? `Each answer becomes a path through the maze, so it needs a few to read. This topic has ${fmt(count)} so far.`
+          : "Each answer becomes a dot in its side's cloud. No one has answered yet."}
+      </p>
+      {!answered && (
+        <Link href={shareHref} className="hv-accent-bg" style={{ ...shareBtn, color: "var(--on-accent)", background: "var(--accent)" }}>
+          Add your answer →
+        </Link>
       )}
     </div>
   );
@@ -404,19 +447,30 @@ function HardTruthCard({
   topic,
   stats,
   who,
+  shareHref,
+  canShow,
   onShow,
 }: {
   topic: TopicData;
   stats: AnswerStats;
   /** Plural name of the kind of person the page is filtered to, if any. */
   who: string | null;
+  shareHref: string;
+  /** Enough answers for the 3D maze. */
+  canShow: boolean;
   onShow: () => void;
 }) {
   const rows = [
-    { term: "Key 0", detail: `“${topic.key0.word}” · in ${stats.key0Sides} of ${topic.groups.length} sides` },
-    { term: "Key 1", detail: `“${topic.key1.word}” · in ${stats.key1Sides} ${stats.key1Sides === 1 ? "side" : "sides"}` },
+    {
+      term: "Key word",
+      detail: stats.enough ? `“${topic.key0.word}” · in ${stats.key0Sides} of ${topic.groups.length} sides` : `“${topic.key0.word}” (${topic.key0.idea})`,
+    },
+    ...(stats.enough && topic.key1.word
+      ? [{ term: "Also shared", detail: `“${topic.key1.word}” · in ${stats.key1Sides} ${stats.key1Sides === 1 ? "side" : "sides"}` }]
+      : []),
     { term: "Disagreement", detail: topic.disagreement },
   ];
+  const progress = Math.min(100, Math.round((stats.total / MIN_ANSWERS) * 100));
   return (
     <div
       id="hard-truth"
@@ -448,7 +502,7 @@ function HardTruthCard({
               color: "var(--inv-accent)",
             }}
           >
-            The hard truth · {stats.key0Sides} of {topic.groups.length} sides agree
+            The hard truth{stats.enough ? ` · ${stats.key0Sides} of ${topic.groups.length} sides agree` : ""}
           </p>
           <ClaimBadge kind={topic.hardTruth.claim} />
         </div>
@@ -456,25 +510,54 @@ function HardTruthCard({
           <Marked text={topic.hardTruth.text} markStyle={markStyle(8, 8)} />
         </p>
         <p style={{ margin: "12px 0 0", fontSize: 16, color: "var(--inv-muted)" }}>{topic.hardTruth.note}</p>
+        {topic.truthUpdatedAt && (
+          <p suppressHydrationWarning style={{ margin: "10px 0 0", fontSize: 14, color: "var(--inv-muted)" }}>
+            Updated {timeAgo(topic.truthUpdatedAt)}
+          </p>
+        )}
       </div>
       <div style={{ minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
-          Based on {fmt(stats.total)} answers{who ? ` from ${who}` : ""} · {stats.agreePct}% agree
-        </p>
-        <div
-          role="meter"
-          aria-label="Agreement with the hard truth"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={stats.agreePct}
-          aria-valuetext={`${stats.agreePct}% of ${fmt(stats.total)} answers agree`}
-          style={{ marginTop: 12, height: 14, borderRadius: 999, background: "rgb(var(--inv-fg-rgb) / .14)", overflow: "hidden" }}
-        >
-          <div style={{ width: `${stats.agreePct}%`, height: "100%", background: "#e0392b", borderRadius: 999 }} />
-        </div>
-        <p style={{ margin: "10px 0 0", fontSize: 15, color: "var(--inv-muted)" }}>
-          {fmt(stats.key0)} of {fmt(stats.total)} answers mention {topic.key0.word} ({topic.key0.idea}).
-        </p>
+        {stats.enough ? (
+          <>
+            <p style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
+              Based on {fmt(stats.total)} answers{who ? ` from ${who}` : ""} · {stats.agreePct}% agree
+            </p>
+            <div
+              role="meter"
+              aria-label="Agreement with the hard truth"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={stats.agreePct}
+              aria-valuetext={`${stats.agreePct}% of ${fmt(stats.total)} answers agree`}
+              style={{ marginTop: 12, height: 14, borderRadius: 999, background: "rgb(var(--inv-fg-rgb) / .14)", overflow: "hidden" }}
+            >
+              <div style={{ width: `${stats.agreePct}%`, height: "100%", background: "#e0392b", borderRadius: 999 }} />
+            </div>
+            <p style={{ margin: "10px 0 0", fontSize: 15, color: "var(--inv-muted)" }}>
+              {fmt(stats.key0)} of {fmt(stats.total)} answers mention {topic.key0.word} ({topic.key0.idea}).
+            </p>
+          </>
+        ) : (
+          <>
+            <p style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
+              {stats.total === 0 ? "Waiting for the first answers" : `${fmt(stats.total)} of ${MIN_ANSWERS} answers so far`}
+            </p>
+            <div
+              role="progressbar"
+              aria-label="Answers needed to measure agreement"
+              aria-valuemin={0}
+              aria-valuemax={MIN_ANSWERS}
+              aria-valuenow={stats.total}
+              style={{ marginTop: 12, height: 14, borderRadius: 999, background: "rgb(var(--inv-fg-rgb) / .14)", overflow: "hidden" }}
+            >
+              <div style={{ width: `${progress}%`, height: "100%", background: "var(--inv-accent)", borderRadius: 999 }} />
+            </div>
+            <p style={{ margin: "10px 0 0", fontSize: 15, color: "var(--inv-muted)" }}>
+              This hard truth is a draft. At {MIN_ANSWERS} answers, Sunward shows how many people actually agree.
+              {stats.total > 0 ? ` ${fmt(stats.key0)} ${stats.key0 === 1 ? "answer mentions" : "answers mention"} ${topic.key0.word} so far.` : ""}
+            </p>
+          </>
+        )}
         <dl style={{ margin: "18px 0 0", fontSize: 17 }}>
           {rows.map((row, i) => (
             <div
@@ -494,25 +577,29 @@ function HardTruthCard({
             </div>
           ))}
         </dl>
-        <button
-          type="button"
-          onClick={onShow}
-          style={{
-            marginTop: 18,
-            font: "inherit",
-            fontSize: 16,
-            fontWeight: 700,
-            color: "var(--inv-fg)",
-            background: "transparent",
-            border: "1px solid var(--inv-fg)",
-            borderRadius: 999,
-            padding: "10px 18px",
-            cursor: "pointer",
-          }}
-        >
-          Show the hard truth in 3D
-        </button>
+        {canShow ? (
+          <button type="button" onClick={onShow} style={invBtn}>
+            Show the hard truth in 3D
+          </button>
+        ) : (
+          <Link href={shareHref} style={{ ...invBtn, display: "inline-block", textDecoration: "none" }}>
+            Add your answer →
+          </Link>
+        )}
       </div>
     </div>
   );
 }
+
+const invBtn: CSSProperties = {
+  marginTop: 18,
+  font: "inherit",
+  fontSize: 16,
+  fontWeight: 700,
+  color: "var(--inv-fg)",
+  background: "transparent",
+  border: "1px solid var(--inv-fg)",
+  borderRadius: 999,
+  padding: "10px 18px",
+  cursor: "pointer",
+};

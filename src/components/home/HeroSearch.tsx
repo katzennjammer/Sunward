@@ -3,18 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { CreateTopicDialog, CreateTopicLink, useCreatedTopics } from "@/components/CreateTopic";
-import { TOPICS, EXAMPLE_TOPIC_SLUGS, topicHref, type TopicSummary } from "@/data/content";
+import { CreateTopicDialog, CreateTopicLink } from "@/components/CreateTopic";
+import { useTopics } from "@/components/TopicsProvider";
+import { EXAMPLE_TOPIC_SLUGS, topicHref, type TopicSummary } from "@/data/content";
 import { eyebrow } from "@/lib/styles";
 import { ArrowUpRight } from "@/components/icons";
 
-const examples = EXAMPLE_TOPIC_SLUGS.map((s) => TOPICS.find((t) => t.slug === s)!);
-
-function matchTopics(query: string): TopicSummary[] {
+function matchTopics(topics: TopicSummary[], query: string): TopicSummary[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const words = q.split(/\s+/).filter((w) => w.length > 1);
-  return TOPICS.filter((t) => words.every((w) => t.title.toLowerCase().includes(w))).slice(0, 6);
+  return topics.filter((t) => words.every((w) => t.title.toLowerCase().includes(w))).slice(0, 6);
 }
 
 /** Search form with live topic suggestions, plus the "Try:" chips. `stats` holds each topic's "1,000 answers · 75% agree" line. */
@@ -23,10 +22,11 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
   const [q, setQ] = useState("");
   const [focus, setFocus] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const created = useCreatedTopics();
+  const topics = useTopics();
+  const examples = EXAMPLE_TOPIC_SLUGS.map((s) => topics.find((t) => t.slug === s)).filter((t) => !!t);
   const formRef = useRef<HTMLFormElement>(null);
   const trimmed = q.trim();
-  const matches = matchTopics(q);
+  const matches = matchTopics(topics, q);
   const showSuggest = focus && trimmed.length > 0;
   const noMatch = trimmed.length > 0 && matches.length === 0;
 
@@ -145,10 +145,7 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
             ))}
             {noMatch && (
               <li style={{ padding: "14px 20px", color: "var(--fg2)", fontSize: 18 }}>
-                No topic yet.{" "}
-                <Link href="/share" style={{ color: "var(--accent-text)", fontWeight: 700 }}>
-                  Start it with your viewpoint →
-                </Link>
+                No topic yet. Ask it as a question below and we&apos;ll open it.
               </li>
             )}
             <li>
@@ -167,7 +164,7 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
           </ul>
         )}
       </form>
-      {createOpen && <CreateTopicDialog query={q} created={created} onClose={() => setCreateOpen(false)} />}
+      {createOpen && <CreateTopicDialog query={q} onClose={() => setCreateOpen(false)} />}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 16 }}>
         <span style={{ fontSize: 15, color: "var(--fg3)" }}>Try:</span>
         {examples.map((e) => (

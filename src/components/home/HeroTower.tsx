@@ -7,8 +7,12 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/components/explore/panels";
 import type { Px } from "./TowerScene";
 
-/** One level of the tower: a viewpoint group, or (truth) the hard truth at the top. */
-export type Level = { label: string; pct: number; href: string; truth?: boolean };
+/**
+ * One level of the tower: a side, or (truth) the hard truth at the top.
+ * `value` is the short number shown next to it ("38%", "12 answers");
+ * `weight` orders the sides, biggest at the bottom.
+ */
+export type Level = { label: string; value: string; weight: number; href: string; truth?: boolean };
 
 // The sky (sun, light, feathers) is WebGL, so it only runs in the browser and loads after the page is on screen.
 const TowerScene = dynamic(() => import("./TowerScene"), { ssr: false });
@@ -83,7 +87,7 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
 
   // Groups bottom to top by size, then the hard truth at the top.
   const groups = levels.map((l, i) => ({ l, i })).filter((x) => !x.l.truth);
-  groups.sort((a, b) => b.l.pct - a.l.pct);
+  groups.sort((a, b) => b.l.weight - a.l.weight);
   const truthIndex = levels.findIndex((l) => l.truth);
   const tiers = groups.slice(0, TIERS.length).map((g, k) => ({ ...g, spot: TIERS[k] }));
   if (truthIndex >= 0) tiers.push({ l: levels[truthIndex], i: truthIndex, spot: TOP });
@@ -253,7 +257,7 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
                     data-on={hover === i || undefined}
                   >
                     <span className="sw-ray-name">{l.label}</span>
-                    <span className="sw-ray-pct">{l.truth ? `${l.pct}% agree` : `${l.pct}%`}</span>
+                    <span className="sw-ray-pct">{l.value}</span>
                   </a>
                   {l.truth && (
                     <p className="sw-tower-hint" data-hidden={open ? "" : undefined}>
@@ -276,7 +280,7 @@ export function HeroTower({ levels, topicTitle }: { levels: Level[]; topicTitle:
             <li key={l.label}>
               <Link href={l.href} {...hoverProps(i)} className="liquid-glass sw-ray-label">
                 <span className="sw-ray-name">{l.label}</span>
-                <span className="sw-ray-pct">{l.truth ? `${l.pct}% agree` : `${l.pct}%`}</span>
+                <span className="sw-ray-pct">{l.value}</span>
               </Link>
             </li>
           ))}

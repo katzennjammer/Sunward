@@ -1,12 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { rolePlural } from "@/data/topics/answers";
+import { rolePlural } from "@/data/topics/stats";
 import type { Answer, TopicData } from "@/data/topics/types";
 import { fmt, linkBtn } from "@/components/explore/panels";
 import { HEADER_SERIF, eyebrow } from "@/lib/styles";
 
 const FEW = 20; // below this many answers, a kind of person's numbers are shaky
+
+/** The kind of person an answer is from ("Other" when they didn't say). */
+export const roleOf = (a: Pick<Answer, "role">) => a.role || "Other";
 
 /**
  * "Who says what": how each kind of person answers the topic (how many, how
@@ -29,8 +32,9 @@ export function WhoSaysWhat({
   const rows = useMemo(() => {
     const by = new Map<string, { n: number; key0: number; groups: number[] }>();
     for (const a of answers) {
-      let r = by.get(a.role);
-      if (!r) by.set(a.role, (r = { n: 0, key0: 0, groups: topic.groups.map(() => 0) }));
+      const kind = roleOf(a);
+      let r = by.get(kind);
+      if (!r) by.set(kind, (r = { n: 0, key0: 0, groups: topic.groups.map(() => 0) }));
       r.n++;
       if (a.key0) r.key0++;
       r.groups[a.group]++;

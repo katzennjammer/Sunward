@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { ClaimKind } from "@/data/topics/types";
-import { CLAIM_LABELS } from "@/data/topics/types";
+import { CLAIM_LABELS, MIN_ANSWERS } from "@/data/topics/types";
 import { ClaimBadge } from "@/components/explore/claims";
 import { accentBtn, linkBtn, pillBtn } from "@/components/explore/panels";
 import { useStored } from "@/lib/useStored";
@@ -79,7 +79,7 @@ const choice = (on: boolean, right?: boolean | null): CSSProperties => ({
  * "Guess the hard truth": one topic a day, three quick questions, then a
  * shareable result. Today's result is remembered on this device; no streaks.
  */
-export function GuessGame({ topics }: { topics: GameTopic[] }) {
+export function GuessGame({ topics, soon }: { topics: GameTopic[]; soon: { slug: string; title: string; answers: number }[] }) {
   // The day is only known in the browser (and in the visitor's time zone), so render it after hydration.
   const day = useSyncExternalStore(
     () => () => {},
@@ -88,6 +88,8 @@ export function GuessGame({ topics }: { topics: GameTopic[] }) {
   );
   const [practice, setPractice] = useState(0);
   const [stored, setStored] = useStored(day === null ? "sunward-game-pending" : `sunward-game-${day}`);
+
+  if (topics.length === 0) return <GameLocked soon={soon} />;
 
   if (day === null) {
     return (
@@ -115,7 +117,7 @@ export function GuessGame({ topics }: { topics: GameTopic[] }) {
         Guess the hard truth <span style={tilde}>~</span>
       </h1>
       <p style={{ margin: "18px 0 0", maxWidth: 640, fontSize: 19, color: "var(--fg2)" }}>
-        One topic a day, three quick questions, then the real answers. Based on {topic.total.toLocaleString("en-US")} test answers.
+        One topic a day, three quick questions, then the real answers. Based on {topic.total.toLocaleString("en-US")} answers from real people.
       </p>
       <Round
         key={`${day}-${practice}`}
@@ -127,6 +129,48 @@ export function GuessGame({ topics }: { topics: GameTopic[] }) {
         onDone={(r) => !practice && setStored(JSON.stringify(r))}
         onPractice={() => setPractice((p) => p + 1)}
       />
+    </section>
+  );
+}
+
+/** Before any topic has enough answers to measure, there is nothing fair to guess. */
+function GameLocked({ soon }: { soon: { slug: string; title: string; answers: number }[] }) {
+  return (
+    <section aria-labelledby="game-title" style={{ padding: "56px 0 100px" }}>
+      <p style={{ ...eyebrow, margin: "0 0 14px" }}>Daily game</p>
+      <h1 id="game-title" style={sectionH2}>
+        Guess the hard truth <span style={tilde}>~</span>
+      </h1>
+      <div className="liquid-glass" style={{ ...card, background: undefined, border: 0 }}>
+        <p style={{ margin: 0, fontSize: 20, color: "var(--fg)" }}>
+          {`The game opens once a topic has ${MIN_ANSWERS} answers, so there’s a real number to guess.`}
+        </p>
+        {soon.length > 0 && (
+          <>
+            <p style={{ margin: "18px 0 10px", fontSize: 15, color: "var(--fg3)" }}>Closest to opening. Add your answer to help:</p>
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
+              {soon.map((t) => (
+                <li key={t.slug}>
+                  <Link href={`/topic/${t.slug}`} style={{ fontSize: 18, fontWeight: 600, color: "var(--fg)" }}>
+                    {t.title}
+                  </Link>
+                  <div
+                    role="progressbar"
+                    aria-label={`${t.title}: answers so far`}
+                    aria-valuemin={0}
+                    aria-valuemax={MIN_ANSWERS}
+                    aria-valuenow={t.answers}
+                    style={{ marginTop: 6, height: 6, borderRadius: 3, background: "rgb(var(--fg-rgb) / .14)", overflow: "hidden" }}
+                  >
+                    <div style={{ width: `${(t.answers / MIN_ANSWERS) * 100}%`, height: "100%", background: "var(--fg)" }} />
+                  </div>
+                  <span style={{ fontSize: 14, color: "var(--fg3)" }}>{`${t.answers} of ${MIN_ANSWERS} answers`}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
     </section>
   );
 }

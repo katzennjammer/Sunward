@@ -3,11 +3,13 @@
 import Form from "next/form";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { CreateTopicDialog, useCreatedTopics } from "./CreateTopic";
+import { CreateTopicDialog } from "./CreateTopic";
 import { AccountMenu } from "./AccountMenu";
+import { NotificationBell } from "./NotificationBell";
 import { usePrefs } from "./PrefsProvider";
 import { ThemeToggle } from "./ThemeToggle";
-import { TOPIC_CATEGORIES, TOPICS } from "@/data/content";
+import { categoryId, topicCategories } from "@/data/content";
+import { useTopics } from "./TopicsProvider";
 import { HEADER_SERIF } from "@/lib/styles";
 import { ArrowUpRight } from "./icons";
 
@@ -121,7 +123,7 @@ function HeaderSearch({ autoFocus }: { autoFocus?: boolean }) {
  */
 export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
   const { user, ready, openSignin, signOut } = usePrefs();
-  const created = useCreatedTopics();
+  const topics = useTopics();
   const [open, setOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -305,10 +307,10 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
             <div>
               <p style={sectionLabel}>Browse topics</p>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
-                {TOPIC_CATEGORIES.map((c) => (
+                {topicCategories(topics).map((c) => (
                   <li key={c.name}>
                     <Link
-                      href={`/topics#cat-${c.name}`}
+                      href={`/topics#${categoryId(c.name)}`}
                       onClick={close}
                       className="sw-drawer-link"
                       style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 14px", borderRadius: 12, color: "var(--fg)" }}
@@ -320,7 +322,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
                 ))}
                 <li>
                   <Link href="/topics" onClick={close} className="sw-drawer-link" style={{ display: "block", padding: "9px 14px", borderRadius: 12, fontWeight: 700, fontSize: 16 }}>
-                    {`All ${TOPICS.length} topics →`}
+                    {`All ${topics.length} topics →`}
                   </Link>
                 </li>
               </ul>
@@ -330,9 +332,9 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
                 {[
                   { href: "/play", label: "Daily game", note: "Guess today's hard truth" },
-                  { href: navLink("#trending"), label: "Trending", note: "What people agree and disagree on" },
-                  { href: navLink("#how"), label: "How it works", note: "From a question to the hard truth" },
-                  { href: navLink("#name"), label: "About the name", note: "Babel, Icarus and the sun" },
+                  { href: navLink("#feed"), label: "Topic feed", note: "What people are answering now" },
+                  { href: "/about#how", label: "How it works", note: "From a question to the hard truth" },
+                  { href: "/about#name", label: "About the name", note: "Babel, Icarus and the sun" },
                 ].map((it) => (
                   <li key={it.label}>
                     <Link href={it.href} onClick={close} className="sw-drawer-link" style={{ display: "grid", gap: 1, padding: "9px 14px", borderRadius: 12, color: "var(--fg)" }}>
@@ -365,11 +367,13 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
 
       <div className="sw-header-actions">
         <ThemeToggle />
+        {user && <NotificationBell userId={user.id} />}
         {signInControl}
         {askButton}
       </div>
 
       <div className="sw-header-phone">
+        {user && <NotificationBell userId={user.id} />}
         {search && (
           <button
             type="button"
@@ -421,7 +425,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
         </div>
       )}
 
-      {askOpen && <CreateTopicDialog query="" created={created} onClose={() => setAskOpen(false)} />}
+      {askOpen && <CreateTopicDialog query="" onClose={() => setAskOpen(false)} />}
     </header>
   );
 }

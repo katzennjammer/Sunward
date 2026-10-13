@@ -4,18 +4,22 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { usePrefs } from "@/components/PrefsProvider";
-import { ROLES, topicHref, TOPICS } from "@/data/content";
+import { ContributionStats } from "@/components/ContributionStats";
+import { useTopics } from "@/components/TopicsProvider";
+import { ROLES, topicHref } from "@/data/content";
+import { timeAgo } from "@/data/topics/list";
+import { useFollows } from "@/lib/follows";
+import { useContribution, useSearchHistory } from "@/lib/me";
 import { getSupabase } from "@/lib/supabase/client";
 import { HEADER_SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
 
 type MyAnswer = { id: number; topic_slug: string; topic_title: string; viewpoint: string; explanation: string; source: string | null; updated_at: string };
 
 const card: CSSProperties = {
-  marginTop: 28,
+  marginTop: 24,
   padding: "clamp(20px,3vw,32px)",
-  border: "1px solid rgb(var(--fg-rgb) / .18)",
   borderRadius: 24,
-  background: "var(--sunk)",
+  scrollMarginTop: 20,
 };
 const h2: CSSProperties = { margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(26px,3vw,34px)" };
 const label: CSSProperties = { display: "flex", flexDirection: "column", gap: 8, fontSize: 17, fontWeight: 700 };
@@ -88,10 +92,28 @@ export function AccountView() {
       <p style={{ margin: "14px 0 0", fontSize: 17, color: "var(--fg3)" }}>Signed in as {user.email}. Your email is never shown to others.</p>
       {authError && <ErrorNote message={authError} />}
       {resetMode && <PasswordCard highlight />}
-      <ProfileCard key={user.id} name={user.name} role={user.role} userId={user.id} onSaved={refreshProfile} />
+      <nav aria-label="On this page" className="sw-chips" style={{ marginTop: 22 }}>
+        {[
+          ["#part", "Your part"],
+          ["#answers", "Answers"],
+          ["#following", "Following"],
+          ["#questions", "Questions"],
+          ["#history", "Search history"],
+          ["#profile", "Profile"],
+        ].map(([href, text]) => (
+          <a key={href} href={href} className="liquid-glass" style={{ flex: "none", fontSize: 15, color: "var(--fg)", borderRadius: 999, padding: "7px 14px" }}>
+            {text}
+          </a>
+        ))}
+      </nav>
+      <PartCard userId={user.id} />
       <AnswersCard userId={user.id} />
+      <FollowingCard />
+      <QuestionsCard userId={user.id} />
+      <HistoryCard userId={user.id} />
+      <ProfileCard key={user.id} name={user.name} role={user.role} userId={user.id} onSaved={refreshProfile} />
       {!resetMode && <PasswordCard />}
-      <div style={{ ...card, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 20px" }}>
+      <div className="liquid-glass" style={{ ...card, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 20px" }}>
         <button type="button" style={ghost} onClick={() => signOut()}>
           Sign out
         </button>
@@ -139,7 +161,7 @@ function ProfileCard({ name, role, userId, onSaved }: { name: string; role: stri
     }
   };
   return (
-    <form onSubmit={save} style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
+    <form id="profile" onSubmit={save} className="liquid-glass" style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
       <h2 style={h2}>How others see you</h2>
       <label style={label}>
         First name
@@ -184,7 +206,7 @@ function PasswordCard({ highlight }: { highlight?: boolean }) {
     if (!error) setPw("");
   };
   return (
-    <form onSubmit={save} style={{ ...card, display: "flex", flexDirection: "column", gap: 16, ...(highlight ? { borderColor: "var(--accent)" } : null) }}>
+    <form onSubmit={save} className="liquid-glass" style={{ ...card, display: "flex", flexDirection: "column", gap: 16, ...(highlight ? { outline: "2px solid var(--accent)" } : null) }}>
       <h2 style={h2}>{highlight ? "Set a new password" : "Password"}</h2>
       <label style={label}>
         New password
@@ -203,6 +225,7 @@ function PasswordCard({ highlight }: { highlight?: boolean }) {
 }
 
 function AnswersCard({ userId }: { userId: string }) {
+  const topics = useTopics();
   const [list, setList] = useState<MyAnswer[] | null>(null);
   const [error, setError] = useState("");
 
@@ -231,7 +254,7 @@ function AnswersCard({ userId }: { userId: string }) {
   };
 
   return (
-    <div style={card}>
+    <div id="answers" className="liquid-glass" style={card}>
       <h2 style={h2}>Your answers</h2>
       {error && (
         <p role="alert" style={{ color: "var(--error-text)" }}>
@@ -247,7 +270,7 @@ function AnswersCard({ userId }: { userId: string }) {
       ) : (
         <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0 }}>
           {list.map((a) => {
-            const known = TOPICS.some((t) => t.slug === a.topic_slug);
+            const known = topics.some((t) => t.slug === a.topic_slug);
             return (
               <li key={a.id} style={{ borderTop: "1px solid rgb(var(--fg-rgb) / .15)", padding: "16px 0" }}>
                 {known ? (
@@ -271,6 +294,161 @@ function AnswersCard({ userId }: { userId: string }) {
               </li>
             );
           })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+const rowLink: CSSProperties = { fontSize: 18, color: "var(--fg)" };
+const quietBtn: CSSProperties = { font: "inherit", fontSize: 15, color: "var(--fg3)", background: "none", border: 0, padding: 0, cursor: "pointer", textDecoration: "underline", textUnderlineOffset: 3 };
+const row: CSSProperties = { display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "4px 16px", borderTop: "1px solid rgb(var(--fg-rgb) / .15)", padding: "12px 0" };
+
+/** How this person helped find the common truth, and a link to their public profile. */
+function PartCard({ userId }: { userId: string }) {
+  const c = useContribution(userId);
+  return (
+    <div id="part" className="liquid-glass" style={card}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 16 }}>
+        <h2 style={h2}>Your part in the common truth</h2>
+        <Link href={`/people/${userId}`} style={{ fontSize: 16, fontWeight: 600 }}>
+          Your public profile →
+        </Link>
+      </div>
+      {c ? <ContributionStats c={c} you /> : <p style={{ color: "var(--fg3)" }}>Loading…</p>}
+      <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--fg3)" }}>
+        An answer “backs the hard truth” when it says, in its own words, the part every side agrees on.
+      </p>
+    </div>
+  );
+}
+
+/** Topics and people you follow, with Unfollow. */
+function FollowingCard() {
+  const topics = useTopics();
+  const follows = useFollows();
+  const followed = topics.filter((t) => follows.topics.has(t.slug));
+  return (
+    <div id="following" className="liquid-glass" style={card}>
+      <h2 style={h2}>Following</h2>
+      <p style={{ margin: "8px 0 0", fontSize: 16, color: "var(--fg3)" }}>You get a message when a topic you follow, or one you answered, has a new hard truth.</p>
+      {!follows.ready ? (
+        <p style={{ color: "var(--fg3)" }}>Loading…</p>
+      ) : followed.length === 0 && follows.people.size === 0 ? (
+        <p style={{ fontSize: 17, color: "var(--fg2)" }}>
+          Nothing yet. Press Follow on any topic. <Link href="/#feed">See the feed →</Link>
+        </p>
+      ) : (
+        <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0 }}>
+          {followed.map((t) => (
+            <li key={t.slug} style={row}>
+              <Link href={topicHref(t.slug)} style={rowLink}>
+                {t.title}
+              </Link>
+              <button type="button" style={quietBtn} onClick={() => follows.toggleTopic(t.slug)}>
+                Unfollow
+              </button>
+            </li>
+          ))}
+          {follows.people.size > 0 && (
+            <li style={{ ...row, color: "var(--fg3)", fontSize: 16 }}>{`And ${follows.people.size} ${follows.people.size === 1 ? "person" : "people"}`}</li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+type MyRequest = { id: number; title: string; status: "new" | "published" | "declined"; topic_slug: string | null; created_at: string };
+const REQUEST_STATUS = { new: "Waiting for review", published: "Open for answers", declined: "Not added" } as const;
+
+/** Questions this person asked, and what happened to them. */
+function QuestionsCard({ userId }: { userId: string }) {
+  const [list, setList] = useState<MyRequest[] | null>(null);
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    let live = true;
+    supabase
+      .from("topic_requests")
+      .select("id, title, status, topic_slug, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (live) setList((data ?? []) as MyRequest[]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [userId]);
+  return (
+    <div id="questions" className="liquid-glass" style={card}>
+      <h2 style={h2}>Questions you asked</h2>
+      {list === null ? (
+        <p style={{ color: "var(--fg3)" }}>Loading…</p>
+      ) : list.length === 0 ? (
+        <p style={{ fontSize: 17, color: "var(--fg2)" }}>None yet. Use “Ask a question” at the top of any page.</p>
+      ) : (
+        <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0 }}>
+          {list.map((r) => (
+            <li key={r.id} style={row}>
+              {r.status === "published" && r.topic_slug ? (
+                <Link href={topicHref(r.topic_slug)} style={rowLink}>
+                  {r.title}
+                </Link>
+              ) : (
+                <span style={rowLink}>{r.title}</span>
+              )}
+              <span style={{ fontSize: 15, color: r.status === "published" ? "var(--accent-text)" : "var(--fg3)" }} suppressHydrationWarning>
+                {`${REQUEST_STATUS[r.status]} · ${timeAgo(r.created_at)}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Private search history (latest 50), with remove and clear. */
+function HistoryCard({ userId }: { userId: string }) {
+  const { items, remove, clear } = useSearchHistory(userId);
+  return (
+    <div id="history" className="liquid-glass" style={card}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+        <h2 style={h2}>Search history</h2>
+        {items && items.length > 0 && (
+          <button
+            type="button"
+            style={quietBtn}
+            onClick={() => {
+              if (window.confirm("Clear your whole search history?")) void clear();
+            }}
+          >
+            Clear all
+          </button>
+        )}
+      </div>
+      <p style={{ margin: "8px 0 0", fontSize: 16, color: "var(--fg3)" }}>Only you can see this. We keep your latest 50 searches.</p>
+      {items === null ? (
+        <p style={{ color: "var(--fg3)" }}>Loading…</p>
+      ) : items.length === 0 ? (
+        <p style={{ fontSize: 17, color: "var(--fg2)" }}>No searches yet.</p>
+      ) : (
+        <ul style={{ listStyle: "none", margin: "12px 0 0", padding: 0 }}>
+          {items.map((h) => (
+            <li key={h.id} style={row}>
+              <Link href={`/search?q=${encodeURIComponent(h.query)}`} style={rowLink}>
+                {h.query}
+              </Link>
+              <span style={{ display: "flex", gap: 14, fontSize: 15, color: "var(--fg3)" }}>
+                <span suppressHydrationWarning>{timeAgo(h.created_at)}</span>
+                <button type="button" style={quietBtn} onClick={() => remove(h.id)} aria-label={`Remove “${h.query}” from your history`}>
+                  Remove
+                </button>
+              </span>
+            </li>
+          ))}
         </ul>
       )}
     </div>

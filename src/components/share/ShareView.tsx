@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
+import { CreateTopicDialog } from "@/components/CreateTopic";
 import { PageShell } from "@/components/PageShell";
 import { usePrefs } from "@/components/PrefsProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
-import { DEFAULT_SHARE_TOPIC, ROLES, SHARE_TOPIC_TITLES, TOPICS, topicHref } from "@/data/content";
+import { ClaimBadge } from "@/components/explore/claims";
+import { ROLES, topicHref } from "@/data/content";
+import { closestGroup } from "@/data/topics/stats";
+import type { TopicGroup } from "@/data/topics/types";
 import { getSupabase } from "@/lib/supabase/client";
 import { SERIF, eyebrow, tilde } from "@/lib/styles";
 import { TopicCombo } from "./TopicCombo";
@@ -36,18 +40,24 @@ const tipRow: CSSProperties = {
 
 const DRAFT_KEY = "sunward-share-draft";
 
-/** "How do I bake bread?" → "how-do-i-bake-bread" (for topics that don't exist yet). */
-const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80) || "topic";
+/** A topic people can answer, with its sides (for the side picker). */
+export type ShareTopic = { slug: string; title: string; groups: Pick<TopicGroup, "name" | "summary" | "keywords" | "claim">[] };
 
-export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTopic?: string; openSignin: boolean }) {
+export function ShareView({
+  topics,
+  initialSlug,
+  initialSide,
+  openSignin: openOnLoad,
+}: {
+  topics: ShareTopic[];
+  initialSlug?: string;
+  initialSide?: number;
+  openSignin: boolean;
+}) {
   const { user, accounts, openSignin } = usePrefs();
-  const [topic, setTopic] = useState(initialTopic ?? DEFAULT_SHARE_TOPIC);
+  const [topic, setTopic] = useState(topics.find((t) => t.slug === initialSlug)?.title ?? "");
+  const [side, setSide] = useState<number | null>(initialSide ?? null);
+  const [asking, setAsking] = useState(false);
   const [view, setView] = useState("");
   const [exp, setExp] = useState("");
   const [src, setSrc] = useState("");
@@ -63,32 +73,39 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
       const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null");
       if (!d) return;
       /* eslint-disable react-hooks/set-state-in-effect -- restore the draft once after mount */
-      if (d.topic) setTopic(d.topic);
+      // Restore only a draft for the same topic (or any draft when no topic was asked for).
+      if (!d.topic || (initialSlug && d.topic !== topics.find((t) => t.slug === initialSlug)?.title)) return;
+      setTopic(d.topic);
+      if (typeof d.side === "number" && initialSide === undefined) setSide(d.side);
       setView(d.view ?? "");
       setExp(d.exp ?? "");
       setSrc(d.src ?? "");
       setRole(d.role ?? null);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
   useEffect(() => {
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ topic, view, exp, src, role }));
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ topic, side, view, exp, src, role }));
     } catch {}
-  }, [topic, view, exp, src, role]);
+  }, [topic, side, view, exp, src, role]);
 
-  const known = TOPICS.find((t) => t.title.toLowerCase() === topic.trim().toLowerCase());
-  const slug = known?.slug ?? slugify(topic);
+  const known = topics.find((t) => t.title.toLowerCase() === topic.trim().toLowerCase()) ?? null;
+  const slug = known?.slug ?? "";
+  // Until they pick one, suggest the side whose words match what they wrote.
+  const suggested = known && side === null ? closestGroup(known, `${view} ${exp}`) : -1;
+  const chosen = side ?? (suggested >= 0 ? suggested : null);
 
   // One answer per person per topic: if they already answered this one, load it for editing.
   const [editing, setEditing] = useState(false);
   useEffect(() => {
     const supabase = getSupabase();
-    if (!supabase || !user) return;
+    if (!supabase || !user || !slug) return;
     let alive = true;
     supabase
       .from("answers")
-      .select("viewpoint, explanation, source, role")
+      .select("viewpoint, explanation, source, role, side")
       .eq("topic_slug", slug)
       .eq("user_id", user.id)
       .maybeSingle()
@@ -100,6 +117,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
           setExp(data.explanation);
           setSrc(data.source ?? "");
           setRole(data.role ?? null);
+          if (data.side !== null && side === null) setSide(data.side);
         }
       });
     return () => {
@@ -123,6 +141,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
       {
         topic_slug: slug,
         topic_title: (known?.title ?? topic.trim()).slice(0, 160),
+        side: chosen,
         viewpoint: view.trim(),
         explanation: exp.trim(),
         source: src.trim() || null,
@@ -149,13 +168,15 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on first load
   }, []);
 
+  const topicErr = tried && !known ? (topic.trim() ? "That topic doesn't exist yet. Ask it as a question:" : "Please pick a topic.") : "";
+  const sideErr = tried && known && chosen === null ? "Please pick the side closest to yours." : "";
   const viewErr = tried && !view.trim() ? "Please write your viewpoint." : "";
   const expErr = tried && exp.trim().length < 20 ? "Please explain a little more (at least 20 letters)." : "";
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (!view.trim() || exp.trim().length < 20) return;
+    if (!known || chosen === null || !view.trim() || exp.trim().length < 20) return;
     if (user || !accounts) {
       void save();
       return;
@@ -177,6 +198,7 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
     <PageShell>
       <SiteHeader navBase="/" />
 
+      {asking && <CreateTopicDialog query={topic} onClose={() => setAsking(false)} />}
       {!done ? (
         <section
           style={{
@@ -217,11 +239,78 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
                 <TopicCombo
                   id="f-topic"
                   value={topic}
-                  onChange={setTopic}
-                  options={SHARE_TOPIC_TITLES}
-                  inputStyle={input("rgb(var(--fg-rgb) / .14)")}
+                  onChange={(v) => {
+                    setTopic(v);
+                    setSide(null);
+                  }}
+                  options={topics.map((t) => t.title)}
+                  inputStyle={input(topicErr ? "var(--accent)" : "rgb(var(--fg-rgb) / .14)")}
                 />
+                {topic.trim() && !known && (
+                  <p style={{ margin: 0, fontSize: 17, color: "var(--fg2)" }}>
+                    {topicErr ? <strong style={{ color: "var(--error-text)" }}>{topicErr} </strong> : "No one has asked this yet. "}
+                    <button
+                      type="button"
+                      onClick={() => setAsking(true)}
+                      style={{ font: "inherit", fontWeight: 700, color: "var(--accent-text)", background: "none", border: 0, padding: 0, cursor: "pointer" }}
+                    >
+                      Ask it as a question →
+                    </button>
+                  </p>
+                )}
+                {!topic.trim() && topicErr && (
+                  <span role="alert" style={{ fontSize: 16, color: "var(--error-text)", fontWeight: 700 }}>
+                    {topicErr}
+                  </span>
+                )}
               </div>
+              {known && (
+                <fieldset style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+                  <legend style={{ ...label, padding: 0, marginBottom: 10 }}>Which side is closest to yours?</legend>
+                  <span style={help}>Your answer joins that side. Not sure? Write it first and we&apos;ll suggest one.</span>
+                  <div role="radiogroup" aria-label="Side" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,230px),1fr))", gap: 8 }}>
+                    {known.groups.map((g, i) => {
+                      const on = chosen === i;
+                      return (
+                        <button
+                          key={g.name}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => setSide(i)}
+                          className={on ? undefined : "liquid-glass"}
+                          style={{
+                            display: "grid",
+                            gap: 4,
+                            textAlign: "left",
+                            font: "inherit",
+                            color: "var(--fg)",
+                            background: on ? "rgb(255 122 77 / .14)" : undefined,
+                            border: on ? "1px solid var(--accent)" : 0,
+                            borderRadius: 16,
+                            padding: "12px 14px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px" }}>
+                            <strong style={{ fontSize: 17 }}>{g.name}</strong>
+                            {on && side === null && (
+                              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--accent-text)" }}>Suggested</span>
+                            )}
+                          </span>
+                          <span style={{ fontSize: 14, color: "var(--fg3)" }}>{g.summary}</span>
+                          <ClaimBadge kind={g.claim} style={{ justifySelf: "start", fontSize: 10, padding: "2px 7px", marginTop: 2 }} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {sideErr && (
+                    <span role="alert" style={{ fontSize: 16, color: "var(--error-text)", fontWeight: 700 }}>
+                      {sideErr}
+                    </span>
+                  )}
+                </fieldset>
+              )}
               <div style={field}>
                 <label htmlFor="f-view" style={label}>
                   Your viewpoint
@@ -432,12 +521,12 @@ export function ShareView({ initialTopic, openSignin: openOnLoad }: { initialTop
           </h1>
           <p style={{ margin: "26px 0 0", fontSize: 22, color: "var(--fg2)" }}>
             {accounts
-              ? `Your viewpoint is now one side of “${topic}”. Others can read it, agree with it, and add their own.`
+              ? `Your viewpoint is now part of “${known?.groups[chosen ?? 0]?.name ?? topic}” on “${topic}”. Others can read it, agree with it, and add their own.`
               : `This was a preview: accounts aren't connected yet, so your viewpoint on “${topic}” wasn't saved.`}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 16, marginTop: 38 }}>
             <Link
-              href={known ? topicHref(known.slug) : "/topics"}
+              href={known ? topicHref(known.slug, chosen ?? undefined) : "/topics"}
               className="hv-accent-btn"
               style={{
                 fontSize: 19,
