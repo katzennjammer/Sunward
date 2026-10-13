@@ -4,15 +4,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { key0Regex, markFirst, type AnswerStats } from "@/data/topics/stats";
-import type { Answer, TopicData } from "@/data/topics/types";
+import { type AnswerStats, type SideCover } from "@/data/topics/stats";
+import { countryName } from "@/data/countries";
+import type { TopicData } from "@/data/topics/types";
 import { ClaimBadge } from "@/components/explore/claims";
 import { accentBtn, fmt, linkBtn, pillBtn, useReducedMotion } from "@/components/explore/panels";
-import { Marked } from "@/lib/marked";
-import { SERIF, markStyle } from "@/lib/styles";
+import { SERIF } from "@/lib/styles";
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
-const sideMark = markStyle(5, 5, true);
 const STEP_DEG = 60; // six faces
 
 /**
@@ -24,7 +23,7 @@ const STEP_DEG = 60; // six faces
 export function HexPrism({
   topic,
   stats,
-  top,
+  covers,
   openGroup,
   step,
   setStep,
@@ -33,7 +32,8 @@ export function HexPrism({
   topic: TopicData;
   stats: AnswerStats;
   /** Each side's most agreed-with answer (or null). */
-  top: (Answer | null)[];
+  /** Per side: who says it and who said it first (no single answer is shown as the side's cover). */
+  covers: SideCover[];
   openGroup: (g: number) => void;
   /** Which side faces the viewer (any integer; side = step mod 6). Owned by the page so links can turn it. */
   step: number;
@@ -43,7 +43,6 @@ export function HexPrism({
 }) {
   const groups = topic.groups;
   const N = groups.length;
-  const re = key0Regex(topic);
   const reduced = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const dx0 = useRef(0);
@@ -142,7 +141,7 @@ export function HexPrism({
             const front = Math.abs(rel) < STEP_DEG / 2;
             const shade = Math.min(narrow ? 0.94 : 0.85, (1 - Math.cos((rel * Math.PI) / 180)) * (narrow ? 1.9 : 0.6));
             const s = stats.perGroup[i];
-            const best = top[i];
+            const cover = covers[i];
             return (
               <article
                 key={g.name}
@@ -192,33 +191,22 @@ export function HexPrism({
                 <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: w < 300 ? 28 : 32, lineHeight: 1.05, letterSpacing: "-.02em", color: "var(--fg)" }}>
                   {g.name}
                 </h3>
-                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, color: "var(--fg2)" }}>{g.summary}</p>
+                <p style={{ margin: 0, fontSize: 18, lineHeight: 1.45, color: "var(--fg)" }}>{g.summary}</p>
                 <div style={{ paddingTop: 12, borderTop: "1px solid rgb(var(--fg-rgb) / .18)", minHeight: 0, overflow: "hidden" }}>
-                  {best ? (
+                  {cover.first ? (
                     <>
-                      <p style={{ margin: 0, fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fg3)" }}>
-                        Most agreed with
-                      </p>
-                      <p style={{ margin: "6px 0 0", fontSize: w < 300 ? 18 : 19, lineHeight: 1.3, fontWeight: 600, color: "var(--fg)" }}>
-                        <Marked text={markFirst(best.viewpoint, re)} markStyle={sideMark} />
-                      </p>
-                      <p
-                        style={{
-                          margin: "6px 0 0",
-                          fontSize: 15,
-                          lineHeight: 1.5,
-                          color: "var(--fg2)",
-                          display: "-webkit-box",
-                          WebkitLineClamp: w < 300 ? 4 : 5,
-                          WebkitBoxOrient: "vertical",
-                          overflow: "hidden",
-                        }}
-                      >
-                        <Marked text={markFirst(best.explanation, re)} markStyle={sideMark} />
-                      </p>
-                      <p style={{ margin: "8px 0 0", fontSize: 14, color: "var(--fg3)" }}>
-                        {best.name}
-                        {best.role ? ` · ${best.role}` : ""} · {fmt(best.agree)} agree
+                      {cover.roles && (
+                        <>
+                          <p style={{ margin: 0, fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fg3)" }}>Who says it</p>
+                          <p style={{ margin: "4px 0 0", fontSize: 16, color: "var(--fg)" }}>{cover.roles}</p>
+                        </>
+                      )}
+                      <p style={{ margin: "10px 0 0", fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fg3)" }}>First said by</p>
+                      <p style={{ margin: "4px 0 0", fontSize: 16, color: "var(--fg)" }}>
+                        {cover.first.name}
+                        <span style={{ color: "var(--fg3)" }}>
+                          {[cover.first.role, countryName(cover.first.country)].filter(Boolean).map((x) => ` · ${x}`)}
+                        </span>
                       </p>
                     </>
                   ) : (

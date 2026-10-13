@@ -11,7 +11,7 @@ About 15 minutes.
    Sunward doesn't need it).
 
 ## 2. Create the tables
-In the project, open **SQL Editor → New query** and run these four files,
+In the project, open **SQL Editor → New query** and run these five files,
 in this order (paste the whole file, click **Run**, wait for "Success"):
 
 1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
@@ -19,7 +19,10 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
    search history, asked questions, reports, and the numbers for the feed.
 3. `supabase/migrations/20261014000000_replies.sql`: replies under answers,
    reply notifications, and the signed-in "For you" feed.
-4. `supabase/seed/topics.sql`: the 11 starting topics.
+4. `supabase/migrations/20261015000000_truth.sql`: how a hard truth earns its
+   name (see below), I agree / I disagree votes, and countries.
+5. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
+   topics that are new in the file and leaves the ones you have alone.
 
 Make sure nothing is highlighted in the editor when you click **Run** (with
 text selected, Supabase runs only the selection), and that the whole file was
@@ -111,9 +114,28 @@ testing. Before launch, add your own SMTP (e.g. Resend) under
 | `search_history` (latest 50) | only the person | only the person |
 | `topic_requests` (asked questions) | the person and admins | the person asks; admins decide |
 | `replies` (under answers) | everyone (unless hidden) | the person (at most 30 a day) |
+| `truth_votes` (I agree / I disagree) | the person and admins (reasons are public) | the person (one per topic) |
 | `reports` (answers or replies) | the person and admins | the person reports; admins resolve |
 | `stands`, `topic_follows`, `follows`, `saved_sources` | only the person | only the person |
 
-A topic shows its agreement numbers once it has 30 answers; until then it
-shows progress toward 30 and calls its hard truth a draft. The daily game uses
-only topics with 30 or more answers.
+## How a hard truth earns its name
+Each person gets one voice on a topic: their answer (does it say the hard
+truth?) or their I agree / I disagree vote, which replaces what their answer
+says. Disagreeing needs a reason, shown publicly.
+
+| Standing | Rule |
+|---|---|
+| Draft | fewer than 30 people |
+| Hard truth | 90% or more of them back it |
+| Popular belief | 50% to 89% |
+| Disputed | under 50% |
+
+The standing is re-checked after every answer and vote, logged with its date
+("Hard truth since …, held for 3 months"), and followers get a notification
+when a topic becomes, or stops being, a hard truth. To change the numbers,
+edit `truth_status_for` in `20261015000000_truth.sql` (and `HARD_TRUTH_PCT` /
+`POPULAR_PCT` / `MIN_ANSWERS` in `src/data/topics/types.ts` so the wording
+matches), then run the file again.
+
+Against vote spam: you must be signed in, accounts can vote after their first
+hour, at most 50 votes a day, and one vote per topic.

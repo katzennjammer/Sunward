@@ -11,8 +11,9 @@
 /** How a claim is labelled. See CLAIM_LABELS for the wording. */
 export type ClaimKind = "hard-truth" | "popular" | "disputed";
 
+/** Labels on the sides (set by editors). A topic's own hard truth gets its standing from people instead: see TRUTH_STATUS. */
 export const CLAIM_LABELS: Record<ClaimKind, { label: string; explain: string }> = {
-  "hard-truth": { label: "Hard truth", explain: "Shared across groups and backed by evidence." },
+  "hard-truth": { label: "Backed by evidence", explain: "Shared across groups and backed by evidence." },
   popular: { label: "Popular belief", explain: "Many people say it, but there is no strong evidence." },
   disputed: { label: "Disputed ?", explain: "Groups disagree, or the evidence goes against it." },
 };
@@ -91,6 +92,8 @@ export type Answer = {
   source: string | null;
   /** People who agree with this answer. */
   agree: number;
+  /** ISO country code, if the writer gave one. */
+  country: string | null;
   /** Visible replies under it. */
   replies: number;
   createdAt: string;
@@ -102,6 +105,38 @@ export type Answer = {
  * the first.
  */
 export const MIN_ANSWERS = 30;
+
+/**
+ * How a topic's hard truth stands with people. Worked out by the database
+ * (truth_status_for in supabase/migrations/20261015000000_truth.sql); these
+ * numbers are only for wording and must match it.
+ */
+export type TruthStatus = "draft" | "hard_truth" | "popular" | "disputed";
+export const HARD_TRUTH_PCT = 90;
+export const POPULAR_PCT = 50;
+export const TRUTH_STATUS: Record<TruthStatus, { label: string; explain: string }> = {
+  draft: { label: "Draft", explain: `Fewer than ${MIN_ANSWERS} people have had their say, so it can't be called yet.` },
+  hard_truth: { label: "Hard truth", explain: `At least ${HARD_TRUTH_PCT}% of ${MIN_ANSWERS} or more people back it.` },
+  popular: { label: "Popular belief", explain: `Between ${POPULAR_PCT}% and ${HARD_TRUTH_PCT - 1}% of people back it: many, but not nearly all.` },
+  disputed: { label: "Disputed", explain: `Fewer than half of the people who had their say back it.` },
+};
+
+/** Where a topic's hard truth stands: one voice per person (their answer, or their I agree / I disagree). */
+export type TopicTruth = {
+  people: number;
+  backing: number;
+  disagree: number;
+  status: TruthStatus;
+  /** When it reached this standing. */
+  since: string | null;
+};
+
+/** The standing worked out from answers alone (before the database does it, or when it can't be reached). */
+export function truthFromCounts(people: number, backing: number, disagree = 0, since: string | null = null): TopicTruth {
+  const pct = people ? (backing / people) * 100 : 0;
+  const status: TruthStatus = people < MIN_ANSWERS ? "draft" : pct >= HARD_TRUTH_PCT ? "hard_truth" : pct >= POPULAR_PCT ? "popular" : "disputed";
+  return { people, backing, disagree, status, since };
+}
 
 export function topicFromRow(row: {
   slug: string;

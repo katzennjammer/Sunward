@@ -135,3 +135,21 @@ export function topAnswers(topic: TopicData, answers: Answer[]): (Answer | null)
   }
   return best;
 }
+
+/** What a side's cover shows instead of any one person's answer: who says it, and who said it first. */
+export type SideCover = { first: Answer | null; roles: string; count: number };
+
+export function sideCovers(topic: TopicData, answers: Answer[]): SideCover[] {
+  return topic.groups.map((_, i) => {
+    const mine = answers.filter((a) => a.group === i);
+    const first = mine.reduce<Answer | null>((f, a) => (!f || a.createdAt < f.createdAt ? a : f), null);
+    const byRole = new Map<string, number>();
+    for (const a of mine) if (a.role) byRole.set(a.role, (byRole.get(a.role) ?? 0) + 1);
+    const roles = [...byRole.entries()]
+      .sort((x, y) => y[1] - x[1])
+      .slice(0, 3)
+      .map(([r, n]) => `${n} ${n === 1 ? r.toLowerCase() : rolePlural(r)}`)
+      .join(", ");
+    return { first, roles, count: mine.length };
+  });
+}

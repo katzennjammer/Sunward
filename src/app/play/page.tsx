@@ -8,35 +8,29 @@ import { plain } from "@/data/topics/stats";
 import { getTopicStats, getTopics } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Guess the hard truth · Sunward",
-  description: "A daily game: guess how many people agree with today's hard truth.",
+  title: "Spot the hard truth · Sunward",
+  description: "A daily game: people hear all of these. Only one is backed by the evidence. Which is it?",
 };
 
-/** Daily game, from topics with enough real answers to measure. The game itself runs in the browser. */
+/** Daily game: one confusing question a day; the game itself runs in the browser. */
 export default async function PlayPage() {
   const [topics, stats] = await Promise.all([getTopics(), getTopicStats()]);
-  const items = topics.map((t) => ({ t, item: toListItem(t, stats[t.slug]) }));
-  const ready: GameTopic[] = items
-    .filter(({ item }) => item.enough)
-    .map(({ t, item }) => ({
+  const game: GameTopic[] = topics.map((t) => {
+    const item = toListItem(t, stats[t.slug]);
+    return {
       slug: t.slug,
       title: t.title,
       hardTruth: plain(t.hardTruth.text),
-      key0: t.key0.word,
-      agreePct: item.agreePct ?? 0,
-      total: item.answers,
-      groups: t.groups.map((g, i) => ({ name: g.name, pct: Math.round((item.perSide[i] / item.answers) * 100), claim: g.claim })),
-    }));
-  const soon = items
-    .filter(({ item }) => !item.enough)
-    .sort((a, b) => b.item.answers - a.item.answers)
-    .slice(0, 3)
-    .map(({ item }) => ({ slug: item.slug, title: item.title, answers: item.answers }));
-
+      status: item.status,
+      people: item.people,
+      backing: Math.round(((item.agreePct ?? 0) / 100) * item.people),
+      claims: t.groups.map((g) => ({ name: g.name, summary: g.summary, claim: g.claim, note: g.claimNote })),
+    };
+  });
   return (
     <PageShell>
       <SiteHeader navBase="/" shareHref="/share" />
-      <GuessGame topics={ready} soon={soon} />
+      <GuessGame topics={game} />
       <CompactFooter />
     </PageShell>
   );

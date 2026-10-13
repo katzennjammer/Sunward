@@ -28,6 +28,13 @@ const bodyCopy: CSSProperties = { fontSize: 21, color: "var(--fg2)", textWrap: "
 const nameP: CSSProperties = { margin: "16px 0 0", fontSize: 20, color: "var(--fg2)", textWrap: "pretty" };
 const howCard: CSSProperties = { display: "flex", flexDirection: "column", minHeight: 360, padding: 24, borderRadius: 20 };
 
+const RULES = [
+  { name: "Draft", rule: "Fewer than 30 people", why: "Too few voices to call anything. It shows how many more are needed." },
+  { name: "Hard truth", rule: "90% or more of 30+ people back it", why: "Almost everyone, from every side, says it in their own words." },
+  { name: "Popular belief", rule: "50% to 89% back it", why: "Most people, but not nearly all. Something important is still disputed." },
+  { name: "Disputed", rule: "Fewer than half back it", why: "People are split. Read the reasons on each side." },
+];
+
 const HOW = [
   {
     title: "Ask or share",
@@ -121,6 +128,32 @@ export default function AboutPage() {
       </section>
 
       <div style={container}>
+      {/* The rules for a hard truth */}
+      <section id="rules" aria-labelledby="rules-title" style={{ padding: "100px 0", scrollMarginTop: 20 }}>
+        <p style={{ ...eyebrow, margin: "0 0 16px" }}>No guesswork</p>
+        <h2 id="rules-title" style={{ ...sectionH2, textWrap: "balance" }}>
+          How a hard truth is decided <span style={tilde}>~</span>
+        </h2>
+        <p style={{ ...bodyCopy, maxWidth: 760, margin: "24px 0 0" }}>
+          Every person gets one voice on a topic: their answer (does it say the hard truth, in their own words?) or, if they press
+          I agree or I disagree, that vote. Disagreeing needs a reason, and everyone can read it.
+        </p>
+        <ol style={{ listStyle: "none", margin: "40px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,230px),1fr))", gap: 16 }}>
+          {RULES.map((r) => (
+            <li key={r.name} className="liquid-glass" style={{ padding: 24, borderRadius: 20 }}>
+              <p style={{ margin: 0, fontFamily: SERIF, fontSize: 34, lineHeight: 1 }}>{r.name}</p>
+              <p style={{ margin: "10px 0 0", fontSize: 17, fontWeight: 600 }}>{r.rule}</p>
+              <p style={{ margin: "8px 0 0", fontSize: 16, color: "var(--fg2)" }}>{r.why}</p>
+            </li>
+          ))}
+        </ol>
+        <p style={{ ...bodyCopy, fontSize: 18, maxWidth: 760, margin: "28px 0 0" }}>
+          A standing can change at any time: if support drops below 90%, a hard truth becomes a popular belief again, and everyone
+          who follows the topic is told. Each hard truth shows how long it has held, so the ones that have stood for years without
+          losing support are easy to spot.
+        </p>
+      </section>
+
       {/* Mission */}
       <section
         id="mission"

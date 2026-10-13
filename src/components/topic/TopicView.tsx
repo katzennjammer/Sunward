@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
-import { answerStats, rolePlural, topAnswers, type AnswerStats } from "@/data/topics/stats";
-import { MIN_ANSWERS, type Answer, type TopicData } from "@/data/topics/types";
-import { timeAgo } from "@/data/topics/list";
+import { answerStats, rolePlural, sideCovers, type AnswerStats } from "@/data/topics/stats";
+import { MIN_ANSWERS, TRUTH_STATUS, truthFromCounts, type Answer, type TopicData, type TopicTruth } from "@/data/topics/types";
+import { heldFor } from "@/data/topics/list";
 import { usePrefs } from "@/components/PrefsProvider";
 import { getSupabase } from "@/lib/supabase/client";
-import { ClaimBadge, ClaimLegend } from "@/components/explore/claims";
+import { ClaimLegend, TruthBadge } from "@/components/explore/claims";
 import { Explorer } from "@/components/explore/Explorer";
 import {
   AnswerPanel,
@@ -25,6 +25,8 @@ import { BrainForm } from "./BrainForm";
 import { HexPrism } from "./HexPrism";
 import { AnswerActionsContext, type AnswerActions } from "./answer-actions";
 import { AnswersList } from "./AnswersList";
+import { ShareTruth } from "./ShareTruth";
+import { TruthVote } from "./TruthVote";
 import { WhereYouStand, parseStand, standKey } from "./WhereYouStand";
 import { WhoSaysWhat, roleOf } from "./WhoSaysWhat";
 
@@ -58,9 +60,10 @@ const MAZE_MIN = 10;
  * answers list. One set of real answers feeds them all, so every number on
  * the page agrees. Agreeing and reporting update the page right away.
  */
-export function TopicView({ topic, initialAnswers }: { topic: TopicData; initialAnswers: Answer[] }) {
+export function TopicView({ topic, initialAnswers, initialTruth }: { topic: TopicData; initialAnswers: Answer[]; initialTruth: TopicTruth }) {
   const { user, openSignin } = usePrefs();
   const [answers, setAnswers] = useState(initialAnswers);
+  const [truth, setTruth] = useState(initialTruth);
   const [agreed, setAgreed] = useState<ReadonlySet<number>>(new Set());
   const [reported, setReported] = useState<ReadonlySet<number>>(new Set());
   const [view, setView] = useState<View>("prism");
@@ -169,7 +172,7 @@ export function TopicView({ topic, initialAnswers }: { topic: TopicData; initial
   const shown = useMemo(() => (role ? answers.filter((a) => roleOf(a) === role) : answers), [answers, role]);
   const shownStats = useMemo(() => (role ? answerStats(topic, shown) : stats), [topic, shown, role, stats]);
   const groupAnswers = useMemo(() => topic.groups.map((_, g) => shown.filter((a) => a.group === g)), [topic, shown]);
-  const top = useMemo(() => topAnswers(topic, shown), [topic, shown]);
+  const covers = useMemo(() => sideCovers(topic, shown), [topic, shown]);
   const who = role ? rolePlural(role) : null;
   const shareHref = `/share?t=${topic.slug}`;
 
@@ -255,6 +258,8 @@ export function TopicView({ topic, initialAnswers }: { topic: TopicData; initial
 
       <HardTruthCard
         topic={topic}
+        truth={truth}
+        onTruth={setTruth}
         stats={shownStats}
         who={who}
         shareHref={shareHref}
@@ -324,13 +329,13 @@ export function TopicView({ topic, initialAnswers }: { topic: TopicData; initial
           <div className="sw-explore-grid">
             <div style={{ minWidth: 0 }}>
               {view === "prism" ? (
-                <HexPrism topic={topic} stats={shownStats} top={top} openGroup={openGroup} step={prismStep} setStep={setPrismStep} mine={mine} />
+                <HexPrism topic={topic} stats={shownStats} covers={covers} openGroup={openGroup} step={prismStep} setStep={setPrismStep} mine={mine} />
               ) : (
                 <BrainForm
                   topic={topic}
                   answers={shown}
                   stats={shownStats}
-                  top={top}
+                  covers={covers}
                   mine={mine}
                   openGroup={openGroup}
                   pickAnswer={(i) => setSel({ kind: "answer", i })}
@@ -445,6 +450,8 @@ function Locked({ view, count, shareHref, answered }: { view: View; count: numbe
 
 function HardTruthCard({
   topic,
+  truth,
+  onTruth,
   stats,
   who,
   shareHref,
@@ -452,6 +459,9 @@ function HardTruthCard({
   onShow,
 }: {
   topic: TopicData;
+  /** Where the hard truth stands with everyone (one voice per person). */
+  truth: TopicTruth;
+  onTruth: (t: TopicTruth) => void;
   stats: AnswerStats;
   /** Plural name of the kind of person the page is filtered to, if any. */
   who: string | null;
@@ -460,6 +470,11 @@ function HardTruthCard({
   canShow: boolean;
   onShow: () => void;
 }) {
+  // Filtered to one kind of person: their answers only. Otherwise everyone's voice.
+  const t = who ? truthFromCounts(stats.total, stats.key0) : truth;
+  const enough = t.people >= MIN_ANSWERS;
+  const pct = t.people ? Math.round((t.backing / t.people) * 100) : 0;
+  const since = [t.since, topic.truthUpdatedAt].filter((d): d is string => !!d).sort().at(-1) ?? null;
   const rows = [
     {
       term: "Key word",
@@ -470,7 +485,7 @@ function HardTruthCard({
       : []),
     { term: "Disagreement", detail: topic.disagreement },
   ];
-  const progress = Math.min(100, Math.round((stats.total / MIN_ANSWERS) * 100));
+  const progress = Math.min(100, Math.round((t.people / MIN_ANSWERS) * 100));
   return (
     <div
       id="hard-truth"
@@ -482,7 +497,7 @@ function HardTruthCard({
         display: "grid",
         gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))",
         gap: "28px 48px",
-        alignItems: "center",
+        alignItems: "start",
         padding: "clamp(24px,4vw,48px)",
         background: "var(--inv-bg)",
         color: "var(--inv-fg)",
@@ -504,57 +519,64 @@ function HardTruthCard({
           >
             The hard truth{stats.enough ? ` · ${stats.key0Sides} of ${topic.groups.length} sides agree` : ""}
           </p>
-          <ClaimBadge kind={topic.hardTruth.claim} />
+          <TruthBadge status={t.status} />
         </div>
         <p style={{ margin: 0, fontFamily: HEADER_SERIF, fontSize: "clamp(26px,2.8vw,38px)", lineHeight: 1.2, textWrap: "pretty" }}>
           <Marked text={topic.hardTruth.text} markStyle={markStyle(8, 8)} />
         </p>
         <p style={{ margin: "12px 0 0", fontSize: 16, color: "var(--inv-muted)" }}>{topic.hardTruth.note}</p>
-        {topic.truthUpdatedAt && (
-          <p suppressHydrationWarning style={{ margin: "10px 0 0", fontSize: 14, color: "var(--inv-muted)" }}>
-            Updated {timeAgo(topic.truthUpdatedAt)}
+        {since && !who && (
+          <p suppressHydrationWarning style={{ margin: "12px 0 0", fontSize: 14, color: "var(--inv-muted)" }}>
+            {t.status === "draft"
+              ? `Draft since ${dateLong(since)}`
+              : `${TRUTH_STATUS[t.status].label} since ${dateLong(since)} · held for ${heldFor(since)}`}
+            {t.disagree ? ` · ${fmt(t.disagree)} ${t.disagree === 1 ? "person disagrees" : "people disagree"}` : ""}
           </p>
         )}
+        <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--inv-muted)" }}>{TRUTH_STATUS[t.status].explain}</p>
+        <ShareTruth topic={topic} truth={t} />
       </div>
       <div style={{ minWidth: 0 }}>
-        {stats.enough ? (
+        {enough ? (
           <>
             <p style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
-              Based on {fmt(stats.total)} answers{who ? ` from ${who}` : ""} · {stats.agreePct}% agree
+              Based on {fmt(t.people)} people{who ? ` (${who})` : ""} · {pct}% back it
             </p>
             <div
               role="meter"
               aria-label="Agreement with the hard truth"
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={stats.agreePct}
-              aria-valuetext={`${stats.agreePct}% of ${fmt(stats.total)} answers agree`}
-              style={{ marginTop: 12, height: 14, borderRadius: 999, background: "rgb(var(--inv-fg-rgb) / .14)", overflow: "hidden" }}
+              aria-valuenow={pct}
+              aria-valuetext={`${pct}% of ${fmt(t.people)} people back it`}
+              style={{ position: "relative", marginTop: 12, height: 14, borderRadius: 999, background: "rgb(var(--inv-fg-rgb) / .14)", overflow: "hidden" }}
             >
-              <div style={{ width: `${stats.agreePct}%`, height: "100%", background: "#e0392b", borderRadius: 999 }} />
+              <div style={{ width: `${pct}%`, height: "100%", background: "#e0392b", borderRadius: 999 }} />
+              {/* Where it becomes a hard truth */}
+              <span aria-hidden="true" style={{ position: "absolute", top: 0, bottom: 0, left: "90%", width: 2, background: "var(--inv-fg)" }} />
             </div>
             <p style={{ margin: "10px 0 0", fontSize: 15, color: "var(--inv-muted)" }}>
-              {fmt(stats.key0)} of {fmt(stats.total)} answers mention {topic.key0.word} ({topic.key0.idea}).
+              {fmt(t.backing)} of {fmt(t.people)} back it ({topic.key0.idea}). The line marks 90%, where it counts as a hard truth.
             </p>
           </>
         ) : (
           <>
             <p style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
-              {stats.total === 0 ? "Waiting for the first answers" : `${fmt(stats.total)} of ${MIN_ANSWERS} answers so far`}
+              {t.people === 0 ? "Waiting for the first answers" : `${fmt(t.people)} of ${MIN_ANSWERS} people so far`}
             </p>
             <div
               role="progressbar"
-              aria-label="Answers needed to measure agreement"
+              aria-label="People needed to measure agreement"
               aria-valuemin={0}
               aria-valuemax={MIN_ANSWERS}
-              aria-valuenow={stats.total}
+              aria-valuenow={t.people}
               style={{ marginTop: 12, height: 14, borderRadius: 999, background: "rgb(var(--inv-fg-rgb) / .14)", overflow: "hidden" }}
             >
               <div style={{ width: `${progress}%`, height: "100%", background: "var(--inv-accent)", borderRadius: 999 }} />
             </div>
             <p style={{ margin: "10px 0 0", fontSize: 15, color: "var(--inv-muted)" }}>
-              This hard truth is a draft. At {MIN_ANSWERS} answers, Sunward shows how many people actually agree.
-              {stats.total > 0 ? ` ${fmt(stats.key0)} ${stats.key0 === 1 ? "answer mentions" : "answers mention"} ${topic.key0.word} so far.` : ""}
+              This hard truth is a draft. At {MIN_ANSWERS} people, Sunward shows how many actually back it.
+              {t.people > 0 ? ` ${fmt(t.backing)} of ${fmt(t.people)} back it so far.` : ""}
             </p>
           </>
         )}
@@ -586,10 +608,13 @@ function HardTruthCard({
             Add your answer →
           </Link>
         )}
+        <TruthVote slug={topic.slug} onChange={onTruth} />
       </div>
     </div>
   );
 }
+
+const dateLong = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 const invBtn: CSSProperties = {
   marginTop: 18,

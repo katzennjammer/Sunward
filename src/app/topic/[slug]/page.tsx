@@ -8,14 +8,16 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { HealthNote } from "@/components/topic/HealthNote";
 import { TopicView } from "@/components/topic/TopicView";
-import { categoryId } from "@/data/content";
+import { categoryHref } from "@/data/content";
+import { plain } from "@/data/topics/stats";
 import { timeAgo } from "@/data/topics/list";
-import { getTopic, getTopicAnswers, getTopicUpdates } from "@/lib/data";
+import { getTopic, getTopicAnswers, getTopicTruth, getTopicUpdates } from "@/lib/data";
 import { SERIF, borderTop18, eyebrow, tilde } from "@/lib/styles";
 
 export async function generateMetadata({ params }: PageProps<"/topic/[slug]">): Promise<Metadata> {
   const topic = await getTopic((await params).slug);
-  return { title: topic ? `${topic.title} · Sunward` : "Sunward" };
+  if (!topic) return { title: "Sunward" };
+  return { title: `${topic.title} · Sunward`, description: `The hard truth: ${plain(topic.hardTruth.text)} See every side on Sunward.` };
 }
 
 const topicH1: CSSProperties = {
@@ -33,6 +35,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
   const topic = await getTopic((await params).slug);
   if (!topic) notFound();
   const [answers, updates] = await Promise.all([getTopicAnswers(topic), getTopicUpdates(topic.slug)]);
+  const truth = await getTopicTruth(topic, answers);
   const shareHref = `/share?t=${topic.slug}`;
 
   return (
@@ -45,7 +48,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
       >
         <Link href="/topics">Topics</Link>
         <span aria-hidden="true">/</span>
-        <Link href={`/topics#${categoryId(topic.category)}`} style={{ color: "var(--fg3)" }}>
+        <Link href={categoryHref(topic.category)} style={{ color: "var(--fg3)" }}>
           {topic.category}
         </Link>
         <span aria-hidden="true">/</span>
@@ -63,7 +66,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
         </div>
         {topic.health && <HealthNote />}
         <div style={{ marginTop: 28 }}>
-          <TopicView topic={topic} initialAnswers={answers} />
+          <TopicView topic={topic} initialAnswers={answers} initialTruth={truth} />
         </div>
       </section>
 

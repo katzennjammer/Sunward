@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { usePrefs } from "@/components/PrefsProvider";
 import { ContributionStats } from "@/components/ContributionStats";
+import { CountrySelect } from "@/components/CountrySelect";
 import { useTopics } from "@/components/TopicsProvider";
 import { ROLES, topicHref } from "@/data/content";
 import { timeAgo } from "@/data/topics/list";
@@ -111,7 +112,7 @@ export function AccountView() {
       <FollowingCard />
       <QuestionsCard userId={user.id} />
       <HistoryCard userId={user.id} />
-      <ProfileCard key={user.id} name={user.name} role={user.role} userId={user.id} onSaved={refreshProfile} />
+      <ProfileCard key={user.id} name={user.name} role={user.role} country={user.country} userId={user.id} onSaved={refreshProfile} />
       {!resetMode && <PasswordCard />}
       <div className="liquid-glass" style={{ ...card, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 20px" }}>
         <button type="button" style={ghost} onClick={() => signOut()}>
@@ -144,16 +145,17 @@ function ErrorNote({ message }: { message: string }) {
   );
 }
 
-function ProfileCard({ name, role, userId, onSaved }: { name: string; role: string | null; userId: string; onSaved: () => Promise<void> }) {
+function ProfileCard({ name, role, country, userId, onSaved }: { name: string; role: string | null; country: string | null; userId: string; onSaved: () => Promise<void> }) {
   const [n, setN] = useState(name);
   const [r, setR] = useState(role ?? "");
+  const [c, setC] = useState<string | null>(country);
   const [msg, setMsg] = useState("");
   const save = async (e: FormEvent) => {
     e.preventDefault();
     const supabase = getSupabase();
     if (!supabase) return;
     setMsg("");
-    const { error } = await supabase.from("profiles").update({ display_name: n.trim().slice(0, 40), role: r || null }).eq("id", userId);
+    const { error } = await supabase.from("profiles").update({ display_name: n.trim().slice(0, 40), role: r || null, country: c }).eq("id", userId);
     if (error) setMsg(`Couldn't save: ${error.message}`);
     else {
       setMsg("Saved.");
@@ -177,6 +179,10 @@ function ProfileCard({ name, role, userId, onSaved }: { name: string; role: stri
             </option>
           ))}
         </select>
+      </label>
+      <label style={label}>
+        Where I&apos;m from
+        <CountrySelect value={c} onChange={setC} style={input} />
       </label>
       <button type="submit" className="hv-accent-bg" style={button}>
         Save

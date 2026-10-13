@@ -6,7 +6,7 @@ import { supabaseConfigured } from "@/lib/supabase/config";
 import { AuthModal } from "./AuthModal";
 
 /** The signed-in person. `name` and `role` come from their public profile. */
-export type User = { id: string; email: string; name: string; role: string | null };
+export type User = { id: string; email: string; name: string; role: string | null; country: string | null };
 
 /** Optional wording and callback for the sign-in dialog (e.g. "One last step" on the Share form). */
 export type SigninOptions = {
@@ -51,8 +51,11 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const loadUser = useCallback(async (id: string, email: string) => {
     const supabase = getSupabase();
     if (!supabase) return null;
-    const { data } = await supabase.from("profiles").select("display_name, role").eq("id", id).maybeSingle();
-    const u: User = { id, email, name: data?.display_name ?? email.split("@")[0], role: data?.role ?? null };
+    const first = await supabase.from("profiles").select("display_name, role, country").eq("id", id).maybeSingle();
+    // Before the countries migration there is no country column.
+    const { data } = first.error ? await supabase.from("profiles").select("display_name, role").eq("id", id).maybeSingle() : first;
+    const row = data as { display_name?: string; role?: string | null; country?: string | null } | null;
+    const u: User = { id, email, name: row?.display_name ?? email.split("@")[0], role: row?.role ?? null, country: row?.country ?? null };
     setUser(u);
     return u;
   }, []);

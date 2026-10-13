@@ -9,6 +9,7 @@ import { firstSentence, plain } from "@/data/topics/stats";
 import { CLAIM_LABELS, type ClaimKind, type TopicContent, type TopicGroup, type TopicStatus } from "@/data/topics/types";
 import { useIsAdmin } from "@/lib/me";
 import { answerHref } from "@/lib/notifications";
+import { countryName } from "@/data/countries";
 import { getSupabase } from "@/lib/supabase/client";
 import { HEADER_SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
 
@@ -19,7 +20,7 @@ import { HEADER_SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
  * (profiles.is_admin) can write topics, updates and report decisions.
  */
 
-type Tab = "questions" | "topics" | "reports";
+type Tab = "questions" | "topics" | "reports" | "countries";
 
 type Request = { id: number; title: string; details: string | null; status: string; created_at: string; profiles: { display_name: string } | null };
 type TopicRow = { slug: string; title: string; category: string; health: boolean; status: TopicStatus; content: TopicContent; updated_at: string };
@@ -125,6 +126,7 @@ export function AdminView() {
                 ["questions", "Asked questions"],
                 ["topics", "Topics"],
                 ["reports", "Reports"],
+                ["countries", "Countries"],
               ] as const
             ).map(([id, text]) => (
               <button
@@ -153,6 +155,7 @@ export function AdminView() {
             {tab === "questions" && <Questions onCreate={(r) => setEditing({ topic: null, fromRequest: r })} />}
             {tab === "topics" && <Topics onEdit={(t) => setEditing({ topic: t })} />}
             {tab === "reports" && <Reports />}
+            {tab === "countries" && <Countries />}
           </div>
         </>
       )}
@@ -617,5 +620,69 @@ function Reports() {
         </ul>
       )}
     </>
+  );
+}
+
+/* ------------------------------------------------------------ countries */
+
+type CountryRow = { country: string; answers: number; people: number };
+
+/** Where answers come from (editors only for now; small numbers could point to a person). */
+function Countries() {
+  const [rows, setRows] = useState<CountryRow[] | null>(null);
+  const [msg, setMsg] = useState("");
+  useEffect(() => {
+    getSupabase()!
+      .rpc("country_stats")
+      .then(({ data, error }) => {
+        if (error) setMsg(/country_stats/.test(error.message) ? "Run the hard-truth migration (20261015000000_truth.sql) to see countries." : error.message);
+        else setRows((data ?? []) as CountryRow[]);
+      });
+  }, []);
+  if (!rows) return <p style={{ color: "var(--fg3)" }}>{msg || "Loading…"}</p>;
+  const total = rows.reduce((n, r) => n + r.answers, 0);
+  const max = Math.max(1, ...rows.map((r) => r.answers));
+  const known = rows.filter((r) => r.country !== "??");
+  const unknown = rows.find((r) => r.country === "??");
+  return (
+    <section aria-labelledby="countries-title" className="liquid-glass" style={{ ...card, maxWidth: 820 }}>
+      <h2 id="countries-title" style={{ margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: 30 }}>
+        Answers by country
+      </h2>
+      <p style={{ ...note, marginTop: 6 }}>
+        {`${total.toLocaleString("en-US")} answers from ${known.length} ${known.length === 1 ? "country" : "countries"}`}
+        {unknown ? ` · ${unknown.answers.toLocaleString("en-US")} didn't say where they're from` : ""}. Only editors can see this page.
+      </p>
+      {known.length === 0 ? (
+        <p style={{ fontSize: 17, color: "var(--fg2)" }}>No one has said where they&apos;re from yet.</p>
+      ) : (
+        <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 18, fontSize: 15 }}>
+          <thead>
+            <tr style={{ textAlign: "left", color: "var(--fg3)", fontSize: 13 }}>
+              <th scope="col" style={{ fontWeight: 600, padding: "0 12px 8px 0" }}>Country</th>
+              <th scope="col" style={{ fontWeight: 600, padding: "0 12px 8px 0", width: "50%" }}>
+                <span className="sr-only">Share of answers</span>
+              </th>
+              <th scope="col" style={{ fontWeight: 600, padding: "0 12px 8px 0", textAlign: "right" }}>Answers</th>
+              <th scope="col" style={{ fontWeight: 600, padding: "0 0 8px", textAlign: "right" }}>People</th>
+            </tr>
+          </thead>
+          <tbody>
+            {known.map((r) => (
+              <tr key={r.country} title={`${countryName(r.country) ?? r.country}: ${r.answers} answers from ${r.people} people (${Math.round((r.answers / total) * 100)}%)`}>
+                <th scope="row" style={{ textAlign: "left", fontWeight: 500, padding: "7px 12px 7px 0", whiteSpace: "nowrap" }}>
+                  {countryName(r.country) ?? r.country}
+                </th>
+                <td style={{ padding: "7px 12px 7px 0" }}>
+                  <div style={{ height: 10, width: `${Math.max(2, (r.answers / max) * 100)}%`, background: "rgb(var(--fg-rgb) / .75)", borderRadius: "0 4px 4px 0" }} />
+                </td>
+                <td style={{ padding: "7px 12px 7px 0", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{r.answers.toLocaleString("en-US")}</td>
+                <td style={{ padding: "7px 0", textAlign: "right", fontVariantNumeric: "tabular-nums", color: "var(--fg3)" }}>{r.people.toLocaleString("en-US")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }

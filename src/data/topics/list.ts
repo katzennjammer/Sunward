@@ -4,7 +4,7 @@
  * Pure functions, safe on the server and in the browser.
  */
 import { firstSentence } from "./stats";
-import { MIN_ANSWERS, type ClaimKind, type TopicData } from "./types";
+import { MIN_ANSWERS, type ClaimKind, type TopicData, type TruthStatus } from "./types";
 
 /** One row of `topic_stats()`. */
 export type TopicStat = {
@@ -16,6 +16,12 @@ export type TopicStat = {
   followers: number;
   weekAnswers: number;
   lastAnswerAt: string | null;
+  /** One voice per person on the hard truth (answers and I agree / I disagree). */
+  people: number;
+  backing: number;
+  disagree: number;
+  truthStatus: TruthStatus;
+  truthStatusSince: string | null;
 };
 
 export const emptyStat = (sides: number): TopicStat => ({
@@ -25,6 +31,11 @@ export const emptyStat = (sides: number): TopicStat => ({
   followers: 0,
   weekAnswers: 0,
   lastAnswerAt: null,
+  people: 0,
+  backing: 0,
+  disagree: 0,
+  truthStatus: "draft",
+  truthStatusSince: null,
 });
 
 export type TopicListItem = {
@@ -33,10 +44,15 @@ export type TopicListItem = {
   category: string;
   health: boolean;
   answers: number;
-  /** Enough answers to show agreement numbers. */
+  /** Enough people to show agreement numbers. */
   enough: boolean;
-  /** Share of answers that support the hard truth, or null until there are enough answers. */
+  /** Share of people who back the hard truth, or null until there are enough of them. */
   agreePct: number | null;
+  /** How the hard truth stands, and since when (the later of: reached this standing, reworded). */
+  status: TruthStatus;
+  heldSince: string | null;
+  people: number;
+  disagree: number;
   groups: number;
   sideNames: string[];
   perSide: number[];
@@ -60,7 +76,7 @@ const latest = (...dates: (string | null)[]) =>
 
 export function toListItem(t: TopicData, s: TopicStat | undefined): TopicListItem {
   const stat = s ?? emptyStat(t.groups.length);
-  const enough = stat.answers >= MIN_ANSWERS;
+  const enough = stat.people >= MIN_ANSWERS;
   return {
     slug: t.slug,
     title: t.title,
@@ -68,7 +84,11 @@ export function toListItem(t: TopicData, s: TopicStat | undefined): TopicListIte
     health: t.health,
     answers: stat.answers,
     enough,
-    agreePct: enough ? Math.round((stat.supports / stat.answers) * 100) : null,
+    agreePct: enough ? Math.round((stat.backing / stat.people) * 100) : null,
+    status: stat.truthStatus,
+    heldSince: latest(stat.truthStatusSince, t.truthUpdatedAt),
+    people: stat.people,
+    disagree: stat.disagree,
     groups: t.groups.length,
     sideNames: t.groups.map((g) => g.name),
     perSide: t.groups.map((_, i) => stat.sides[i] ?? 0),
@@ -89,7 +109,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 
 /** "214 answers · 76% agree", "12 answers so far", "No answers yet". */
 export function topicStatLine(t: Pick<TopicListItem, "answers" | "agreePct">) {
-  if (t.agreePct !== null) return `${fmt(t.answers)} answers · ${t.agreePct}% agree`;
+  if (t.agreePct !== null) return `${fmt(t.answers)} answers · ${t.agreePct}% back it`;
   if (t.answers > 0) return `${fmt(t.answers)} ${t.answers === 1 ? "answer" : "answers"} so far`;
   return "No answers yet";
 }
@@ -113,7 +133,12 @@ export function timeAgo(iso: string | null, now = Date.now()) {
   return "just now";
 }
 
-export type FeedSort = "hot" | "new" | "top" | "disputed";
+export type FeedSort = "hot" | "new" | "top" | "reliable" | "disputed";
+
+/** "3 months", "1 year", "2 days": how long a standing has held. */
+export function heldFor(iso: string | null, now = Date.now()) {
+  return timeAgo(iso, now).replace(/ ago$/, "").replace("just now", "today");
+}
 
 /** Orders topics for the home feed. */
 export function sortTopics(list: TopicListItem[], sort: FeedSort): TopicListItem[] {
@@ -125,6 +150,12 @@ export function sortTopics(list: TopicListItem[], sort: FeedSort): TopicListItem
     new: by((t) => (t.createdAt ? new Date(t.createdAt).getTime() : 0)),
     // Measured agreement first (strongest hard truths), then the most answered.
     top: by((t) => (t.agreePct ?? -1) * 1e6 + t.answers),
+    // Hard truths that have held longest (fewest people disagreeing), then popular beliefs.
+    reliable: by((t) => {
+      const rank = { hard_truth: 3, popular: 2, disputed: 1, draft: 0 }[t.status];
+      const days = t.heldSince ? (Date.now() - new Date(t.heldSince).getTime()) / 864e5 : 0;
+      return rank * 1e9 + days * 1e3 - t.disagree;
+    }),
     // Closest to a split when measured; otherwise the most disputed sides.
     disputed: by((t) => (t.agreePct !== null ? 1e6 - Math.abs(t.agreePct - 50) * 1e3 : t.disputedSides * 100 + t.answers)),
   }[sort];

@@ -6,7 +6,7 @@ import { ContributionStats } from "@/components/ContributionStats";
 import { usePrefs } from "@/components/PrefsProvider";
 import { useTopics } from "@/components/TopicsProvider";
 import { ArrowUpRight } from "@/components/icons";
-import { categoryId, topicHref } from "@/data/content";
+import { categoryHref, topicHref } from "@/data/content";
 import { timeAgo, topicStatLine, type TopicListItem } from "@/data/topics/list";
 import { useFollows } from "@/lib/follows";
 import { useContribution, useIsAdmin, useSearchHistory } from "@/lib/me";
@@ -196,7 +196,7 @@ export function LeftNav({ topics }: { topics: TopicListItem[] }) {
         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {categories.map((c) => (
             <li key={c}>
-              <Link href={`/topics#${categoryId(c)}`} className="sw-drawer-link" style={{ ...rowLink, justifyContent: "space-between", fontSize: 15 }}>
+              <Link href={categoryHref(c)} className="sw-drawer-link" style={{ ...rowLink, justifyContent: "space-between", fontSize: 15 }}>
                 {c}
                 <span style={small}>{topics.filter((t) => t.category === c).length}</span>
               </Link>
@@ -256,7 +256,7 @@ export function DailyGameCard() {
     <Link href="/play" className="liquid-glass" style={{ ...card, display: "block", color: "var(--fg)" }}>
       <span style={{ ...railLabel, display: "block" }}>Daily game</span>
       <span style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontFamily: HEADER_SERIF, fontSize: 24, lineHeight: 1.1 }}>
-        Guess today&apos;s hard truth <ArrowUpRight size={16} />
+        Spot today&apos;s hard truth <ArrowUpRight size={16} />
       </span>
     </Link>
   );

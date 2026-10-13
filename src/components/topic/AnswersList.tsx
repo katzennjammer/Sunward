@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Answer, TopicData } from "@/data/topics/types";
 import { timeAgo } from "@/data/topics/list";
+import { countryName } from "@/data/countries";
 import { Avatar } from "@/components/explore/panels";
 import { HEADER_SERIF, eyebrow } from "@/lib/styles";
 import { AnswerButtons } from "./AnswerButtons";
@@ -97,6 +98,7 @@ export function AnswersList({ topic, answers, shareHref, answered }: { topic: To
                     {a.name}
                   </Link>
                   {a.role && <span>{a.role}</span>}
+                  {a.country && <span>{countryName(a.country)}</span>}
                   <span suppressHydrationWarning>{timeAgo(a.createdAt)}</span>
                   <Link href={`/topic/${topic.slug}?group=${a.group}`} style={{ color: "var(--fg3)", textDecoration: "underline", textUnderlineOffset: 3 }}>
                     {topic.groups[a.group]?.name}

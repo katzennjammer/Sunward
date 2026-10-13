@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClaimBadge } from "@/components/explore/claims";
+import { TruthBadge } from "@/components/explore/claims";
 import { topicHref } from "@/data/content";
 import { topicStatLine, type TopicListItem } from "@/data/topics/list";
 import { HEADER_SERIF } from "@/lib/styles";
@@ -26,7 +26,7 @@ export function TopicListRow({
             {topic.title}
           </Link>
           <p style={{ margin: "8px 0 0", fontSize: 18, color: "var(--fg2)", textWrap: "pretty" }}>
-            <ClaimBadge kind={topic.claim} style={{ fontSize: 11, padding: "3px 8px", marginRight: 10, verticalAlign: 2 }} />
+            <TruthBadge status={topic.status} style={{ fontSize: 11, padding: "3px 8px", marginRight: 10, verticalAlign: 2 }} />
             {topic.hardTruth}
           </p>
           <p style={{ margin: "8px 0 0", fontSize: 16, color: "var(--fg3)" }}>

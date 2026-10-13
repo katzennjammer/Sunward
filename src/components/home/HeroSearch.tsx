@@ -50,7 +50,7 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
         style={{ position: "relative", marginTop: 32, maxWidth: 620 }}
       >
         <label htmlFor="q" style={{ ...eyebrow, fontSize: 13, display: "block", marginBottom: 10 }}>
-          Search a topic
+          Ask Sunward
         </label>
         <div
           className="liquid-glass-strong"
@@ -67,7 +67,7 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
             autoComplete="off"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="What do you want to understand?"
+            placeholder="What do you want to know?"
             style={{
               flex: 1,
               minWidth: 0,
@@ -183,6 +183,12 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
           </Link>
         ))}
       </div>
+      <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--fg3)" }}>
+        Know something others don&apos;t?{" "}
+        <Link href="/share" style={{ fontWeight: 700 }}>
+          Share your idea →
+        </Link>
+      </p>
     </>
   );
 }

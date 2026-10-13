@@ -3,14 +3,12 @@
 /* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { key0Regex, key1Regex, markFirst, type AnswerStats } from "@/data/topics/stats";
+import { key1Regex, type AnswerStats, type SideCover } from "@/data/topics/stats";
 import type { Answer, TopicData } from "@/data/topics/types";
 import { fmt } from "@/components/explore/panels";
-import { Marked } from "@/lib/marked";
-import { SERIF, markStyle } from "@/lib/styles";
+import { SERIF } from "@/lib/styles";
 import { useTheme } from "@/lib/theme";
 
-const sideMark = markStyle(5, 5, true);
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 /** Where each group's card sits, in % of the stage. */
@@ -104,7 +102,7 @@ export function BrainForm({
   topic,
   answers,
   stats,
-  top,
+  covers,
   openGroup,
   pickAnswer,
   mine = null,
@@ -113,7 +111,8 @@ export function BrainForm({
   answers: Answer[];
   stats: AnswerStats;
   /** Each side's most agreed-with answer (or null). */
-  top: (Answer | null)[];
+  /** Per side: who says it and who said it first. */
+  covers: SideCover[];
   openGroup: (g: number) => void;
   pickAnswer: (i: number) => void;
   /** The visitor's own group from "Where do you stand?", marked "You". */
@@ -188,7 +187,6 @@ export function BrainForm({
   // Sides whose answers share the second key word are linked around the ring.
   const k1re = key1Regex(topic);
   const k1 = groups.flatMap((_, i) => (answers.some((a) => a.group === i && k1re.test(a.text)) ? [i] : []));
-  const re = key0Regex(topic);
   const k1Links = k1.length > 1 ? k1.map((a, i) => [a, k1[(i + 1) % k1.length]] as const) : [];
   const hovered = hover ? answers[hover.i] : null;
   // Narrow screens use smaller cards so the six don't overlap (an opened card still shows everything).
@@ -325,7 +323,7 @@ export function BrainForm({
           const box = cardBox(compact);
           const mx = isOpen ? openW / 2 + 4 : box.mx;
           const my = isOpen ? (compact ? 170 : 190) : box.my;
-          const best = top[i];
+          const cover = covers[i];
           return (
             <div
               key={g.name}
@@ -395,21 +393,14 @@ export function BrainForm({
                       borderTop: "1px solid rgb(var(--fg-rgb) / .18)",
                     }}
                   >
-                    {best ? (
-                      <>
-                        <span style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.3 }}>
-                          <Marked text={markFirst(best.viewpoint, re)} markStyle={sideMark} />
-                        </span>
-                        <span style={{ fontSize: 17, lineHeight: 1.5, color: "var(--fg2)" }}>
-                          <Marked text={markFirst(best.explanation, re)} markStyle={sideMark} />
-                        </span>
-                        <span style={{ fontSize: 14, color: "var(--fg3)" }}>
-                          {best.name}
-                          {best.role ? ` · ${best.role}` : ""} · {fmt(best.agree)} agree
-                        </span>
-                      </>
+                    <span style={{ fontSize: 17, lineHeight: 1.5, color: "var(--fg)" }}>{g.summary}</span>
+                    {cover.first ? (
+                      <span style={{ fontSize: 14, lineHeight: 1.45, color: "var(--fg3)" }}>
+                        {cover.roles ? `Who says it: ${cover.roles}. ` : ""}
+                        {`First said by ${cover.first.name}${cover.first.role ? ` (${cover.first.role})` : ""}.`}
+                      </span>
                     ) : (
-                      <span style={{ fontSize: 16, lineHeight: 1.5, color: "var(--fg2)" }}>{g.summary}</span>
+                      <span style={{ fontSize: 14, color: "var(--fg3)" }}>No one has answered on this side yet.</span>
                     )}
                   </span>
                 )}

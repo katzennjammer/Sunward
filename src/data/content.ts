@@ -17,8 +17,15 @@ export type TopicSummary = {
 
 export const topicHref = (slug: string, group?: number) => `/topic/${slug}${group !== undefined ? `?group=${group}` : ""}`;
 
-/** Anchor id of a category's section on the All topics page. */
-export const categoryId = (name: string) => `cat-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+/** "health", "money-and-work": a category's part of the address. */
+export const categorySlug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/** A category's own page. */
+export const categoryHref = (name: string) => `/topics/${categorySlug(name)}`;
 
 /** Categories with their topic counts, in first-seen order. */
 export function topicCategories(topics: TopicSummary[]): { name: string; count: number }[] {

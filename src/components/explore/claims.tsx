@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { CLAIM_LABELS, type ClaimKind } from "@/data/topics/types";
+import { CLAIM_LABELS, TRUTH_STATUS, type ClaimKind, type TruthStatus } from "@/data/topics/types";
 
 /** Badge colours per claim label, as drawn on the 3D faces. */
 export const CLAIM_COLORS: Record<ClaimKind, { bg: string; fg: string }> = {
@@ -52,5 +52,33 @@ export function ClaimLegend() {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** A topic's standing with people: Hard truth, Popular belief, Disputed, or Draft (too few people yet). */
+export function TruthBadge({ status, style }: { status: TruthStatus; style?: CSSProperties }) {
+  const c = status === "hard_truth" ? CLAIM_CSS["hard-truth"] : status === "popular" ? CLAIM_CSS.popular : status === "disputed" ? CLAIM_CSS.disputed : null;
+  return (
+    <span
+      title={TRUTH_STATUS[status].explain}
+      style={{
+        display: "inline-block",
+        fontSize: 13,
+        fontWeight: 700,
+        letterSpacing: ".12em",
+        textTransform: "uppercase",
+        lineHeight: 1.2,
+        whiteSpace: "nowrap",
+        color: c ? c.fg : "currentColor",
+        background: c ? c.bg : "transparent",
+        border: c ? 0 : "1px dashed currentColor",
+        borderRadius: 999,
+        padding: c ? "5px 11px" : "4px 10px",
+        opacity: c ? 1 : 0.8,
+        ...style,
+      }}
+    >
+      {TRUTH_STATUS[status].label}
+    </span>
   );
 }

@@ -10,7 +10,7 @@ import { connection } from "next/server";
 import seed from "@/data/topics/seed.json";
 import { emptyStat, toListItem, type TopicListItem, type TopicStat } from "@/data/topics/list";
 import { closestGroup } from "@/data/topics/stats";
-import { topicFromRow, type Answer, type TopicContent, type TopicData } from "@/data/topics/types";
+import { topicFromRow, truthFromCounts, type Answer, type TopicContent, type TopicData, type TopicTruth, type TruthStatus } from "@/data/topics/types";
 import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/config";
 
 type Freshness = "live" | "minute";
@@ -73,7 +73,21 @@ export async function getTopic(slug: string): Promise<TopicData | null> {
   return data ? topicFromRow(data) : null;
 }
 
-type StatRow = { slug: string; answers: number; sides: number[]; supports: number; followers: number; week_answers: number; last_answer_at: string | null };
+type StatRow = {
+  slug: string;
+  answers: number;
+  sides: number[];
+  supports: number;
+  followers: number;
+  week_answers: number;
+  last_answer_at: string | null;
+  // From the hard-truth migration (20261015); missing before it has been run.
+  people?: number;
+  backing?: number;
+  disagree?: number;
+  truth_status?: TruthStatus;
+  truth_status_since?: string | null;
+};
 
 /** Live numbers for every published topic, keyed by slug. */
 export async function getTopicStats(): Promise<Record<string, TopicStat>> {
@@ -85,10 +99,28 @@ export async function getTopicStats(): Promise<Record<string, TopicStat>> {
     return {};
   }
   return Object.fromEntries(
-    (data as StatRow[]).map((r) => [
-      r.slug,
-      { answers: r.answers, sides: r.sides ?? [], supports: r.supports, followers: r.followers, weekAnswers: r.week_answers, lastAnswerAt: r.last_answer_at },
-    ]),
+    (data as StatRow[]).map((r) => {
+      const truth =
+        r.truth_status !== undefined
+          ? { people: r.people ?? 0, backing: r.backing ?? 0, disagree: r.disagree ?? 0, status: r.truth_status, since: r.truth_status_since ?? null }
+          : truthFromCounts(r.answers, r.supports);
+      return [
+        r.slug,
+        {
+          answers: r.answers,
+          sides: r.sides ?? [],
+          supports: r.supports,
+          followers: r.followers,
+          weekAnswers: r.week_answers,
+          lastAnswerAt: r.last_answer_at,
+          people: truth.people,
+          backing: truth.backing,
+          disagree: truth.disagree,
+          truthStatus: truth.status,
+          truthStatusSince: truth.since,
+        },
+      ];
+    }),
   );
 }
 
@@ -103,6 +135,7 @@ type AnswerRow = {
   user_id: string;
   name: string;
   role: string | null;
+  country?: string | null;
   side: number | null;
   viewpoint: string;
   explanation: string;
@@ -128,6 +161,7 @@ export function answerFromRow(topic: Pick<TopicData, "groups">, r: AnswerRow): A
     person: r.user_id,
     name: r.name,
     role: r.role,
+    country: r.country ?? null,
     source: r.source,
     agree: r.agrees,
     replies: r.replies ?? 0,
@@ -145,6 +179,17 @@ export async function getTopicAnswers(topic: TopicData): Promise<Answer[]> {
     return [];
   }
   return (data as AnswerRow[]).map((r) => answerFromRow(topic, r));
+}
+
+/** Where a topic's hard truth stands; worked out from the answers if the database can't say. */
+export async function getTopicTruth(topic: TopicData, answers: Answer[]): Promise<TopicTruth> {
+  const fallback = truthFromCounts(answers.length, answers.filter((a) => a.key0).length);
+  const client = await live();
+  if (!client) return fallback;
+  const { data, error } = await client.rpc("topic_truth", { p_slug: topic.slug });
+  const r = (data as { people: number; backing: number; disagree: number; truth_status: TruthStatus; truth_status_since: string }[] | null)?.[0];
+  if (error || !r) return fallback;
+  return { people: r.people, backing: r.backing, disagree: r.disagree, status: r.truth_status, since: r.truth_status_since };
 }
 
 export type TopicUpdate = { id: number; kind: string; title: string; body: string | null; created_at: string };

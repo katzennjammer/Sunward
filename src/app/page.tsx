@@ -11,6 +11,7 @@ import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import type { FeedTab } from "@/components/home/TopicFeed";
 import { HomeSwitch } from "@/components/home/HomeSwitch";
 import { topicHref } from "@/data/content";
+import { MIN_ANSWERS, TRUTH_STATUS } from "@/data/topics/types";
 import { sortTopics, toListItem, topicStatLine } from "@/data/topics/list";
 import { getTopicStats, getTopics } from "@/lib/data";
 import { SERIF, borderTop18, container } from "@/lib/styles";
@@ -32,7 +33,7 @@ const heroBadge: CSSProperties = {
 };
 const statCard: CSSProperties = { flex: "1 1 150px", maxWidth: 220, padding: 20, borderRadius: 20 };
 
-const TABS: FeedTab[] = ["foryou", "hot", "new", "top", "disputed", "following"];
+const TABS: FeedTab[] = ["foryou", "hot", "new", "top", "reliable", "disputed", "following"];
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const [topics, stats, jar, params] = await Promise.all([getTopics(), getTopicStats(), cookies(), searchParams]);
@@ -71,8 +72,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           };
         }),
         {
-          label: `Hard truth: “${tower.key0.word}”`,
-          value: towerItem.agreePct !== null ? `${towerItem.agreePct}% agree` : "draft",
+          label: `${towerItem.status === "draft" ? "Draft hard truth" : TRUTH_STATUS[towerItem.status].label}: “${tower.key0.word}”`,
+          value: towerItem.agreePct !== null ? `${towerItem.agreePct}% back it` : `${towerItem.people}/${MIN_ANSWERS} people`,
           weight: 0,
           href: `${topicHref(tower.slug)}#hard-truth`,
           truth: true,
@@ -102,7 +103,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <span style={{ background: "var(--fg)", color: "#000", borderRadius: 999, padding: "2px 9px", fontSize: 12, fontWeight: 600 }}>
               New
             </span>
-            Daily game: guess today’s hard truth
+            Daily game: spot the hard truth
             <ArrowUpRight size={14} />
           </Link>
           <BlurText
@@ -119,8 +120,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             }}
           />
           <p data-blur-in="" style={{ margin: "18px 0 0", maxWidth: 540, fontSize: 18, fontWeight: 300, lineHeight: 1.45, color: "var(--fg)", animationDelay: "800ms" }}>
-            Icarus flew toward the sun alone, and fell. Here students, grandparents, farmers and professors reach for
-            the truth together: every question built up side by side, like a tower, toward the one part they all agree on.
+            When you want to know something, ask Sunward. When you know something, say it here. Icarus flew toward the sun
+            alone, and fell; here everyone reaches for the truth together, and every new idea is weighed by its reasons, not
+            by who said it.
           </p>
           <div data-blur-in="" style={{ animationDelay: "1100ms" }}>
             <HeroSearch stats={statLines} />

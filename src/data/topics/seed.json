@@ -1197,5 +1197,591 @@
       ],
       "sources": []
     }
+  },
+  {
+    "slug": "eggs",
+    "title": "How many eggs can I eat?",
+    "category": "Health",
+    "health": true,
+    "content": {
+      "hardTruth": {
+        "text": "For most healthy people, [an egg a day], yolk included, doesn't raise heart risk. What else is on the plate matters more than the egg.",
+        "claim": "hard-truth",
+        "note": "Large studies find the cholesterol in food has a small effect on blood cholesterol for most people. People with diabetes or heart disease should ask their doctor."
+      },
+      "key0": {
+        "word": "an egg a day",
+        "idea": "a moderate amount, whole egg",
+        "match": "(one|1|an) egg|egg a day|a day|moderat|whole egg|yolks? (is|are) fine|in moderation|depends|rest of (the|your) (plate|diet)|what you eat with|bacon|fried|butter"
+      },
+      "key1": {
+        "word": "cholesterol"
+      },
+      "disagreement": "Whether the yolk is the problem",
+      "sides": [
+        {
+          "name": "Too many raise cholesterol",
+          "claim": "popular",
+          "claimNote": "Advice for decades; newer evidence finds a small effect for most people.",
+          "summary": "Eggs are full of cholesterol, so limit them to a few a week.",
+          "keywords": [
+            "cholesterol",
+            "limit",
+            "a few a week",
+            "heart"
+          ],
+          "img": "/assets/images/johannes-vermeer-het-melkmeisje-google-art-project.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Only eat the whites",
+          "claim": "disputed",
+          "claimNote": "The yolk holds most of the vitamins too; most healthy people don't need to skip it.",
+          "summary": "The cholesterol is in the yolk, so eat the whites and throw the yolk away.",
+          "keywords": [
+            "egg white",
+            "yolk",
+            "throw away"
+          ],
+          "img": "/assets/images/jean-francois-millet-gleaners-google-art-project-2.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "As many as you like",
+          "claim": "disputed",
+          "claimNote": "No good evidence that yolks lower cholesterol, and very large amounts aren't well studied.",
+          "summary": "Eat as many whole eggs as you want; the yolk even helps clear cholesterol.",
+          "keywords": [
+            "as many",
+            "unlimited",
+            "lecithin",
+            "yolk"
+          ],
+          "img": "/assets/images/rembrandt-the-philosopher-in-meditation.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "An egg a day is fine",
+          "claim": "hard-truth",
+          "claimNote": "Large reviews support about one egg a day for most healthy people.",
+          "summary": "For most healthy people, about one whole egg a day is fine.",
+          "keywords": [
+            "one a day",
+            "moderate",
+            "whole egg"
+          ],
+          "img": "/assets/images/whistlers-mother-high-res.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "It's what you eat with them",
+          "claim": "hard-truth",
+          "claimNote": "Overall diet matters more than any single food.",
+          "summary": "Bacon, butter and fried sides do more harm than the egg itself.",
+          "keywords": [
+            "bacon",
+            "butter",
+            "fried",
+            "sides"
+          ],
+          "img": "/assets/images/winslow-homer-the-herring-net.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Ask if you have a condition",
+          "claim": "hard-truth",
+          "claimNote": "Guidance is stricter for people with diabetes or heart disease.",
+          "summary": "People with diabetes or heart disease may need to limit them; ask a doctor.",
+          "keywords": [
+            "diabetes",
+            "heart disease",
+            "doctor"
+          ],
+          "img": "/assets/images/johannes-vermeer-the-lacemaker-c-1669-1671.jpg",
+          "pos": "50% 35%"
+        }
+      ],
+      "sources": []
+    }
+  },
+  {
+    "slug": "water",
+    "title": "Do I need 8 glasses of water a day?",
+    "category": "Health",
+    "health": true,
+    "content": {
+      "hardTruth": {
+        "text": "There's no magic number. Drink [when you're thirsty]; food and other drinks count too, and you need more in heat and when you exercise.",
+        "claim": "hard-truth",
+        "note": "The 8-glasses rule has no strong evidence behind it. Health bodies give ranges that include water from food and other drinks."
+      },
+      "key0": {
+        "word": "when you're thirsty",
+        "idea": "listening to thirst",
+        "match": "thirst|thirsty|depends|no (magic|fixed|set) number|food (counts|has water)|other drinks|tea|coffee counts|heat|hot weather|exercise|urine|pee|pale"
+      },
+      "key1": {
+        "word": "pale urine"
+      },
+      "disagreement": "Whether coffee and tea count",
+      "sides": [
+        {
+          "name": "Eight glasses, every day",
+          "claim": "popular",
+          "claimNote": "Widely repeated, but not based on strong evidence.",
+          "summary": "You need eight glasses of plain water a day, no matter what.",
+          "keywords": [
+            "eight glasses",
+            "2 litres",
+            "every day"
+          ],
+          "img": "/assets/images/whistlers-mother-high-res.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Drink when thirsty",
+          "claim": "hard-truth",
+          "claimNote": "For healthy adults, thirst is a reliable guide.",
+          "summary": "Your body tells you: drink when you're thirsty.",
+          "keywords": [
+            "thirst",
+            "listen to your body"
+          ],
+          "img": "/assets/images/winslow-homer-the-herring-net.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Food and drinks count",
+          "claim": "hard-truth",
+          "claimNote": "Fruit, soup, tea and coffee all add water.",
+          "summary": "Fruit, vegetables, soup, tea and coffee add water too.",
+          "keywords": [
+            "fruit",
+            "soup",
+            "tea",
+            "food"
+          ],
+          "img": "/assets/images/johannes-vermeer-the-lacemaker-c-1669-1671.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "More in heat and exercise",
+          "claim": "hard-truth",
+          "claimNote": "Sweat losses raise needs.",
+          "summary": "Hot days, sport and illness mean you need more.",
+          "keywords": [
+            "heat",
+            "sweat",
+            "exercise",
+            "sport"
+          ],
+          "img": "/assets/images/pieter-bruegel-the-elder-the-harvesters-google-art-project.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Coffee dries you out",
+          "claim": "disputed",
+          "claimNote": "In normal amounts coffee and tea hydrate about as well as water.",
+          "summary": "Coffee and tea don't count because they dehydrate you.",
+          "keywords": [
+            "coffee",
+            "tea",
+            "dehydrate"
+          ],
+          "img": "/assets/images/van-willem-vincent-gogh-die-kartoffelesser-03850.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "More is always better",
+          "claim": "disputed",
+          "claimNote": "No good evidence; far too much water can even be dangerous.",
+          "summary": "Extra water flushes out toxins and clears your skin.",
+          "keywords": [
+            "toxins",
+            "skin",
+            "flush"
+          ],
+          "img": "/assets/images/jean-francois-millet-the-sower-google-art-project.jpg",
+          "pos": "50% 35%"
+        }
+      ],
+      "sources": []
+    }
+  },
+  {
+    "slug": "breakfast",
+    "title": "Is breakfast the most important meal?",
+    "category": "Health",
+    "health": true,
+    "content": {
+      "hardTruth": {
+        "text": "No single meal is magic. [What you eat] across the whole day matters more than whether you eat breakfast.",
+        "claim": "hard-truth",
+        "note": "Trials find eating or skipping breakfast makes little difference to weight on its own; the quality of your food overall matters more."
+      },
+      "key0": {
+        "word": "what you eat",
+        "idea": "the whole day's food",
+        "match": "what you eat|whole day|overall|quality|depends|works for (you|me)|not hungry|whatever works|healthy (food|meals)|rest of the day"
+      },
+      "key1": {
+        "word": "hunger"
+      },
+      "disagreement": "Whether skipping breakfast makes you gain weight",
+      "sides": [
+        {
+          "name": "Never skip it",
+          "claim": "popular",
+          "claimNote": "A popular saying; trials don't show a big effect on metabolism.",
+          "summary": "Breakfast kick-starts your metabolism; skipping it is bad for you.",
+          "keywords": [
+            "metabolism",
+            "never skip",
+            "kick-start"
+          ],
+          "img": "/assets/images/pieter-bruegel-the-elder-the-harvesters-google-art-project.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Skipping makes you fat",
+          "claim": "disputed",
+          "claimNote": "Trials don't show skipping breakfast causes weight gain by itself.",
+          "summary": "People who skip breakfast overeat later and put on weight.",
+          "keywords": [
+            "weight gain",
+            "overeat",
+            "snacking"
+          ],
+          "img": "/assets/images/van-willem-vincent-gogh-die-kartoffelesser-03850.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Skip it and fast",
+          "claim": "disputed",
+          "claimNote": "Fasting suits some people but isn't better on average.",
+          "summary": "Skipping breakfast (fasting) is the healthiest choice.",
+          "keywords": [
+            "fasting",
+            "intermittent",
+            "skip"
+          ],
+          "img": "/assets/images/jean-francois-millet-the-sower-google-art-project.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Eat when you're hungry",
+          "claim": "hard-truth",
+          "claimNote": "Matches the evidence: timing matters less than amount and quality.",
+          "summary": "Some people need breakfast and some don't; eat when you're hungry.",
+          "keywords": [
+            "hungry",
+            "depends",
+            "listen"
+          ],
+          "img": "/assets/images/johannes-vermeer-the-astronomer-1668.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Children need it",
+          "claim": "popular",
+          "claimNote": "Some evidence for children, especially those who'd otherwise go hungry.",
+          "summary": "Children concentrate better at school after breakfast.",
+          "keywords": [
+            "children",
+            "school",
+            "concentrate"
+          ],
+          "img": "/assets/images/johannes-vermeer-het-melkmeisje-google-art-project.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Quality over timing",
+          "claim": "hard-truth",
+          "claimNote": "Diet quality is what the evidence keeps pointing to.",
+          "summary": "Whole foods over sugary cereal, whatever time you eat.",
+          "keywords": [
+            "quality",
+            "sugar",
+            "cereal",
+            "whole foods"
+          ],
+          "img": "/assets/images/jean-francois-millet-gleaners-google-art-project-2.jpg",
+          "pos": "50% 35%"
+        }
+      ],
+      "sources": []
+    }
+  },
+  {
+    "slug": "knuckles",
+    "title": "Does cracking your knuckles cause arthritis?",
+    "category": "Health",
+    "health": true,
+    "content": {
+      "hardTruth": {
+        "text": "No. Studies find [no link] between cracking your knuckles and arthritis; the pop is just gas bubbles in the joint.",
+        "claim": "hard-truth",
+        "note": "Several studies, including one doctor who cracked the knuckles of only one hand for 60 years, found no difference in arthritis."
+      },
+      "key0": {
+        "word": "no link",
+        "idea": "it doesn't cause arthritis",
+        "match": "no link|doesn'?t cause|does not cause|no (evidence|proof)|myth|gas|bubble|harmless|not (cause|lead)|didn'?t get arthritis"
+      },
+      "key1": {
+        "word": "pain"
+      },
+      "disagreement": "Whether it harms your hands over time",
+      "sides": [
+        {
+          "name": "It causes arthritis",
+          "claim": "disputed",
+          "claimNote": "Studies don't find a link.",
+          "summary": "Crack them too much and you'll get arthritis when you're old.",
+          "keywords": [
+            "arthritis",
+            "old age",
+            "joints"
+          ],
+          "img": "/assets/images/rembrandt-the-philosopher-in-meditation.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "It's just gas bubbles",
+          "claim": "hard-truth",
+          "claimNote": "Imaging studies show the pop comes from a gas bubble forming.",
+          "summary": "The pop is a bubble of gas in the joint fluid, nothing breaking.",
+          "keywords": [
+            "gas",
+            "bubble",
+            "pop",
+            "fluid"
+          ],
+          "img": "/assets/images/whistlers-mother-high-res.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Stop if it hurts",
+          "claim": "hard-truth",
+          "claimNote": "Pain or swelling is a different matter.",
+          "summary": "Cracking that comes with pain or swelling is worth a doctor's look.",
+          "keywords": [
+            "pain",
+            "swelling",
+            "doctor"
+          ],
+          "img": "/assets/images/winslow-homer-the-herring-net.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "It makes knuckles big",
+          "claim": "disputed",
+          "claimNote": "Little evidence for it.",
+          "summary": "Cracking makes your joints swell and your fingers thick.",
+          "keywords": [
+            "swollen",
+            "thick",
+            "big knuckles"
+          ],
+          "img": "/assets/images/johannes-vermeer-the-lacemaker-c-1669-1671.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Just an annoying habit",
+          "claim": "popular",
+          "claimNote": "True for most people: harmless, if annoying.",
+          "summary": "It annoys other people, but it doesn't hurt you.",
+          "keywords": [
+            "habit",
+            "annoying",
+            "harmless"
+          ],
+          "img": "/assets/images/pieter-bruegel-the-elder-the-harvesters-google-art-project.jpg",
+          "pos": "50% 35%"
+        }
+      ],
+      "sources": []
+    }
+  },
+  {
+    "slug": "stretching",
+    "title": "Should I stretch before running?",
+    "category": "Health",
+    "health": true,
+    "content": {
+      "hardTruth": {
+        "text": "A short [warm-up] that gets you moving, like easy jogging and leg swings, beats holding long stretches before you run.",
+        "claim": "hard-truth",
+        "note": "Studies find holding stretches before running doesn't prevent injuries; a moving warm-up prepares your muscles better."
+      },
+      "key0": {
+        "word": "warm-up",
+        "idea": "moving to warm up, not long holds",
+        "match": "warm ?-?up|light jog|easy jog|leg swings|dynamic|moving|walk first|start slow|gradual"
+      },
+      "key1": {
+        "word": "injury"
+      },
+      "disagreement": "Whether stretching prevents injuries",
+      "sides": [
+        {
+          "name": "Always stretch first",
+          "claim": "popular",
+          "claimNote": "Common advice; studies don't find it prevents injuries.",
+          "summary": "Hold your stretches before running or you'll get hurt.",
+          "keywords": [
+            "stretch first",
+            "hold",
+            "injury"
+          ],
+          "img": "/assets/images/johannes-vermeer-the-lacemaker-c-1669-1671.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Warm up by moving",
+          "claim": "hard-truth",
+          "claimNote": "Dynamic warm-ups are supported by sports research.",
+          "summary": "Start with easy jogging, leg swings and skips.",
+          "keywords": [
+            "warm-up",
+            "jog",
+            "leg swings",
+            "dynamic"
+          ],
+          "img": "/assets/images/pieter-bruegel-the-elder-the-harvesters-google-art-project.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Stretch after, not before",
+          "claim": "popular",
+          "claimNote": "Fine for flexibility; not proven to prevent soreness.",
+          "summary": "Save long stretches for after the run.",
+          "keywords": [
+            "after",
+            "cool down",
+            "flexibility"
+          ],
+          "img": "/assets/images/van-willem-vincent-gogh-die-kartoffelesser-03850.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Stretching stops soreness",
+          "claim": "disputed",
+          "claimNote": "Reviews find little effect on next-day soreness.",
+          "summary": "Stretching stops your muscles aching the next day.",
+          "keywords": [
+            "sore",
+            "aching",
+            "next day"
+          ],
+          "img": "/assets/images/jean-francois-millet-the-sower-google-art-project.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Build up slowly",
+          "claim": "hard-truth",
+          "claimNote": "Doing too much too soon causes many running injuries.",
+          "summary": "Add distance gradually; that prevents more injuries than stretching.",
+          "keywords": [
+            "gradually",
+            "too much too soon",
+            "distance"
+          ],
+          "img": "/assets/images/johannes-vermeer-the-astronomer-1668.jpg",
+          "pos": "50% 35%"
+        }
+      ],
+      "sources": []
+    }
+  },
+  {
+    "slug": "cold-weather",
+    "title": "Does cold weather give you a cold?",
+    "category": "Health",
+    "health": true,
+    "content": {
+      "hardTruth": {
+        "text": "Colds come from [viruses], not the cold itself. In winter people crowd indoors, so the viruses spread more easily.",
+        "claim": "hard-truth",
+        "note": "Being chilled may slightly help a virus take hold, but without a virus you can't catch a cold."
+      },
+      "key0": {
+        "word": "viruses",
+        "idea": "germs, not temperature",
+        "match": "virus|germ|infect|catch it from|spread|indoors|crowd|wash (your )?hands|sneez|cough"
+      },
+      "key1": {
+        "word": "wet hair"
+      },
+      "disagreement": "Whether going out with wet hair makes you sick",
+      "sides": [
+        {
+          "name": "Cold air makes you sick",
+          "claim": "popular",
+          "claimNote": "Widely believed; a cold needs a virus.",
+          "summary": "Going out in the cold, or with wet hair, gives you a cold.",
+          "keywords": [
+            "wet hair",
+            "cold air",
+            "chill"
+          ],
+          "img": "/assets/images/jean-francois-millet-the-sower-google-art-project.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "It's the virus",
+          "claim": "hard-truth",
+          "claimNote": "Colds are caused by viruses.",
+          "summary": "You only catch a cold from a virus, usually from other people.",
+          "keywords": [
+            "virus",
+            "germs",
+            "catch"
+          ],
+          "img": "/assets/images/johannes-vermeer-the-astronomer-1668.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Crowded rooms in winter",
+          "claim": "hard-truth",
+          "claimNote": "Close contact indoors helps viruses spread.",
+          "summary": "We spend winter indoors together, so germs pass around.",
+          "keywords": [
+            "indoors",
+            "crowded",
+            "winter"
+          ],
+          "img": "/assets/images/johannes-vermeer-het-melkmeisje-google-art-project.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "A chill lowers your guard",
+          "claim": "disputed",
+          "claimNote": "Some lab evidence; not settled.",
+          "summary": "Getting cold weakens your defences so a virus can take hold.",
+          "keywords": [
+            "immune",
+            "defences",
+            "weak"
+          ],
+          "img": "/assets/images/jean-francois-millet-gleaners-google-art-project-2.jpg",
+          "pos": "50% 35%"
+        },
+        {
+          "name": "Vitamin C prevents it",
+          "claim": "disputed",
+          "claimNote": "Reviews find it doesn't prevent colds for most people; it may shorten them slightly.",
+          "summary": "Take vitamin C and you won't catch a cold.",
+          "keywords": [
+            "vitamin c",
+            "orange",
+            "supplement"
+          ],
+          "img": "/assets/images/rembrandt-the-philosopher-in-meditation.jpg",
+          "pos": "50% 35%"
+        }
+      ],
+      "sources": []
+    }
   }
 ]

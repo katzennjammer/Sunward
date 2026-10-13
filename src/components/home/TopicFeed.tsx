@@ -5,8 +5,9 @@ import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type
 import { FollowTopicButton } from "@/components/FollowTopicButton";
 import { usePrefs } from "@/components/PrefsProvider";
 import { topicHref } from "@/data/content";
-import { MIN_ANSWERS } from "@/data/topics/types";
-import { sortTopics, timeAgo, type FeedSort, type TopicListItem } from "@/data/topics/list";
+import { MIN_ANSWERS, TRUTH_STATUS } from "@/data/topics/types";
+import { TruthBadge } from "@/components/explore/claims";
+import { heldFor, sortTopics, timeAgo, type FeedSort, type TopicListItem } from "@/data/topics/list";
 import { useFollows } from "@/lib/follows";
 import { HEADER_SERIF } from "@/lib/styles";
 import { PaintingDot } from "./rails";
@@ -17,6 +18,7 @@ const TABS: { id: FeedTab; label: string; note: string }[] = [
   { id: "hot", label: "Hot", note: "Most answered and followed this week" },
   { id: "new", label: "New", note: "Newest topics first" },
   { id: "top", label: "Top", note: "Strongest agreement first" },
+  { id: "reliable", label: "Most reliable", note: "Hard truths that have held the longest" },
   { id: "disputed", label: "Disputed", note: "Where people are most split" },
   { id: "following", label: "Following", note: "Topics you follow" },
 ];
@@ -193,6 +195,7 @@ function Empty({ children }: { children: ReactNode }) {
 /** What happened most recently on a topic, for the post's top line. */
 function activity(t: TopicListItem) {
   if (recent(t.truthUpdatedAt, 14)) return { text: `New hard truth · ${timeAgo(t.truthUpdatedAt)}`, fresh: true };
+  if (t.status === "hard_truth" && t.heldSince) return { text: `Hard truth for ${heldFor(t.heldSince)}`, fresh: false };
   if (t.lastActivity) return { text: `Last answer ${timeAgo(t.lastActivity)}`, fresh: false };
   if (recent(t.createdAt, 14)) return { text: `New topic · ${timeAgo(t.createdAt)}`, fresh: true };
   return { text: "Waiting for its first answer", fresh: false };
@@ -231,7 +234,7 @@ function TopicPost({ t }: { t: TopicListItem }) {
         </Link>
       </h3>
       <p className="sw-clamp-3" style={{ margin: "8px 0 0", fontSize: 17, lineHeight: 1.45, color: "var(--fg2)" }}>
-        <span style={{ fontWeight: 600, color: "var(--fg)" }}>{t.enough ? "Hard truth: " : "Draft hard truth: "}</span>
+        <span style={{ fontWeight: 600, color: "var(--fg)" }}>{t.status === "draft" ? "Draft hard truth: " : "Hard truth: "}</span>
         {t.hardTruth}
       </p>
 
@@ -258,9 +261,16 @@ function TopicPost({ t }: { t: TopicListItem }) {
           </svg>
           {fmt(t.answers)}
         </Link>
-        <span className="liquid-glass" style={{ ...actionPill, fontWeight: t.agreePct !== null ? 600 : 500, color: t.agreePct !== null ? "var(--fg)" : "var(--fg3)" }}>
-          {t.agreePct !== null ? `${t.agreePct}% agree` : `${fmt(t.answers)}/${MIN_ANSWERS} to measure`}
-        </span>
+        {t.status !== "draft" ? (
+          <span className="liquid-glass" style={actionPill} title={TRUTH_STATUS[t.status].explain}>
+            <TruthBadge status={t.status} style={{ fontSize: 10, padding: "3px 8px" }} />
+            {`${t.agreePct}%`}
+          </span>
+        ) : (
+          <span className="liquid-glass" style={{ ...actionPill, fontWeight: 500, color: "var(--fg3)" }} title={TRUTH_STATUS.draft.explain}>
+            {`${fmt(t.people)}/${MIN_ANSWERS} to measure`}
+          </span>
+        )}
         <FollowTopicButton slug={t.slug} title={t.title} compact />
         <Link href={`/share?t=${t.slug}`} className="hv-accent-bg" style={{ ...actionPill, color: "var(--on-accent)", background: "var(--accent)" }}>
           Answer

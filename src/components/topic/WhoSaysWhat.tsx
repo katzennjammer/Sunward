@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { countryName } from "@/data/countries";
 import { rolePlural } from "@/data/topics/stats";
 import type { Answer, TopicData } from "@/data/topics/types";
 import { fmt, linkBtn } from "@/components/explore/panels";
@@ -48,6 +49,19 @@ export function WhoSaysWhat({
       }))
       .sort((a, b) => b.n - a.n);
   }, [answers, topic.groups]);
+
+  // Where answers come from (only people who said).
+  const countries = useMemo(() => {
+    const by = new Map<string, { n: number; key0: number }>();
+    for (const a of answers) {
+      if (!a.country) continue;
+      const r = by.get(a.country) ?? { n: 0, key0: 0 };
+      r.n++;
+      if (a.key0) r.key0++;
+      by.set(a.country, r);
+    }
+    return [...by.entries()].sort((x, y) => y[1].n - x[1].n);
+  }, [answers]);
 
   const total = answers.length;
   const everyone = total ? Math.round((answers.filter((a) => a.key0).length / total) * 100) : 0;
@@ -98,6 +112,18 @@ export function WhoSaysWhat({
         <button type="button" onClick={() => setAll((v) => !v)} style={{ ...linkBtn, marginTop: 14 }}>
           {all ? "Show fewer" : `Show all ${rows.length} kinds of people`}
         </button>
+      )}
+      {countries.length > 0 && (
+        <div style={{ marginTop: 22, paddingTop: 16, borderTop: "1px solid rgb(var(--fg-rgb) / .14)" }}>
+          <p style={{ ...eyebrow, fontSize: 13, margin: "0 0 10px" }}>{`Where answers come from · ${countries.length} ${countries.length === 1 ? "country" : "countries"}`}</p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {countries.slice(0, 12).map(([code, r]) => (
+              <li key={code} className="liquid-glass" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 15 }}>
+                {countryName(code) ?? code} <span style={{ color: "var(--fg3)" }}>{`${r.n}${r.n >= FEW ? ` · ${Math.round((r.key0 / r.n) * 100)}% back it` : ""}`}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

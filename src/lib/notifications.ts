@@ -3,7 +3,7 @@ import { topicHref } from "@/data/content";
 /** One row of `notifications`, as the bell and the dashboard read it. */
 export type Note = {
   id: number;
-  kind: "topic_update" | "agrees" | "request" | "reply" | "reply_to_you";
+  kind: "topic_update" | "agrees" | "request" | "reply" | "reply_to_you" | "truth_status";
   topic_slug: string | null;
   answer_id: number | null;
   title: string;
@@ -30,6 +30,8 @@ export function describe(n: Note): { head: string; text: string } {
       return { head: `${who} replied to your answer`, text: n.body ? `“${n.body}”` : `On “${n.title}”` };
     case "reply_to_you":
       return { head: `${who} replied to you`, text: n.body ? `“${n.body}”` : `On “${n.title}”` };
+    case "truth_status":
+      return { head: n.body?.split(":")[0] ?? "The hard truth changed", text: `“${n.title}”: ${n.body?.split(": ").slice(1).join(": ") ?? ""}` };
     default:
       return { head: "New hard truth", text: n.body ? `${n.title}: ${n.body}` : n.title };
   }
@@ -40,7 +42,7 @@ export const answerHref = (slug: string, answerId: number) => `${topicHref(slug)
 
 export function noteHref(n: Note) {
   if (!n.topic_slug) return "/account";
-  if (n.kind === "topic_update") return `${topicHref(n.topic_slug)}#hard-truth`;
+  if (n.kind === "topic_update" || n.kind === "truth_status") return `${topicHref(n.topic_slug)}#hard-truth`;
   if ((n.kind === "agrees" || n.kind === "reply" || n.kind === "reply_to_you") && n.answer_id) return answerHref(n.topic_slug, n.answer_id);
   return topicHref(n.topic_slug);
 }

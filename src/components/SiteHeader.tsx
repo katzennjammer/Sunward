@@ -8,7 +8,7 @@ import { AccountMenu } from "./AccountMenu";
 import { NotificationBell } from "./NotificationBell";
 import { usePrefs } from "./PrefsProvider";
 import { ThemeToggle } from "./ThemeToggle";
-import { categoryId, topicCategories } from "@/data/content";
+import { categoryHref, topicCategories } from "@/data/content";
 import { useTopics } from "./TopicsProvider";
 import { HEADER_SERIF } from "@/lib/styles";
 import { ArrowUpRight } from "./icons";
@@ -310,7 +310,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
                 {topicCategories(topics).map((c) => (
                   <li key={c.name}>
                     <Link
-                      href={`/topics#${categoryId(c.name)}`}
+                      href={categoryHref(c.name)}
                       onClick={close}
                       className="sw-drawer-link"
                       style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "9px 14px", borderRadius: 12, color: "var(--fg)" }}
@@ -331,7 +331,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
               <p style={sectionLabel}>Sunward</p>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>
                 {[
-                  { href: "/play", label: "Daily game", note: "Guess today's hard truth" },
+                  { href: "/play", label: "Daily game", note: "Spot the hard truth among the myths" },
                   { href: navLink("#feed"), label: "Topic feed", note: "What people are answering now" },
                   { href: "/about#how", label: "How it works", note: "From a question to the hard truth" },
                   { href: "/about#name", label: "About the name", note: "Babel, Icarus and the sun" },

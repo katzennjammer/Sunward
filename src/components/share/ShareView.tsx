@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { ClaimBadge } from "@/components/explore/claims";
 import { ROLES, topicHref } from "@/data/content";
+import { CountrySelect } from "@/components/CountrySelect";
 import { closestGroup } from "@/data/topics/stats";
 import type { TopicGroup } from "@/data/topics/types";
 import { getSupabase } from "@/lib/supabase/client";
@@ -62,6 +63,7 @@ export function ShareView({
   const [exp, setExp] = useState("");
   const [src, setSrc] = useState("");
   const [role, setRole] = useState<string | null>(null);
+  const [country, setCountry] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const [done, setDone] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -81,15 +83,16 @@ export function ShareView({
       setExp(d.exp ?? "");
       setSrc(d.src ?? "");
       setRole(d.role ?? null);
+      setCountry(d.country ?? null);
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
   useEffect(() => {
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ topic, side, view, exp, src, role }));
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ topic, side, view, exp, src, role, country }));
     } catch {}
-  }, [topic, side, view, exp, src, role]);
+  }, [topic, side, view, exp, src, role, country]);
 
   const known = topics.find((t) => t.title.toLowerCase() === topic.trim().toLowerCase()) ?? null;
   const slug = known?.slug ?? "";
@@ -112,6 +115,7 @@ export function ShareView({
       .then(({ data }) => {
         if (!alive) return;
         setEditing(!!data);
+        if (user.country) setCountry((c) => c ?? user.country);
         if (data && !view && !exp) {
           setView(data.viewpoint);
           setExp(data.explanation);
@@ -137,19 +141,26 @@ export function ShareView({
     }
     setSaving(true);
     setSaveError("");
-    const { error } = await supabase.from("answers").upsert(
-      {
-        topic_slug: slug,
-        topic_title: (known?.title ?? topic.trim()).slice(0, 160),
-        side: chosen,
-        viewpoint: view.trim(),
-        explanation: exp.trim(),
-        source: src.trim() || null,
-        role,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "topic_slug,user_id" },
-    );
+    const row = {
+      topic_slug: slug,
+      topic_title: (known?.title ?? topic.trim()).slice(0, 160),
+      side: chosen,
+      viewpoint: view.trim(),
+      explanation: exp.trim(),
+      source: src.trim() || null,
+      role,
+      country,
+      updated_at: new Date().toISOString(),
+    };
+    let { error } = await supabase.from("answers").upsert(row, { onConflict: "topic_slug,user_id" });
+    // Before the countries migration: save without it.
+    if (error && /country/.test(error.message)) {
+      const { country: _drop, ...rest } = row;
+      void _drop;
+      ({ error } = await supabase.from("answers").upsert(rest, { onConflict: "topic_slug,user_id" }));
+    }
+    // Remember the country on the profile the first time it's given.
+    if (!error && country && user && !user.country) await supabase.from("profiles").update({ country }).eq("id", user.id);
     setSaving(false);
     if (error) {
       setSaveError(`Couldn't save your viewpoint: ${error.message}`);
@@ -401,6 +412,12 @@ export function ShareView({
                   })}
                 </div>
               </fieldset>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <label htmlFor="sv-country" style={{ fontSize: 19, fontWeight: 700 }}>
+                  Where are you from? <span style={{ fontWeight: 400, color: "var(--fg3)" }}>(optional)</span>
+                </label>
+                <CountrySelect id="sv-country" value={country} onChange={setCountry} style={{ ...input("transparent"), maxWidth: 360 }} />
+              </div>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "18px 24px", paddingTop: 8 }}>
                 <button
                   type="submit"
