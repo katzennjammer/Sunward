@@ -23,10 +23,10 @@ import { HEADER_SERIF } from "@/lib/styles";
 /* eslint-disable @next/next/no-img-element -- small decorative paintings at fixed sizes */
 
 const fmt = (n: number) => n.toLocaleString("en-US");
-const card: CSSProperties = { borderRadius: 22, padding: "20px 22px" };
+const card: CSSProperties = { borderRadius: 18, padding: "16px 18px" };
 const railLabel: CSSProperties = { margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--fg3)" };
 const small: CSSProperties = { fontSize: 14, color: "var(--fg3)" };
-const rowLink: CSSProperties = { display: "flex", alignItems: "center", gap: 12, padding: "8px 10px", margin: "0 -10px", borderRadius: 12, color: "var(--fg)" };
+const rowLink: CSSProperties = { display: "flex", alignItems: "center", gap: 10, padding: "6px 8px", margin: "0 -8px", borderRadius: 10, color: "var(--fg)" };
 
 export function RailCard({ label, action, children, style }: { label: string; action?: ReactNode; children: ReactNode; style?: CSSProperties }) {
   return (
@@ -125,7 +125,7 @@ function NavItem({ href, children, active, icon }: { href: string; children: Rea
       href={href}
       aria-current={active ? "page" : undefined}
       className="sw-drawer-link"
-      style={{ ...rowLink, fontSize: 16, fontWeight: active ? 700 : 500, background: active ? "rgb(var(--fg-rgb) / .08)" : undefined }}
+      style={{ ...rowLink, fontSize: 15, fontWeight: active ? 700 : 500, background: active ? "rgb(var(--fg-rgb) / .08)" : undefined }}
     >
       <span aria-hidden="true" style={{ width: 20, display: "inline-grid", placeItems: "center", color: "var(--fg2)" }}>
         {icon}
@@ -149,7 +149,7 @@ export function LeftNav({ topics }: { topics: TopicListItem[] }) {
   const followed = topics.filter((t) => follows.topics.has(t.slug));
   const categories = [...new Set(topics.map((t) => t.category))];
   return (
-    <nav aria-label="Your Sunward" className="liquid-glass" style={{ ...card, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 18 }}>
+    <nav aria-label="Your Sunward" className="liquid-glass" style={{ ...card, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14 }}>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2 }}>
         <NavItem href="/" active icon={svg(<path d="M3 11 12 3l9 8v10H3z" />)}>
           Home

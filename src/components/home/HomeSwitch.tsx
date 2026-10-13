@@ -6,7 +6,10 @@ import { usePrefs } from "@/components/PrefsProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { TopicListItem } from "@/data/topics/list";
 import { HEADER_SERIF, container, eyebrow, sectionH2, tilde } from "@/lib/styles";
-import { ForYouFeed, Greeting, PickUp } from "./ForYou";
+
+// The home page uses more of wide screens than the reading pages do.
+const wide = { ...container, maxWidth: 1560, padding: "0 clamp(14px,2.4vw,32px)" };
+import { AskBox, CountryNudge, ForYouFeed, Greeting, PickUp } from "./ForYou";
 import { TopicFeed, type FeedTab } from "./TopicFeed";
 import {
   DailyGameCard,
@@ -81,14 +84,14 @@ export function HomeSwitch({ hero, footer, topics, tower, signedInHint, initialT
   return (
     <>
       {signedIn ? (
-        <div style={container}>
+        <div style={wide}>
           <SiteHeader shareHref="/share" />
         </div>
       ) : (
         hero
       )}
-      <div style={container}>
-        <section id="feed" aria-labelledby={signedIn ? "hello-title" : "feed-title"} style={{ padding: signedIn ? "32px 0 80px" : "56px 0 80px", scrollMarginTop: 20 }}>
+      <div style={wide}>
+        <section id="feed" aria-labelledby={signedIn ? "hello-title" : "feed-title"} style={{ padding: signedIn ? "18px 0 64px" : "40px 0 64px", scrollMarginTop: 20 }}>
           <div className="sw-3col">
             <aside className="sw-3col-left" aria-label={signedIn ? "Navigation" : "Join Sunward"}>
               {left}
@@ -97,12 +100,14 @@ export function HomeSwitch({ hero, footer, topics, tower, signedInHint, initialT
               {signedIn ? (
                 <>
                   <Greeting />
+                  <AskBox />
+                  <CountryNudge />
                   <PickUp topics={topics} />
                 </>
               ) : (
-                <div style={{ marginBottom: 22 }}>
-                  <p style={{ ...eyebrow, margin: "0 0 10px" }}>{"// Right now"}</p>
-                  <h2 id="feed-title" style={{ ...sectionH2, fontFamily: HEADER_SERIF, fontSize: "clamp(38px,4vw,56px)" }}>
+                <div style={{ marginBottom: 14 }}>
+                  <p style={{ ...eyebrow, margin: "0 0 6px" }}>{"// Right now"}</p>
+                  <h2 id="feed-title" style={{ ...sectionH2, fontFamily: HEADER_SERIF, fontSize: "clamp(32px,3vw,44px)" }}>
                     What people are answering <span style={tilde}>~</span>
                   </h2>
                 </div>

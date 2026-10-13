@@ -11,7 +11,7 @@ import { TopicView } from "@/components/topic/TopicView";
 import { categoryHref } from "@/data/content";
 import { plain } from "@/data/topics/stats";
 import { timeAgo } from "@/data/topics/list";
-import { getTopic, getTopicAnswers, getTopicTruth, getTopicUpdates } from "@/lib/data";
+import { getSideSummaries, getTopic, getTopicAnswers, getTopicTruth, getTopicUpdates } from "@/lib/data";
 import { SERIF, borderTop18, eyebrow, tilde } from "@/lib/styles";
 
 export async function generateMetadata({ params }: PageProps<"/topic/[slug]">): Promise<Metadata> {
@@ -34,7 +34,7 @@ const topicH1: CSSProperties = {
 export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) {
   const topic = await getTopic((await params).slug);
   if (!topic) notFound();
-  const [answers, updates] = await Promise.all([getTopicAnswers(topic), getTopicUpdates(topic.slug)]);
+  const [answers, updates, summaries] = await Promise.all([getTopicAnswers(topic), getTopicUpdates(topic.slug), getSideSummaries(topic)]);
   const truth = await getTopicTruth(topic, answers);
   const shareHref = `/share?t=${topic.slug}`;
 
@@ -66,7 +66,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
         </div>
         {topic.health && <HealthNote />}
         <div style={{ marginTop: 28 }}>
-          <TopicView topic={topic} initialAnswers={answers} initialTruth={truth} />
+          <TopicView topic={topic} initialAnswers={answers} initialTruth={truth} summaries={summaries} />
         </div>
       </section>
 

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { CreateTopicDialog } from "@/components/CreateTopic";
+import { CountrySelect } from "@/components/CountrySelect";
 import { usePrefs } from "@/components/PrefsProvider";
 import { Avatar } from "@/components/explore/panels";
 import { topicHref } from "@/data/content";
@@ -13,7 +15,117 @@ import { getSupabase } from "@/lib/supabase/client";
 import { HEADER_SERIF, tilde } from "@/lib/styles";
 import { PaintingDot } from "./rails";
 
-/* The signed-in home's own parts: greeting, "pick up where you left off" and the "For you" feed. */
+/* The signed-in home's own parts: greeting, the ask box, "pick up where you left off" and the "For you" feed. */
+
+const action: CSSProperties = {
+  flex: "1 1 0",
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 8,
+  minWidth: 0,
+  font: "inherit",
+  fontSize: 15,
+  fontWeight: 600,
+  color: "var(--fg2)",
+  background: "none",
+  border: 0,
+  borderRadius: 10,
+  padding: "8px 6px",
+  cursor: "pointer",
+  whiteSpace: "nowrap",
+};
+
+/** A one-time nudge for people who haven't said where they're from. */
+export function CountryNudge() {
+  const { user, refreshProfile } = usePrefs();
+  const [code, setCode] = useState<string | null>(null);
+  const [state, setState] = useState<"idle" | "saving" | "done" | "hidden">("idle");
+  if (!user || user.country || state === "hidden") return null;
+  if (state === "done") return null;
+  const save = async () => {
+    const supabase = getSupabase();
+    if (!supabase || !code) return;
+    setState("saving");
+    const { error } = await supabase.from("profiles").update({ country: code }).eq("id", user.id);
+    if (error) return setState("idle");
+    setState("done");
+    await refreshProfile();
+  };
+  return (
+    <section aria-label="Where are you from?" className="liquid-glass" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px", borderRadius: 14, padding: "10px 14px", marginBottom: 16, fontSize: 15 }}>
+      <label htmlFor="nudge-country" style={{ fontWeight: 600 }}>
+        Where are you from?
+      </label>
+      <CountrySelect id="nudge-country" value={code} onChange={setCode} style={{ font: "inherit", fontSize: 14, color: "var(--field-fg)", background: "var(--field-bg)", border: "1px solid rgb(var(--fg-rgb) / .2)", borderRadius: 8, padding: "6px 8px", maxWidth: 220 }} />
+      <button type="button" disabled={!code || state === "saving"} onClick={save} style={{ font: "inherit", fontSize: 14, fontWeight: 700, color: "var(--on-accent)", background: "var(--accent)", border: 0, borderRadius: 999, padding: "6px 14px", cursor: "pointer", opacity: code ? 1 : 0.5 }}>
+        Save
+      </button>
+      <span style={{ fontSize: 13, color: "var(--fg3)" }}>Shown next to your answers, so people see where knowledge comes from.</span>
+      <button type="button" onClick={() => setState("hidden")} aria-label="Not now" style={{ marginLeft: "auto", font: "inherit", fontSize: 13, color: "var(--fg3)", background: "none", border: 0, cursor: "pointer" }}>
+        Not now
+      </button>
+    </section>
+  );
+}
+
+/** Like Facebook's "What's on your mind?": one tap to ask, share what you know, or play. */
+export function AskBox() {
+  const { user } = usePrefs();
+  const [open, setOpen] = useState(false);
+  const icon = (d: ReactNode, color: string) => (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {d}
+    </svg>
+  );
+  return (
+    <section aria-label="Ask or share" className="liquid-glass" style={{ borderRadius: 18, padding: "12px 14px 6px", marginBottom: 16 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <Avatar name={user?.name ?? "?"} size={40} />
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="sw-askbox"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            textAlign: "left",
+            font: "inherit",
+            fontSize: 16,
+            color: "var(--fg3)",
+            background: "rgb(var(--fg-rgb) / .06)",
+            border: 0,
+            borderRadius: 999,
+            padding: "11px 16px",
+            cursor: "pointer",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {`What do you want to know${user ? `, ${user.name}` : ""}?`}
+        </button>
+      </div>
+      <div style={{ display: "flex", gap: 4, marginTop: 10, paddingTop: 6, borderTop: "1px solid rgb(var(--fg-rgb) / .12)" }}>
+        <button type="button" onClick={() => setOpen(true)} className="sw-drawer-link" style={action}>
+          {icon(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01" /></>, "#e0892b")}
+          <span className="sw-long">Ask a question</span>
+          <span className="sw-short">Ask</span>
+        </button>
+        <Link href="/share" className="sw-drawer-link" style={action}>
+          {icon(<path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z" />, "#3c9d5d")}
+          <span className="sw-long">Share what you know</span>
+          <span className="sw-short">Share</span>
+        </Link>
+        <Link href="/play" className="sw-drawer-link sw-hide-phone" style={action}>
+          {icon(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></>, "#e0392b")}
+          Daily game
+        </Link>
+      </div>
+      {open && <CreateTopicDialog query="" onClose={() => setOpen(false)} />}
+    </section>
+  );
+}
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -34,12 +146,12 @@ export function Greeting() {
       ]
     : [];
   return (
-    <section aria-labelledby="hello-title" style={{ marginBottom: 22 }}>
-      <h1 id="hello-title" style={{ margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(38px,4vw,56px)", lineHeight: 1, letterSpacing: "-.02em" }}>
+    <section aria-labelledby="hello-title" style={{ marginBottom: 14 }}>
+      <h1 id="hello-title" style={{ margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(30px,2.6vw,40px)", lineHeight: 1.05, letterSpacing: "-.02em" }}>
         {`${hello}${user ? `, ${user.name}` : ""} `}
         <span style={tilde}>~</span>
       </h1>
-      {facts.length > 0 && <p style={{ margin: "10px 0 0", fontSize: 16, color: "var(--fg3)" }}>{facts.join(" · ")}</p>}
+      {facts.length > 0 && <p style={{ margin: "4px 0 0", fontSize: 15, color: "var(--fg3)" }}>{facts.join(" · ")}</p>}
     </section>
   );
 }
@@ -73,7 +185,7 @@ export function PickUp({ topics }: { topics: TopicListItem[] }) {
     .map((h) => ({ h, t: bySlug.get(h.topic_slug!)! }));
   if (!picks.length) return null;
   return (
-    <section aria-labelledby="pickup-title" style={{ marginBottom: 22 }}>
+    <section aria-labelledby="pickup-title" style={{ marginBottom: 16 }}>
       <h2 id="pickup-title" style={{ margin: "0 0 10px", fontSize: 12, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--fg3)" }}>
         Pick up where you left off
       </h2>

@@ -11,7 +11,7 @@ About 15 minutes.
    Sunward doesn't need it).
 
 ## 2. Create the tables
-In the project, open **SQL Editor → New query** and run these five files,
+In the project, open **SQL Editor → New query** and run these six files,
 in this order (paste the whole file, click **Run**, wait for "Success"):
 
 1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
@@ -21,7 +21,9 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
    reply notifications, and the signed-in "For you" feed.
 4. `supabase/migrations/20261015000000_truth.sql`: how a hard truth earns its
    name (see below), I agree / I disagree votes, and countries.
-5. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
+5. `supabase/migrations/20261016000000_summaries.sql`: AI summaries of each
+   side (see AI_SETUP.md to connect an AI service).
+6. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
    topics that are new in the file and leaves the ones you have alone.
 
 Make sure nothing is highlighted in the editor when you click **Run** (with

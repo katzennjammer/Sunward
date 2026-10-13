@@ -244,6 +244,7 @@ function Questions({ onCreate }: { onCreate: (r: Request) => void }) {
 
 function Topics({ onEdit }: { onEdit: (t: TopicRow | null) => void }) {
   const [list, setList] = useState<TopicRow[] | null>(null);
+  const [summarising, setSummarising] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   useEffect(() => {
     getSupabase()!
@@ -272,14 +273,124 @@ function Topics({ onEdit }: { onEdit: (t: TopicRow | null) => void }) {
             </span>
             <span style={{ display: "flex", gap: 14, fontSize: 15 }}>
               {t.status === "published" && <Link href={topicHref(t.slug)}>View</Link>}
+              {t.status === "published" && (
+                <button type="button" onClick={() => setSummarising(summarising === t.slug ? null : t.slug)} aria-expanded={summarising === t.slug} style={{ ...ghost, padding: "6px 14px" }}>
+                  ✦ AI summaries
+                </button>
+              )}
               <button type="button" onClick={() => onEdit(t)} style={{ ...ghost, padding: "6px 14px" }}>
                 Edit
               </button>
             </span>
+            {summarising === t.slug && <Summaries topic={t} />}
           </li>
         ))}
       </ul>
     </>
+  );
+}
+
+type Draft = { side: number; summary: string; answers: number; saved: boolean };
+
+/**
+ * AI summaries of each side: the AI drafts them from the answers, the editor
+ * reads and fixes them, then saves. Saved ones show on the topic page,
+ * labelled "AI summary of N answers".
+ */
+function Summaries({ topic }: { topic: TopicRow }) {
+  const [drafts, setDrafts] = useState<Draft[] | null>(null);
+  const [model, setModel] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    getSupabase()!
+      .from("side_summaries")
+      .select("side, summary, answers_used, model")
+      .eq("topic_slug", topic.slug)
+      .then(({ data, error }) => {
+        if (error) {
+          setMsg(/side_summaries/.test(error.message) ? "Run the summaries migration (20261016000000_summaries.sql) first." : error.message);
+          setDrafts([]);
+          return;
+        }
+        const rows = (data ?? []) as { side: number; summary: string; answers_used: number; model: string | null }[];
+        setDrafts(rows.map((r) => ({ side: r.side, summary: r.summary, answers: r.answers_used, saved: true })));
+        setModel(rows[0]?.model ?? null);
+      });
+  }, [topic.slug]);
+
+  const generate = async () => {
+    setBusy(true);
+    setMsg("");
+    const res = await fetch("/api/admin/summarize", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug: topic.slug }) });
+    const json = (await res.json().catch(() => ({}))) as { error?: string; model?: string; summaries?: { side: number; summary: string; answers: number }[] };
+    setBusy(false);
+    if (!res.ok || !json.summaries) return setMsg(json.error ?? "Couldn't write summaries. Please try again.");
+    if (!json.summaries.length) return setMsg("No side has answers yet, so there's nothing to summarise.");
+    setModel(json.model ?? null);
+    setDrafts(json.summaries.map((s) => ({ ...s, saved: false })));
+  };
+
+  const save = async () => {
+    if (!drafts) return;
+    setBusy(true);
+    setMsg("");
+    const rows = drafts
+      .filter((d) => d.summary.trim())
+      .map((d) => ({ topic_slug: topic.slug, side: d.side, summary: d.summary.trim(), answers_used: d.answers, model, updated_at: new Date().toISOString() }));
+    const { error } = await getSupabase()!.from("side_summaries").upsert(rows, { onConflict: "topic_slug,side" });
+    setBusy(false);
+    if (error) return setMsg(error.message);
+    setDrafts(drafts.map((d) => ({ ...d, saved: true })));
+    setMsg("Saved. They show on the topic page now.");
+  };
+
+  const remove = async (side: number) => {
+    await getSupabase()!.from("side_summaries").delete().eq("topic_slug", topic.slug).eq("side", side);
+    setDrafts((ds) => (ds ?? []).filter((d) => d.side !== side));
+  };
+
+  return (
+    <div className="liquid-glass" style={{ ...card, flexBasis: "100%", marginTop: 8, display: "grid", gap: 12 }}>
+      <p style={{ ...note, margin: 0 }}>
+        The AI reads each side&apos;s answers (up to 40, most agreed first) and writes one or two sentences. Check every one before saving:
+        they show on the topic page as “AI summary of N answers”.
+      </p>
+      {drafts === null ? (
+        <p style={note}>Loading…</p>
+      ) : (
+        drafts.map((d) => (
+          <label key={d.side} style={label}>
+            {`Side ${d.side + 1}: ${topic.content.sides[d.side]?.name ?? ""} · ${d.answers} answers${d.saved ? "" : " · not saved"}`}
+            <textarea
+              rows={2}
+              maxLength={600}
+              value={d.summary}
+              onChange={(e) => setDrafts((ds) => (ds ?? []).map((x) => (x.side === d.side ? { ...x, summary: e.target.value, saved: false } : x)))}
+              style={input}
+            />
+            {d.saved && (
+              <button type="button" onClick={() => remove(d.side)} style={{ ...ghost, justifySelf: "start", padding: "4px 12px", fontSize: 13 }}>
+                Remove
+              </button>
+            )}
+          </label>
+        ))
+      )}
+      <ErrorText msg={msg.startsWith("Saved") ? "" : msg} />
+      {msg.startsWith("Saved") && <p role="status" style={{ ...note, color: "var(--fg2)" }}>{msg}</p>}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <button type="button" onClick={generate} disabled={busy} style={btn}>
+          {busy ? "Working…" : drafts?.length ? "Write them again" : "Write AI summaries"}
+        </button>
+        {!!drafts?.some((d) => !d.saved) && (
+          <button type="button" onClick={save} disabled={busy} style={ghost}>
+            Save summaries
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 

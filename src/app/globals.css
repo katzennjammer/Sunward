@@ -774,8 +774,8 @@ html:has(.toi-home) {
 /* Three columns on wide screens: left (join card or navigation), the feed, right (topics, you, links). */
 .sw-3col {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 330px;
-  gap: 28px;
+  grid-template-columns: 250px minmax(0, 1fr) 320px;
+  gap: 22px;
   align-items: start;
 }
 .sw-3col-left,
@@ -783,7 +783,7 @@ html:has(.toi-home) {
   position: sticky;
   top: 20px;
   display: grid;
-  gap: 16px;
+  gap: 12px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
   /* Taller than the screen: scroll on their own, with a thin bar so it's clear there's more. */
@@ -834,8 +834,8 @@ html:has(.toi-home) {
 }
 .sw-post {
   display: block;
-  padding: 18px 22px;
-  border-radius: 22px;
+  padding: 14px 18px;
+  border-radius: 16px;
   transition: background 0.2s ease;
 }
 .sw-post:hover {
@@ -885,7 +885,13 @@ html:has(.toi-home) {
     padding: 16px;
   }
   .sw-hide-phone {
+    display: none !important;
+  }
+  .sw-long {
     display: none;
+  }
+  .sw-short {
+    display: inline !important;
   }
 }
 @media (max-width: 759.98px) {
@@ -923,4 +929,10 @@ html:has(.toi-home) {
 /* On paper the labels need no glow behind them. */
 :root[data-theme="light"] .sw-hero .sw-ray-plain {
   text-shadow: none;
+}
+.sw-feed-tab:hover {
+  color: var(--fg) !important;
+}
+.sw-short {
+  display: none;
 }

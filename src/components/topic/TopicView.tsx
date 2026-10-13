@@ -27,6 +27,7 @@ import { AnswerActionsContext, type AnswerActions } from "./answer-actions";
 import { AnswersList } from "./AnswersList";
 import { ShareTruth } from "./ShareTruth";
 import { TruthVote } from "./TruthVote";
+import { SideSummariesContext, type SideSummary } from "./side-summaries";
 import { WhereYouStand, parseStand, standKey } from "./WhereYouStand";
 import { WhoSaysWhat, roleOf } from "./WhoSaysWhat";
 
@@ -60,7 +61,18 @@ const MAZE_MIN = 10;
  * answers list. One set of real answers feeds them all, so every number on
  * the page agrees. Agreeing and reporting update the page right away.
  */
-export function TopicView({ topic, initialAnswers, initialTruth }: { topic: TopicData; initialAnswers: Answer[]; initialTruth: TopicTruth }) {
+export function TopicView({
+  topic,
+  initialAnswers,
+  initialTruth,
+  summaries,
+}: {
+  topic: TopicData;
+  initialAnswers: Answer[];
+  initialTruth: TopicTruth;
+  /** AI summaries of each side's answers (index = side). */
+  summaries: (SideSummary | null)[];
+}) {
   const { user, openSignin } = usePrefs();
   const [answers, setAnswers] = useState(initialAnswers);
   const [truth, setTruth] = useState(initialTruth);
@@ -202,6 +214,7 @@ export function TopicView({ topic, initialAnswers, initialTruth }: { topic: Topi
 
   return (
     <AnswerActionsContext.Provider value={actions}>
+      <SideSummariesContext.Provider value={summaries}>
       <WhereYouStand topic={topic} stats={stats} onSeeSide={showSide} myAnswerGroup={myAnswer?.group ?? null} />
 
       {/* Headline numbers + share */}
@@ -407,6 +420,7 @@ export function TopicView({ topic, initialAnswers, initialTruth }: { topic: Topi
       </section>
 
       <AnswersList topic={topic} answers={shown} shareHref={shareHref} answered={!!myAnswer} />
+      </SideSummariesContext.Provider>
     </AnswerActionsContext.Provider>
   );
 }

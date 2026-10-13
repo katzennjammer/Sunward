@@ -9,6 +9,7 @@ import { useAnswerActions } from "@/components/topic/answer-actions";
 import { useFollows } from "@/lib/follows";
 import { HEADER_SERIF, eyebrow } from "@/lib/styles";
 import { SAVED_SOURCES_KEY, useSavedSet } from "@/lib/useSavedSet";
+import { useSideSummary } from "@/components/topic/side-summaries";
 import { ClaimBadge } from "./claims";
 
 /* Shared pieces for the topic views (hexagonal prism, Brain Form, 3D maze): styles, the details panel and toggles. */
@@ -394,11 +395,28 @@ export function OverviewPanel({
                 {fmt(stats.perGroup[i].count)} {stats.perGroup[i].count === 1 ? "answer" : "answers"}
                 {stats.enough ? ` · ${Math.round(stats.perGroup[i].pct)}%` : ""}
               </span>
+              <span />
+              <SideSummaryText side={i} />
             </button>
           </li>
         ))}
       </ul>
     </>
+  );
+}
+
+/** "What people here say": the side's AI summary, labelled as one, with how many answers it covers. */
+export function SideSummaryText({ side, large = false }: { side: number; large?: boolean }) {
+  const s = useSideSummary(side);
+  if (!s) return null;
+  return (
+    <span style={{ display: "block", marginTop: large ? 4 : 2 }}>
+      <span style={{ display: "block", fontSize: large ? 17 : 15, lineHeight: 1.45, color: "var(--fg2)" }}>{s.summary}</span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 4, fontSize: 12, color: "var(--fg4)" }} title="Written by AI from the answers on this side, then checked by an editor.">
+        <span aria-hidden="true">✦</span>
+        {`AI summary of ${s.answers_used} ${s.answers_used === 1 ? "answer" : "answers"}`}
+      </span>
+    </span>
   );
 }
 
@@ -452,6 +470,9 @@ export function GroupPanel({
         {stats.enough ? ` · ${s.pct.toFixed(1)}%` : ""}
       </p>
       <p style={{ margin: "12px 0 0", fontSize: 17, color: "var(--fg2)" }}>{grp.summary}</p>
+      <div style={{ marginTop: 14 }}>
+        <SideSummaryText side={g} large />
+      </div>
       <ul aria-label="Keywords" style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
         {grp.keywords.map((k) => (
           <li

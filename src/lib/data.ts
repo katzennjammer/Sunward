@@ -12,6 +12,7 @@ import { emptyStat, toListItem, type TopicListItem, type TopicStat } from "@/dat
 import { closestGroup } from "@/data/topics/stats";
 import { topicFromRow, truthFromCounts, type Answer, type TopicContent, type TopicData, type TopicTruth, type TruthStatus } from "@/data/topics/types";
 import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/config";
+import type { SideSummary } from "@/components/topic/side-summaries";
 
 type Freshness = "live" | "minute";
 const clients: Partial<Record<Freshness, SupabaseClient>> = {};
@@ -190,6 +191,17 @@ export async function getTopicTruth(topic: TopicData, answers: Answer[]): Promis
   const r = (data as { people: number; backing: number; disagree: number; truth_status: TruthStatus; truth_status_since: string }[] | null)?.[0];
   if (error || !r) return fallback;
   return { people: r.people, backing: r.backing, disagree: r.disagree, status: r.truth_status, since: r.truth_status_since };
+}
+
+/** AI summaries of each side (index = side), null where there is none; empty before the summaries migration. */
+export async function getSideSummaries(topic: TopicData): Promise<(SideSummary | null)[]> {
+  const client = await live();
+  if (!client) return [];
+  const { data, error } = await client.from("side_summaries").select("side, summary, answers_used, updated_at").eq("topic_slug", topic.slug);
+  if (error || !data) return [];
+  const out: (SideSummary | null)[] = topic.groups.map(() => null);
+  for (const r of data as SideSummary[]) if (r.side < out.length) out[r.side] = r;
+  return out;
 }
 
 export type TopicUpdate = { id: number; kind: string; title: string; body: string | null; created_at: string };

@@ -1,0 +1,62 @@
+/**
+ * The AI service used to summarise answers, on the server only. Works with any
+ * provider that speaks the common "OpenAI-compatible" chat format (Alibaba
+ * Cloud Qwen / Model Studio, Azure OpenAI, DeepSeek, OpenRouter, …), set on
+ * Vercel as AI_BASE_URL, AI_API_KEY and AI_MODEL. See AI_SETUP.md.
+ */
+const BASE = (process.env.AI_BASE_URL ?? "").replace(/\/+$/, "");
+const KEY = process.env.AI_API_KEY ?? "";
+export const AI_MODEL = process.env.AI_MODEL ?? "";
+
+export const aiConfigured = Boolean(BASE && KEY && AI_MODEL);
+
+export type SideAnswers = { side: number; name: string; claim: string; answers: { viewpoint: string; explanation: string; agrees: number }[] };
+
+const SYSTEM = `You summarise what ordinary people said on one question, side by side, for a website where everyone's experience counts.
+For each side, write 1 or 2 plain sentences (at most 45 words) saying what the people on that side say and why.
+Rules: use only what is in their answers; add no facts, advice or opinions of your own; no names; neutral, simple words;
+if they disagree among themselves, say so. Reply with JSON only: {"sides":[{"side":1,"summary":"..."}]}.`;
+
+/** Asks the AI for one summary per side that has answers. */
+export async function summariseSides(question: string, sides: SideAnswers[]): Promise<{ side: number; summary: string }[]> {
+  if (!aiConfigured) throw new Error("AI is not connected (AI_BASE_URL, AI_API_KEY and AI_MODEL are not set).");
+  const withAnswers = sides.filter((s) => s.answers.length);
+  if (!withAnswers.length) return [];
+  const user =
+    `Question: ${question}\n\n` +
+    withAnswers
+      .map(
+        (s) =>
+          `Side ${s.side + 1}: ${s.name}\n` +
+          s.answers
+            .map((a, i) => `${i + 1}. ${a.viewpoint.slice(0, 140)} — ${a.explanation.slice(0, 320).replace(/\s+/g, " ")}`)
+            .join("\n"),
+      )
+      .join("\n\n");
+
+  const res = await fetch(`${BASE}/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${KEY}` },
+    body: JSON.stringify({
+      model: AI_MODEL,
+      temperature: 0.2,
+      messages: [
+        { role: "system", content: SYSTEM },
+        { role: "user", content: user },
+      ],
+    }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) throw new Error(`The AI service said ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const text = json.choices?.[0]?.message?.content ?? "";
+  // Some models wrap the JSON in prose or a code block: take the outermost {...}.
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end < start) throw new Error("The AI didn't reply with summaries. Please try again.");
+  const parsed = JSON.parse(text.slice(start, end + 1)) as { sides?: { side: number; summary: string }[] };
+  const known = new Set(withAnswers.map((s) => s.side));
+  return (parsed.sides ?? [])
+    .map((s) => ({ side: Number(s.side) - 1, summary: String(s.summary ?? "").trim().slice(0, 600) }))
+    .filter((s) => known.has(s.side) && s.summary);
+}
