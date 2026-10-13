@@ -836,3 +836,15 @@ html:has(.toi-home) {
     display: list-item;
   }
 }
+.sw-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sw-ext:hover .sw-post-title,
+.sw-ext:focus-visible .sw-post-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}

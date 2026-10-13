@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Form from "next/form";
+import { Suspense } from "react";
 import { CreateTopicPrompt } from "@/components/CreateTopic";
 import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { RecordSearch } from "@/components/RecordSearch";
+import { ExternalResults, ExternalResultsLoading } from "@/components/search/ExternalResults";
 import { TopicListRow } from "@/components/TopicListRow";
 import { searchTopics } from "@/data/topics/search";
 import { getTopicStats, getTopics } from "@/lib/data";
@@ -13,7 +15,7 @@ import { eyebrow, sectionH2, tilde } from "@/lib/styles";
 
 export const metadata: Metadata = { title: "Search · Sunward", robots: { index: false } };
 
-/** Search results: matching topics, plus "Create your own topic". */
+/** Search results: matching topics, "Ask it as a question", and what outside sources say. */
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
   const raw = (await searchParams).q;
   const q = (Array.isArray(raw) ? raw[0] : raw ?? "").trim().slice(0, 200);
@@ -109,6 +111,12 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
               );
             })}
           </ol>
+        )}
+
+        {q && (
+          <Suspense key={q} fallback={<ExternalResultsLoading />}>
+            <ExternalResults query={q} health={!!(hits[0] && bySlug.get(hits[0].slug)?.health)} />
+          </Suspense>
         )}
       </section>
       <CompactFooter />

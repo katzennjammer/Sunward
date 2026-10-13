@@ -10,7 +10,7 @@ export type SearchHit = { slug: string; score: number; group: number | null };
 
 const STOP = new Set(["how", "do", "i", "is", "a", "an", "the", "to", "for", "me", "my", "of", "on", "and", "can", "what", "should", "be", "it"]);
 
-const words = (q: string) =>
+export const words = (q: string) =>
   q
     .toLowerCase()
     .split(/[^a-z0-9']+/)
