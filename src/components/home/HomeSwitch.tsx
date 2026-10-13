@@ -108,7 +108,7 @@ export function HomeSwitch({ hero, footer, topics, tower, signedInHint, initialT
                 </div>
               )}
               <TopicFeed
-                key={signedIn ? "me" : "all"}
+                key={`${signedIn ? "me" : "all"}-${initialTab ?? ""}-${initialCat ?? ""}`}
                 topics={topics}
                 forYou={signedIn ? <ForYouFeed topics={topics} /> : undefined}
                 initialTab={initialTab}

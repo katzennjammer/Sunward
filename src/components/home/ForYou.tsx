@@ -5,7 +5,8 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { usePrefs } from "@/components/PrefsProvider";
 import { Avatar } from "@/components/explore/panels";
 import { topicHref } from "@/data/content";
-import { timeAgo, type TopicListItem } from "@/data/topics/list";
+import { timeAgo, topicStatLine, type TopicListItem } from "@/data/topics/list";
+import { useFollows } from "@/lib/follows";
 import { useContribution, useSearchHistory } from "@/lib/me";
 import { answerHref } from "@/lib/notifications";
 import { getSupabase } from "@/lib/supabase/client";
@@ -131,13 +132,7 @@ export function ForYouFeed({ topics }: { topics: TopicListItem[] }) {
   if (failed)
     return <Empty>Your personal feed isn&apos;t switched on yet. (For the site owner: run the replies migration, see SUPABASE_SETUP.md.)</Empty>;
   if (!items) return <Empty>Loading what&apos;s new for you…</Empty>;
-  if (!items.length)
-    return (
-      <Empty>
-        Nothing new yet. Follow a topic or add an answer, and new hard truths, answers and replies about it show up here. Try{" "}
-        <strong>Hot</strong> to find topics.
-      </Empty>
-    );
+  if (!items.length) return <NothingNew topics={topics} />;
 
   return (
     <>
@@ -184,6 +179,48 @@ export function ForYouFeed({ topics }: { topics: TopicListItem[] }) {
         </button>
       )}
     </>
+  );
+}
+
+/** Empty "For you": what it will show, the topics you follow, and a way to find more. */
+function NothingNew({ topics }: { topics: TopicListItem[] }) {
+  const follows = useFollows();
+  const followed = topics.filter((t) => follows.topics.has(t.slug));
+  return (
+    <div className="liquid-glass" style={{ borderRadius: 22, padding: "24px 22px" }}>
+      <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>Nothing new yet</p>
+      <p style={{ margin: "6px 0 0", fontSize: 16, color: "var(--fg2)" }}>
+        When someone answers a topic you follow or answered, when its hard truth changes, or when someone replies to you, it shows up here.
+      </p>
+      {followed.length > 0 && (
+        <>
+          <p style={{ margin: "18px 0 8px", fontSize: 12, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--fg3)" }}>
+            Topics you follow
+          </p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+            {followed.slice(0, 5).map((t) => (
+              <li key={t.slug} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 12px" }}>
+                <PaintingDot t={t} size={28} />
+                <Link href={topicHref(t.slug)} style={{ fontSize: 16, color: "var(--fg)", fontWeight: 600 }}>
+                  {t.title}
+                </Link>
+                <span style={{ fontSize: 14, color: "var(--fg3)" }}>{topicStatLine(t)}</span>
+                <Link href={`/share?t=${t.slug}`} style={{ fontSize: 14, fontWeight: 700 }}>
+                  Answer →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <Link
+        href="/?sort=hot#feed"
+        className="liquid-glass"
+        style={{ display: "inline-block", marginTop: 18, fontSize: 15, fontWeight: 600, color: "var(--fg)", borderRadius: 999, padding: "8px 16px" }}
+      >
+        See what&apos;s hot
+      </Link>
+    </div>
   );
 }
 

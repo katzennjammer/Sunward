@@ -149,8 +149,8 @@ export function LeftNav({ topics }: { topics: TopicListItem[] }) {
   const followed = topics.filter((t) => follows.topics.has(t.slug));
   const categories = [...new Set(topics.map((t) => t.category))];
   return (
-    <nav aria-label="Your Sunward" className="liquid-glass" style={{ ...card, display: "grid", gap: 18 }}>
-      <div style={{ display: "grid", gap: 2 }}>
+    <nav aria-label="Your Sunward" className="liquid-glass" style={{ ...card, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 18 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 2 }}>
         <NavItem href="/" active icon={svg(<path d="M3 11 12 3l9 8v10H3z" />)}>
           Home
         </NavItem>
@@ -180,9 +180,9 @@ export function LeftNav({ topics }: { topics: TopicListItem[] }) {
           <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {followed.slice(0, 8).map((t) => (
               <li key={t.slug}>
-                <Link href={topicHref(t.slug)} className="sw-drawer-link" style={{ ...rowLink, fontSize: 15 }}>
+                <Link href={topicHref(t.slug)} title={t.title} className="sw-drawer-link" style={{ ...rowLink, fontSize: 15, minWidth: 0 }}>
                   <PaintingDot t={t} size={26} />
-                  <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.title}</span>
+                  <span style={{ minWidth: 0, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.title}</span>
                 </Link>
               </li>
             ))}

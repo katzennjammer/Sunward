@@ -761,11 +761,19 @@ html:has(.toi-home) {
   gap: 16px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
-  scrollbar-width: none;
+  /* Taller than the screen: scroll on their own, with a thin bar so it's clear there's more. */
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--fg-rgb) / 0.25) transparent;
+  padding-right: 2px;
 }
-.sw-3col-left::-webkit-scrollbar,
-.sw-3col-right::-webkit-scrollbar {
-  display: none;
+/* Cards may never be wider than their column (long topic titles get "…" instead). */
+.sw-3col-left,
+.sw-3col-right {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sw-3col-left > *,
+.sw-3col-right > * {
+  min-width: 0;
 }
 /* Shown only where the left column is hidden (and the other way round). */
 .sw-wide-only {
