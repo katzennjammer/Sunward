@@ -92,6 +92,14 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
               ? `${hits.length} ${hits.length === 1 ? "topic matches" : "topics match"}.`
               : "No topic matches yet."
             : "Type a question or a few words."}
+          {q && (
+            <>
+              {" "}
+              <a href="#elsewhere-title" style={{ fontSize: 16, fontWeight: 600 }}>
+                What other sources say ↓
+              </a>
+            </>
+          )}
         </p>
         <p style={{ margin: "8px 0 0" }}>
           <CreateTopicPrompt query={q} tone="dark" />

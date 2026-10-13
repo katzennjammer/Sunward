@@ -220,13 +220,36 @@ export async function getTopicUpdates(slug: string): Promise<TopicUpdate[]> {
   return (data ?? []) as TopicUpdate[];
 }
 
-export type Profile = { id: string; display_name: string; role: string | null; created_at: string };
+export type Profile = {
+  id: string;
+  display_name: string;
+  role: string | null;
+  created_at: string;
+  country: string | null;
+  bio: string | null;
+  cover: string | null;
+};
 
 export async function getProfile(id: string): Promise<Profile | null> {
   const client = await live();
   if (!client || !/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data } = await client.from("profiles").select("id, display_name, role, created_at").eq("id", id).maybeSingle();
-  return (data as Profile | null) ?? null;
+  const read = (cols: string) => client.from("profiles").select(cols).eq("id", id).maybeSingle();
+  let { data, error } = await read("id, display_name, role, created_at, country, bio, cover");
+  // Older databases: without the profile (bio, cover) or countries migrations.
+  if (error) ({ data, error } = await read("id, display_name, role, created_at, country"));
+  if (error) ({ data } = await read("id, display_name, role, created_at"));
+  const row = data as Partial<Profile> | null;
+  return row ? ({ country: null, bio: null, cover: null, ...row } as Profile) : null;
+}
+
+export type PersonStats = { followers: number; following: number };
+
+export async function getPersonStats(id: string): Promise<PersonStats | null> {
+  const client = await live();
+  if (!client) return null;
+  const { data, error } = await client.rpc("person_stats", { p_user: id });
+  if (error) return null;
+  return ((data as PersonStats[] | null)?.[0] ?? null) as PersonStats | null;
 }
 
 export type PersonAnswer = {

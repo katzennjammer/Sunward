@@ -10,7 +10,7 @@ import { useFollows } from "@/lib/follows";
 import { HEADER_SERIF, eyebrow } from "@/lib/styles";
 import { SAVED_SOURCES_KEY, useSavedSet } from "@/lib/useSavedSet";
 import { useSideSummary } from "@/components/topic/side-summaries";
-import { ClaimBadge } from "./claims";
+import { ClaimBadge, Evidence } from "./claims";
 
 /* Shared pieces for the topic views (hexagonal prism, Brain Form, 3D maze): styles, the details panel and toggles. */
 
@@ -141,7 +141,7 @@ export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
 }
 
 /** Follow / Following toggle for a person (saved to the account; signed-out visitors are asked to sign in). */
-export function FollowButton({ person, name }: { person: string; name: string }) {
+export function FollowButton({ person, name, style }: { person: string; name: string; style?: CSSProperties }) {
   const follows = useFollows();
   const on = follows.people.has(person);
   return (
@@ -161,6 +161,7 @@ export function FollowButton({ person, name }: { person: string; name: string })
         borderRadius: 999,
         padding: "7px 16px",
         cursor: "pointer",
+        ...style,
       }}
     >
       {on ? "Following ✓" : "Follow"}
@@ -396,7 +397,7 @@ export function OverviewPanel({
                 {stats.enough ? ` · ${Math.round(stats.perGroup[i].pct)}%` : ""}
               </span>
               <span />
-              <SideSummaryText side={i} />
+              <SideSummaryText side={i} fallback={g.summary} />
             </button>
           </li>
         ))}
@@ -406,13 +407,19 @@ export function OverviewPanel({
 }
 
 /** "What people here say": the side's AI summary, labelled as one, with how many answers it covers. */
-export function SideSummaryText({ side, large = false }: { side: number; large?: boolean }) {
+export function SideSummaryText({ side, large = false, fallback }: { side: number; large?: boolean; fallback?: string }) {
   const s = useSideSummary(side);
-  if (!s) return null;
+  if (!s) {
+    return fallback ? (
+      <span className="sw-clamp-2" style={{ marginTop: 2, fontSize: 15, lineHeight: 1.45, color: "var(--fg2)" }}>
+        {fallback}
+      </span>
+    ) : null;
+  }
   return (
     <span style={{ display: "block", marginTop: large ? 4 : 2 }}>
       <span style={{ display: "block", fontSize: large ? 17 : 15, lineHeight: 1.45, color: "var(--fg2)" }}>{s.summary}</span>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 4, fontSize: 12, color: "var(--fg4)" }} title="Written by AI from the answers on this side, then checked by an editor.">
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 4, fontSize: 12, color: "var(--fg4)" }} title="Written by AI from the answers on this side. Editors can correct it.">
         <span aria-hidden="true">✦</span>
         {`AI summary of ${s.answers_used} ${s.answers_used === 1 ? "answer" : "answers"}`}
       </span>
@@ -463,7 +470,7 @@ export function GroupPanel({
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 12 }}>
         <ClaimBadge kind={grp.claim} />
       </div>
-      <p style={{ margin: "8px 0 0", fontSize: 15, color: "var(--fg3)" }}>{grp.claimNote}</p>
+      <Evidence kind={grp.claim} note={grp.claimNote} sources={grp.sources} />
       <p style={{ margin: "16px 0 0", fontSize: 20 }}>
         <strong style={{ fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: 30, color: "var(--accent-text)" }}>{fmt(s.count)}</strong>{" "}
         {s.count === 1 ? "person says this" : "people say this"}

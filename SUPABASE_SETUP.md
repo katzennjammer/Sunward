@@ -11,7 +11,7 @@ About 15 minutes.
    Sunward doesn't need it).
 
 ## 2. Create the tables
-In the project, open **SQL Editor → New query** and run these six files,
+In the project, open **SQL Editor → New query** and run these eight files,
 in this order (paste the whole file, click **Run**, wait for "Success"):
 
 1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
@@ -23,7 +23,11 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
    name (see below), I agree / I disagree votes, and countries.
 5. `supabase/migrations/20261016000000_summaries.sql`: AI summaries of each
    side (see AI_SETUP.md to connect an AI service).
-6. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
+6. `supabase/migrations/20261017000000_messages.sql`: private messages
+   (chats), message requests, blocking and reported messages.
+7. `supabase/migrations/20261018000000_profiles.sql`: profile bio and cover
+   painting, follower counts, and "People you may know".
+8. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
    topics that are new in the file and leaves the ones you have alone.
 
 Make sure nothing is highlighted in the editor when you click **Run** (with
@@ -31,7 +35,7 @@ text selected, Supabase runs only the selection), and that the whole file was
 pasted (it ends with `commit;`).
 
 **Already ran some of them?** Just run the ones you haven't (for example only
-file 3). All of them are safe to run again (for example after an error part-way);
+files 6 and 7). All of them are safe to run again (for example after an error part-way);
 they keep existing data.
 
 Row level security does the protecting: answers and first names are public;
@@ -40,6 +44,12 @@ admins can publish topics or hide answers. The database itself enforces
 **one answer per person per topic**, **one agree per person per answer**, no
 agreeing with your own answer, and at most 5 asked questions a day per person.
 Emails are never public.
+
+Messages are private to the two people in a chat. A chat from someone you
+don't follow arrives as a **message request**; until it's accepted the sender
+can send at most 3 messages. Blocking stops both sides from messaging. Limits
+against spam: 20 new chats and 300 messages a day per person. Editors can only
+read a message after someone in the chat reports it.
 
 ## 2b. Make yourself an admin
 Sign up on the site first (step 7), then in **SQL Editor** run (with your email):
@@ -55,7 +65,16 @@ Sign in again and **Admin** appears in your account menu (or go to `/admin`). Th
 - **Topics:** edit the question, sides and hard truth, or add a topic. Changing a
   published hard truth notifies everyone who follows or answered the topic.
   The starting topics' sides and hard truths are a first draft: please review them.
-- **Reports:** hide a reported answer or reply, or keep it.
+- **Reports:** hide a reported answer or reply, or keep it. Reported private
+  messages are listed below them: remove the message or keep it.
+- **Evidence:** each side labelled "Backed by evidence" should link the
+  reviews or guidelines it rests on. In a topic's editor, press **Find
+  sources** on a side to search PubMed and Wikipedia, open each result, and
+  attach only what really backs the side. The Topics list warns about sides
+  with no source yet; on the site those sides say "Sources not linked yet".
+- **AI summaries:** "Write AI summaries for every topic" summarises each
+  side's answers in one go (sides with no answers are skipped); edit any of
+  them per topic with "AI summaries".
 
 Topic lists refresh within a minute of an edit; a topic's own page updates at once.
 

@@ -1,7 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { key1Regex, type AnswerStats, type SideCover } from "@/data/topics/stats";
 import type { Answer, TopicData } from "@/data/topics/types";
@@ -363,13 +361,6 @@ export function BrainForm({
                 }}
               >
                 <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  {g.img && (
-                    <img
-                      src={g.img}
-                      alt=""
-                      style={{ width: compact ? 32 : 44, height: compact ? 32 : 44, borderRadius: "50%", objectFit: "cover", objectPosition: g.pos, flex: "none" }}
-                    />
-                  )}
                   <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
                     <span style={{ fontSize: compact ? 10 : 12, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--accent-text)" }}>
                       Side {i + 1}

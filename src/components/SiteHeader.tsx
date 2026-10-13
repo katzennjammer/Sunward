@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { CreateTopicDialog } from "./CreateTopic";
 import { AccountMenu } from "./AccountMenu";
 import { NotificationBell } from "./NotificationBell";
+import { ChatButton } from "./chat/ChatButton";
 import { usePrefs } from "./PrefsProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import { categoryHref, topicCategories } from "@/data/content";
@@ -367,12 +368,13 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
 
       <div className="sw-header-actions">
         <ThemeToggle />
+        {user && <ChatButton />}
         {user && <NotificationBell userId={user.id} />}
         {signInControl}
-        {askButton}
       </div>
 
       <div className="sw-header-phone">
+        {user && <ChatButton />}
         {user && <NotificationBell userId={user.id} />}
         {search && (
           <button

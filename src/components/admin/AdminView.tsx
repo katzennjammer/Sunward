@@ -6,7 +6,7 @@ import { usePrefs } from "@/components/PrefsProvider";
 import { topicHref } from "@/data/content";
 import { timeAgo } from "@/data/topics/list";
 import { firstSentence, plain } from "@/data/topics/stats";
-import { CLAIM_LABELS, type ClaimKind, type TopicContent, type TopicGroup, type TopicStatus } from "@/data/topics/types";
+import { CLAIM_LABELS, type ClaimKind, type TopicContent, type TopicGroup, type TopicSource, type TopicStatus } from "@/data/topics/types";
 import { useIsAdmin } from "@/lib/me";
 import { answerHref } from "@/lib/notifications";
 import { countryName } from "@/data/countries";
@@ -154,7 +154,12 @@ export function AdminView() {
           <div role="tabpanel" style={{ marginTop: 24 }}>
             {tab === "questions" && <Questions onCreate={(r) => setEditing({ topic: null, fromRequest: r })} />}
             {tab === "topics" && <Topics onEdit={(t) => setEditing({ topic: t })} />}
-            {tab === "reports" && <Reports />}
+            {tab === "reports" && (
+              <>
+                <Reports />
+                <MessageReports />
+              </>
+            )}
             {tab === "countries" && <Countries />}
           </div>
         </>
@@ -245,6 +250,7 @@ function Questions({ onCreate }: { onCreate: (r: Request) => void }) {
 function Topics({ onEdit }: { onEdit: (t: TopicRow | null) => void }) {
   const [list, setList] = useState<TopicRow[] | null>(null);
   const [summarising, setSummarising] = useState<string | null>(null);
+  const [bulk, setBulk] = useState("");
   const [msg, setMsg] = useState("");
   useEffect(() => {
     getSupabase()!
@@ -256,12 +262,48 @@ function Topics({ onEdit }: { onEdit: (t: TopicRow | null) => void }) {
         else setList(data as TopicRow[]);
       });
   }, []);
+  // Write and save AI summaries for every published topic, one topic at a time.
+  const summariseAll = async () => {
+    if (!list || !window.confirm("Write AI summaries for every published topic and show them right away? You can still edit any of them after.")) return;
+    const supabase = getSupabase()!;
+    let done = 0;
+    let saved = 0;
+    for (const t of list.filter((x) => x.status === "published")) {
+      setBulk(`Summarising ${++done} of ${list.filter((x) => x.status === "published").length}: ${t.title}…`);
+      const res = await fetch("/api/admin/summarize", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug: t.slug }) });
+      const json = (await res.json().catch(() => ({}))) as { error?: string; model?: string; summaries?: { side: number; summary: string; answers: number }[] };
+      if (!res.ok) {
+        setBulk(json.error ?? "Couldn't write summaries.");
+        return;
+      }
+      const rows = (json.summaries ?? [])
+        .filter((x) => x.answers > 0 && x.summary.trim())
+        .map((x) => ({ topic_slug: t.slug, side: x.side, summary: x.summary.trim().slice(0, 600), answers_used: x.answers, model: json.model ?? null, updated_at: new Date().toISOString() }));
+      if (rows.length) {
+        const { error } = await supabase.from("side_summaries").upsert(rows, { onConflict: "topic_slug,side" });
+        if (error) return setBulk(error.message);
+        saved += rows.length;
+      }
+    }
+    setBulk(saved ? `Done: ${saved} side summaries written and showing. Sides with no answers yet are skipped.` : "No side has answers yet, so there was nothing to summarise.");
+  };
+
   if (!list) return <p style={{ color: "var(--fg3)" }}>{msg || "Loading…"}</p>;
   return (
     <>
-      <button type="button" style={btn} onClick={() => onEdit(null)}>
-        New topic
-      </button>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+        <button type="button" style={btn} onClick={() => onEdit(null)}>
+          New topic
+        </button>
+        <button type="button" style={ghost} onClick={summariseAll} disabled={!!bulk && bulk.startsWith("Summarising")}>
+          ✦ Write AI summaries for every topic
+        </button>
+      </div>
+      {bulk && (
+        <p role="status" style={{ ...note, marginTop: 10, color: "var(--fg2)" }}>
+          {bulk}
+        </p>
+      )}
       <ul style={{ listStyle: "none", margin: "18px 0 0", padding: 0 }}>
         {list.map((t) => (
           <li key={t.slug} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "6px 16px", padding: "14px 0", borderTop: "1px solid rgb(var(--fg-rgb) / .15)" }}>
@@ -270,6 +312,10 @@ function Topics({ onEdit }: { onEdit: (t: TopicRow | null) => void }) {
               <span style={{ ...note, display: "block" }} suppressHydrationWarning>
                 {`${t.category} · ${t.status} · ${t.content.sides.length} sides · edited ${timeAgo(t.updated_at)}`}
               </span>
+              {(() => {
+                const bare = t.content.sides.filter((x) => x.claim === "hard-truth" && !x.sources?.length).length;
+                return bare ? <span style={{ ...note, display: "block", color: "var(--accent-text)" }}>{`${bare} “Backed by evidence” ${bare === 1 ? "side has" : "sides have"} no source linked yet`}</span> : null;
+              })()}
             </span>
             <span style={{ display: "flex", gap: 14, fontSize: 15 }}>
               {t.status === "published" && <Link href={topicHref(t.slug)}>View</Link>}
@@ -428,7 +474,13 @@ function TopicEditor({ topic, fromRequest, onDone }: { topic: TopicRow | null; f
     }
     const content: TopicContent = {
       ...c,
-      sides: sides.map((s) => ({ ...s, name: s.name.trim(), keywords: s.keywords.map((k) => k.trim()).filter(Boolean) })),
+      sides: sides.map((s) => ({
+        ...s,
+        name: s.name.trim(),
+        keywords: s.keywords.map((k) => k.trim()).filter(Boolean),
+        // Only real web links, each with a title.
+        sources: (s.sources ?? []).map((x) => ({ title: x.title.trim() || x.url.trim(), url: x.url.trim() })).filter((x) => /^https?:\/\/\S+$/.test(x.url)),
+      })),
     };
     const row = { slug, title: title.trim(), category: category.trim(), health, status, content, updated_at: new Date().toISOString() };
     setBusy(true);
@@ -587,6 +639,7 @@ function TopicEditor({ topic, fromRequest, onDone }: { topic: TopicRow | null; f
             </div>
             {field("What this side says", <textarea rows={2} value={s.summary} onChange={(e) => setSide(i, { summary: e.target.value })} style={input} />)}
             {field("Why it has this label", <input value={s.claimNote} onChange={(e) => setSide(i, { claimNote: e.target.value })} style={input} />)}
+            <SideSources topicTitle={title} side={s} onChange={(sources) => setSide(i, { sources })} />
             {field(
               "Key words",
               <input value={s.keywords.join(", ")} onChange={(e) => setSide(i, { keywords: e.target.value.split(",") })} style={input} />,
@@ -630,6 +683,75 @@ function TopicEditor({ topic, fromRequest, onDone }: { topic: TopicRow | null; f
         </button>
       </div>
     </form>
+  );
+}
+
+/** The evidence linked for a side: add links by hand, or search PubMed and Wikipedia and attach what really backs it. */
+function SideSources({ topicTitle, side, onChange }: { topicTitle: string; side: TopicGroup; onChange: (s: TopicSource[]) => void }) {
+  const sources = side.sources ?? [];
+  const [found, setFound] = useState<{ source: string; title: string; text: string; url: string }[] | null>(null);
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const search = async () => {
+    setBusy(true);
+    setMsg("");
+    const res = await fetch("/api/admin/find-sources", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ query: query.trim(), topic: topicTitle, side: side.name, keywords: side.keywords }),
+    });
+    const json = (await res.json().catch(() => ({}))) as { error?: string; results?: typeof found };
+    setBusy(false);
+    if (!res.ok) return setMsg(json.error ?? "Couldn't search. Please try again.");
+    setFound(json.results ?? []);
+    if (!json.results?.length) setMsg("Nothing found. Try fewer or different words.");
+  };
+  const add = (s: TopicSource) => !sources.some((x) => x.url === s.url) && onChange([...sources, s]);
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <span style={{ fontSize: 15, fontWeight: 600 }}>
+        Evidence for the label{" "}
+        <span style={{ ...note, display: "inline" }}>{side.claim === "hard-truth" ? "(needed for “Backed by evidence”: link the reviews or guidelines it rests on)" : "(optional)"}</span>
+      </span>
+      {sources.map((s, k) => (
+        <div key={k} style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) auto", gap: 8 }}>
+          <input aria-label="Source title" value={s.title} placeholder="Title" onChange={(e) => onChange(sources.map((x, j) => (j === k ? { ...x, title: e.target.value } : x)))} style={input} />
+          <input aria-label="Source link" value={s.url} placeholder="https://…" onChange={(e) => onChange(sources.map((x, j) => (j === k ? { ...x, url: e.target.value } : x)))} style={input} />
+          <button type="button" aria-label={`Remove ${s.title || "source"}`} onClick={() => onChange(sources.filter((_, j) => j !== k))} style={{ ...ghost, padding: "6px 12px" }}>
+            ×
+          </button>
+        </div>
+      ))}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <button type="button" onClick={() => onChange([...sources, { title: "", url: "" }])} style={{ ...ghost, padding: "6px 14px" }}>
+          + Add a link
+        </button>
+        <input aria-label="Search words (optional)" value={query} placeholder="Search words (optional)" onChange={(e) => setQuery(e.target.value)} style={{ ...input, flex: "1 1 220px", width: "auto" }} />
+        <button type="button" onClick={search} disabled={busy} style={{ ...ghost, padding: "6px 14px" }}>
+          {busy ? "Searching…" : "Find sources"}
+        </button>
+      </div>
+      {msg && <p style={note}>{msg}</p>}
+      {found && found.length > 0 && (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
+          <li style={note}>Open each one and only attach it if it really backs this side.</li>
+          {found.map((r) => (
+            <li key={r.url} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 15 }}>
+              <button type="button" disabled={sources.some((x) => x.url === r.url)} onClick={() => add({ title: `${r.title} (${r.source})`, url: r.url })} style={{ ...ghost, padding: "4px 12px", fontSize: 13, flex: "none" }}>
+                {sources.some((x) => x.url === r.url) ? "Attached" : "Attach"}
+              </button>
+              <span>
+                <a href={r.url} target="_blank" rel="noopener noreferrer">
+                  {r.title}
+                </a>
+                <span style={{ ...note, display: "block" }}>{`${r.source} · ${r.text}`}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -731,6 +853,94 @@ function Reports() {
         </ul>
       )}
     </>
+  );
+}
+
+type MessageReport = {
+  id: number;
+  message_id: number;
+  reason: string;
+  created_at: string;
+  reporter: string;
+  messages: { id: number; body: string; sender: string; created_at: string; profiles: { display_name: string } | null } | null;
+};
+
+/** Reported private messages: the only messages editors can read. */
+function MessageReports() {
+  const [list, setList] = useState<MessageReport[] | null>(null);
+  const [msg, setMsg] = useState("");
+  const load = useCallback(async () => {
+    const { data, error } = await getSupabase()!
+      .from("message_reports")
+      .select("id, message_id, reason, created_at, reporter, messages(id, body, sender, created_at, profiles(display_name))")
+      .is("resolved_at", null)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) setMsg(/message_reports/.test(error.message) ? "Run the messages migration (20261017000000_messages.sql) to see reported messages." : error.message);
+    else setList(data as unknown as MessageReport[]);
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- load from the database after mount
+    void load();
+  }, [load]);
+
+  const decide = async (r: MessageReport, remove: boolean) => {
+    const supabase = getSupabase()!;
+    const { error } = remove
+      ? await supabase.from("messages").delete().eq("id", r.message_id)
+      : await supabase.from("message_reports").update({ resolved_at: new Date().toISOString() }).eq("message_id", r.message_id).is("resolved_at", null);
+    if (error) setMsg(error.message);
+    else void load();
+  };
+
+  const groups = new Map<number, MessageReport[]>();
+  for (const r of list ?? []) groups.set(r.message_id, [...(groups.get(r.message_id) ?? []), r]);
+  return (
+    <section aria-labelledby="msg-reports-title" style={{ marginTop: 36 }}>
+      <h2 id="msg-reports-title" style={{ margin: "0 0 6px", fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: 30 }}>
+        Reported messages
+      </h2>
+      <p style={{ ...note, marginBottom: 14 }}>Messages are private. You only see one here because someone in the chat reported it.</p>
+      {list && <ErrorText msg={msg} />}
+      {!list ? (
+        <p style={{ color: "var(--fg3)" }}>{msg || "Loading…"}</p>
+      ) : groups.size === 0 ? (
+        <p style={{ fontSize: 18, color: "var(--fg2)" }}>No reported messages.</p>
+      ) : (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 12 }}>
+          {[...groups.entries()].map(([id, reports]) => {
+            const m = reports[0].messages;
+            return (
+              <li key={id} className="liquid-glass" style={card}>
+                <p style={{ ...note, marginBottom: 6 }} suppressHydrationWarning>
+                  {m ? (
+                    <>
+                      A message from <Link href={`/people/${m.sender}`}>{m.profiles?.display_name ?? "someone"}</Link> · {timeAgo(m.created_at)}
+                    </>
+                  ) : (
+                    "Message deleted"
+                  )}
+                </p>
+                {m && <p style={{ margin: 0, fontSize: 18, fontWeight: 600, whiteSpace: "pre-wrap" }}>{m.body}</p>}
+                <ul style={{ margin: "12px 0 0", paddingLeft: 18, fontSize: 15, color: "var(--fg2)" }}>
+                  {reports.map((r) => (
+                    <li key={r.id} suppressHydrationWarning>{`${r.reason} · ${timeAgo(r.created_at)}`}</li>
+                  ))}
+                </ul>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14 }}>
+                  <button type="button" style={btn} onClick={() => decide(reports[0], true)}>
+                    Remove the message
+                  </button>
+                  <button type="button" style={ghost} onClick={() => decide(reports[0], false)}>
+                    Keep it
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 

@@ -103,7 +103,10 @@ export function AccountMenu({ user }: { user: User }) {
             Your account
           </Link>
           <Link href={`/people/${user.id}`} onClick={() => setOpen(false)} className="sw-drawer-link" style={menuItem}>
-            Your public profile
+            Your profile
+          </Link>
+          <Link href="/messages" onClick={() => setOpen(false)} className="sw-drawer-link" style={menuItem}>
+            Messages
           </Link>
           {admin && (
             <Link href="/admin" onClick={() => setOpen(false)} className="sw-drawer-link" style={menuItem}>

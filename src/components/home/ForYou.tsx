@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { CreateTopicDialog } from "@/components/CreateTopic";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { SendIcon } from "@/components/chat/Thread";
+import { useTopics } from "@/components/TopicsProvider";
 import { CountrySelect } from "@/components/CountrySelect";
 import { usePrefs } from "@/components/PrefsProvider";
 import { Avatar } from "@/components/explore/panels";
@@ -69,60 +70,190 @@ export function CountryNudge() {
   );
 }
 
-/** Like Facebook's "What's on your mind?": one tap to ask, share what you know, or play. */
+const simWords = (s: string) =>
+  s
+    .toLowerCase()
+    .split(/[^a-z0-9']+/)
+    .filter((w) => w.length > 3 && !["what", "does", "with", "should", "about", "from", "have", "your", "when", "which"].includes(w));
+
+/**
+ * Like Facebook's "What's on your mind?": type a question right here and send
+ * it. Topics that already cover it show up as you type. Below: share what you
+ * know, browse topics, or play the daily game.
+ */
 export function AskBox() {
-  const { user } = usePrefs();
-  const [open, setOpen] = useState(false);
+  const { user, openSignin } = usePrefs();
+  const topics = useTopics();
+  const [text, setText] = useState("");
+  const [details, setDetails] = useState("");
+  const [showDetails, setShowDetails] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+  const q = text.trim();
+  const ready = q.length >= 5;
+  const qw = new Set(simWords(q));
+  const similar = qw.size ? topics.filter((t) => simWords(t.title).some((w) => qw.has(w) || qw.has(w.replace(/s$/, "")))).slice(0, 3) : [];
+  const open = focused || q.length > 0 || showDetails;
+
+  const send = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!ready) return setError(q ? "A little more, please (at least 5 characters)." : "");
+    const supabase = getSupabase();
+    if (!supabase) return;
+    if (!user) return openSignin({ title: "Sign in to ask", cta: "Sign in", intro: "So we can tell you when every side of your question is ready." });
+    setState("sending");
+    setError("");
+    const title = (q.endsWith("?") ? q : `${q}?`).slice(0, 160);
+    const { error: err } = await supabase.from("topic_requests").insert({ title, details: details.trim() || null });
+    if (err) {
+      setState("idle");
+      setError(err.code === "42501" ? "You've asked 5 questions today. Please try again tomorrow." : "Couldn't send your question. Please try again.");
+      return;
+    }
+    setState("sent");
+    setText("");
+    setDetails("");
+    setShowDetails(false);
+  };
+
   const icon = (d: ReactNode, color: string) => (
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       {d}
     </svg>
   );
   return (
-    <section aria-label="Ask or share" className="liquid-glass" style={{ borderRadius: 18, padding: "12px 14px 6px", marginBottom: 16 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <Avatar name={user?.name ?? "?"} size={40} />
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="sw-askbox"
-          style={{
-            flex: 1,
-            minWidth: 0,
-            textAlign: "left",
-            font: "inherit",
-            fontSize: 16,
-            color: "var(--fg3)",
-            background: "rgb(var(--fg-rgb) / .06)",
-            border: 0,
-            borderRadius: 999,
-            padding: "11px 16px",
-            cursor: "pointer",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {`What do you want to know${user ? `, ${user.name}` : ""}?`}
-        </button>
-      </div>
+    <section aria-label="Ask a question" className="liquid-glass" style={{ borderRadius: 18, padding: "12px 14px 6px", marginBottom: 16 }}>
+      {state === "sent" ? (
+        <div role="status" style={{ display: "flex", alignItems: "center", gap: 12, padding: "4px 2px 8px" }}>
+          <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 40, height: 40, flex: "none", borderRadius: "50%", background: "rgb(60 157 93 / .16)", color: "#3c9d5d", fontWeight: 700 }}>
+            ✓
+          </span>
+          <p style={{ margin: 0, flex: 1, fontSize: 15, lineHeight: 1.4 }}>
+            <strong>Question sent.</strong> <span style={{ color: "var(--fg2)" }}>We research the sides and tell you when it&apos;s live. You&apos;ll follow it automatically.</span>
+          </p>
+          <button type="button" onClick={() => setState("idle")} style={{ font: "inherit", fontSize: 14, fontWeight: 700, color: "var(--accent-text)", background: "none", border: 0, cursor: "pointer", whiteSpace: "nowrap" }}>
+            Ask another
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={send}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+            <Avatar name={user?.name ?? "?"} size={40} />
+            <div className="sw-askbox" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "flex-end", gap: 4, background: "rgb(var(--fg-rgb) / .06)", borderRadius: 22, padding: "2px 4px 2px 16px" }}>
+              <label style={{ flex: 1, minWidth: 0, display: "flex" }}>
+                <span className="sr-only">Your question</span>
+                <textarea
+                  rows={1}
+                  value={text}
+                  maxLength={160}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
+                  onChange={(e) => {
+                    setText(e.target.value.replace(/\n/g, " "));
+                    setError("");
+                    e.target.style.height = "";
+                    e.target.style.height = `${e.target.scrollHeight}px`;
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      void send();
+                    }
+                  }}
+                  placeholder={`What do you want to know${user ? `, ${user.name}` : ""}?`}
+                  style={{ width: "100%", resize: "none", overflow: "hidden", font: "inherit", fontSize: 16, lineHeight: 1.4, color: "var(--fg)", background: "transparent", border: 0, outline: "none", padding: "9px 0" }}
+                />
+              </label>
+              <button
+                type="submit"
+                aria-label="Post question"
+                title="Post question"
+                disabled={state === "sending"}
+                style={{
+                  flex: "none",
+                  display: "grid",
+                  placeItems: "center",
+                  width: 38,
+                  height: 38,
+                  border: 0,
+                  borderRadius: "50%",
+                  color: ready ? "var(--on-accent)" : "var(--fg3)",
+                  background: ready ? "var(--accent)" : "transparent",
+                  cursor: ready ? "pointer" : "default",
+                  transition: "background .15s",
+                }}
+              >
+                <SendIcon size={19} />
+              </button>
+            </div>
+          </div>
+          {open && (
+            <div style={{ margin: "8px 0 2px 50px", display: "grid", gap: 8 }}>
+              {showDetails ? (
+                <label style={{ display: "grid", gap: 4, fontSize: 13, color: "var(--fg3)" }}>
+                  Details (optional)
+                  <textarea
+                    rows={2}
+                    value={details}
+                    maxLength={1000}
+                    autoFocus
+                    onChange={(e) => setDetails(e.target.value)}
+                    placeholder="What you've tried, or why you ask."
+                    style={{ font: "inherit", fontSize: 15, color: "var(--fg)", background: "rgb(var(--fg-rgb) / .05)", border: "1px solid rgb(var(--fg-rgb) / .14)", borderRadius: 12, padding: "8px 12px", resize: "vertical" }}
+                  />
+                </label>
+              ) : (
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setShowDetails(true)}
+                  style={{ justifySelf: "start", font: "inherit", fontSize: 14, fontWeight: 600, color: "var(--fg3)", background: "none", border: 0, padding: 0, cursor: "pointer" }}
+                >
+                  + Add details
+                </button>
+              )}
+              {similar.length > 0 && (
+                <div style={{ fontSize: 14 }}>
+                  <span style={{ color: "var(--fg3)" }}>Already on Sunward: </span>
+                  {similar.map((t, i) => (
+                    <span key={t.slug}>
+                      {i > 0 && <span style={{ color: "var(--fg3)" }}> · </span>}
+                      <Link href={topicHref(t.slug)} style={{ fontWeight: 600 }}>
+                        {t.title}
+                      </Link>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {error ? (
+                <p role="alert" style={{ margin: 0, fontSize: 14, color: "var(--accent-text)" }}>
+                  {error}
+                </p>
+              ) : (
+                <p style={{ margin: 0, fontSize: 13, color: "var(--fg3)" }}>Press Enter to post. Editors research every side, then it goes live for everyone to answer.</p>
+              )}
+            </div>
+          )}
+        </form>
+      )}
       <div style={{ display: "flex", gap: 4, marginTop: 10, paddingTop: 6, borderTop: "1px solid rgb(var(--fg-rgb) / .12)" }}>
-        <button type="button" onClick={() => setOpen(true)} className="sw-drawer-link" style={action}>
-          {icon(<><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01" /></>, "#e0892b")}
-          <span className="sw-long">Ask a question</span>
-          <span className="sw-short">Ask</span>
-        </button>
         <Link href="/share" className="sw-drawer-link" style={action}>
           {icon(<path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z" />, "#3c9d5d")}
           <span className="sw-long">Share what you know</span>
           <span className="sw-short">Share</span>
         </Link>
-        <Link href="/play" className="sw-drawer-link sw-hide-phone" style={action}>
+        <Link href="/topics" className="sw-drawer-link" style={action}>
+          {icon(<><path d="M4 5h16M4 12h16M4 19h10" /></>, "#3b7bd4")}
+          <span className="sw-long">Browse topics</span>
+          <span className="sw-short">Topics</span>
+        </Link>
+        <Link href="/play" className="sw-drawer-link" style={action}>
           {icon(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></>, "#e0392b")}
-          Daily game
+          <span className="sw-long">Daily game</span>
+          <span className="sw-short">Game</span>
         </Link>
       </div>
-      {open && <CreateTopicDialog query="" onClose={() => setOpen(false)} />}
     </section>
   );
 }

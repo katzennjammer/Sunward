@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChatProvider } from "@/components/chat/ChatProvider";
 import { InlineScript } from "@/components/InlineScript";
 import { PrefsProvider } from "@/components/PrefsProvider";
 import { TopicsProvider } from "@/components/TopicsProvider";
@@ -36,7 +37,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <TopicsProvider topics={topics}>
-          <PrefsProvider>{children}</PrefsProvider>
+          <PrefsProvider>
+            <ChatProvider>{children}</ChatProvider>
+          </PrefsProvider>
         </TopicsProvider>
       </body>
     </html>

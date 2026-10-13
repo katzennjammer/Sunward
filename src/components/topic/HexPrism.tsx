@@ -1,8 +1,7 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
-
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { SideSummariesContext } from "@/components/topic/side-summaries";
 import Link from "next/link";
 import { type AnswerStats, type SideCover } from "@/data/topics/stats";
 import { countryName } from "@/data/countries";
@@ -44,6 +43,7 @@ export function HexPrism({
   const groups = topic.groups;
   const N = groups.length;
   const reduced = useReducedMotion();
+  const ai = useContext(SideSummariesContext);
   const stageRef = useRef<HTMLDivElement>(null);
   const dx0 = useRef(0);
   const [stageW, setStageW] = useState(800);
@@ -164,22 +164,6 @@ export function HexPrism({
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                  {g.img && (
-                    <img
-                      src={g.img}
-                      alt=""
-                      draggable={false}
-                      style={{
-                        width: 56,
-                        height: 56,
-                        borderRadius: "50%",
-                        objectFit: "cover",
-                        objectPosition: g.pos,
-                        border: "1px solid rgb(var(--fg-rgb) / .25)",
-                        flex: "none",
-                      }}
-                    />
-                  )}
                   <div style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 8px" }}>
                     <ClaimBadge kind={g.claim} style={{ fontSize: 11, padding: "3px 9px" }} />
                     {mine === i && <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--on-accent)", background: "var(--accent)", borderRadius: 999, padding: "3px 9px", whiteSpace: "nowrap" }}>You&apos;re here</span>}
@@ -192,8 +176,18 @@ export function HexPrism({
                   {g.name}
                 </h3>
                 <p style={{ margin: 0, fontSize: 18, lineHeight: 1.45, color: "var(--fg)" }}>{g.summary}</p>
+                <p className="sw-clamp-2" style={{ margin: "-6px 0 0", fontSize: 14, lineHeight: 1.4, color: "var(--fg3)" }}>
+                  {g.sources?.length ? `Evidence: ${g.sources.map((x) => x.title).join("; ")}` : g.claimNote}
+                </p>
                 <div style={{ paddingTop: 12, borderTop: "1px solid rgb(var(--fg-rgb) / .18)", minHeight: 0, overflow: "hidden" }}>
-                  {cover.first ? (
+                  {ai[i] ? (
+                    <>
+                      <p style={{ margin: 0, fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--fg3)" }}>{`✦ AI summary of ${ai[i]!.answers_used} ${ai[i]!.answers_used === 1 ? "answer" : "answers"}`}</p>
+                      <p className="sw-clamp-3" style={{ margin: "4px 0 0", fontSize: 16, lineHeight: 1.45, color: "var(--fg)" }}>
+                        {ai[i]!.summary}
+                      </p>
+                    </>
+                  ) : cover.first ? (
                     <>
                       {cover.roles && (
                         <>

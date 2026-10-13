@@ -165,7 +165,12 @@ export function LeftNav({ topics }: { topics: TopicListItem[] }) {
         </NavItem>
         {user && (
           <NavItem href={`/people/${user.id}`} icon={svg(<><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M14 10h4M14 14h4M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2" /></>)}>
-            Your public profile
+            Your profile
+          </NavItem>
+        )}
+        {user && (
+          <NavItem href="/messages" icon={svg(<path d="M12 3c5 0 9 3.6 9 8.2s-4 8.2-9 8.2c-.9 0-1.8-.1-2.6-.3L4.5 21l1.2-3.9C4 15.6 3 13.5 3 11.2 3 6.6 7 3 12 3Z" />)}>
+            Messages
           </NavItem>
         )}
         {admin && (
@@ -208,12 +213,12 @@ export function LeftNav({ topics }: { topics: TopicListItem[] }) {
   );
 }
 
-/** A topic's painting as a small round avatar (like a community icon). */
-export function PaintingDot({ t, size = 36 }: { t: Pick<TopicListItem, "img" | "pos">; size?: number }) {
-  return t.img ? (
-    <img src={t.img} alt="" loading="lazy" style={{ flex: "none", width: size, height: size, borderRadius: "50%", objectFit: "cover", objectPosition: t.pos ?? "50% 30%" }} />
-  ) : (
-    // New topics have no painting yet: a small sun instead.
+/**
+ * A topic's small round icon (like a community icon). A sun, not the topic's
+ * painting: the paintings are mostly portraits and read as real people posting.
+ */
+export function PaintingDot({ size = 36 }: { t?: Pick<TopicListItem, "img" | "pos">; size?: number }) {
+  return (
     <span
       aria-hidden="true"
       style={{ flex: "none", display: "inline-grid", placeItems: "center", width: size, height: size, borderRadius: "50%", background: "rgb(255 122 77 / .16)", color: "var(--accent)", fontSize: size * 0.5 }}

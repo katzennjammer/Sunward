@@ -33,20 +33,27 @@ export default function PrivacyPage() {
         </p>
 
         <Part title="What everyone can see">
-          Your first name, the role you chose (for example “Teacher”), your answers and replies, how many people agree with them, and the numbers on
-          your profile page. Your email address is never shown to anyone.
+          Your first name, the role you chose (for example “Teacher”), your country and bio if you add them, your answers and replies, how
+          many people agree with them, and the numbers on your profile page (including how many people follow you, but not who). Your email
+          address is never shown to anyone.
         </Part>
         <Part title="What only you can see">
           Your email, your search history (your latest 50 searches, which you can remove one by one or clear at any time on your account
-          page), your notifications, the topics and people you follow, the questions you asked, and the answers you reported.
+          page), your notifications, the topics and people you follow, the people you blocked, the questions you asked, and the answers you
+          reported.
+        </Part>
+        <Part title="Messages">
+          Messages are private to the two people in the chat. Someone you don&apos;t follow lands in your message requests first: you can
+          accept, delete or block them, and they can send at most 3 messages until you accept. Deleting a chat hides it for you; the other
+          person keeps their copy. Our editors can&apos;t read messages, except a message that someone in the chat reports.
         </Part>
         <Part title="What our editors can see">
-          Questions people ask (to turn them into topics) and reported answers with the reason given, so they can hide answers that break
-          the rules.
+          Questions people ask (to turn them into topics), and reported answers, replies and messages with the reason given, so they can
+          remove what breaks the rules.
         </Part>
         <Part title="Where it is kept">
           Accounts and answers are stored with Supabase, our database provider. The site is hosted on Vercel. We don&apos;t sell your data,
-          show ads, or use tracking cookies; the only cookies keep you signed in. The fonts load from Google Fonts. To show “From elsewhere” results, what you type in search is also sent, without your name or account, to Wikipedia and to PubMed (the US National Library of Medicine). Your light or dark choice is kept in your own browser.
+          show ads, or use tracking cookies; the only cookies keep you signed in. The fonts load from Google Fonts. To show “What other sources say”, what you type in search (and each topic&apos;s question) is also sent, without your name or account, to Wikipedia and to PubMed (the US National Library of Medicine). Your light or dark choice is kept in your own browser.
         </Part>
         <Part title="Removing your data">
           You can edit or delete any answer and clear your search history yourself. To delete your account and everything you shared, email{" "}

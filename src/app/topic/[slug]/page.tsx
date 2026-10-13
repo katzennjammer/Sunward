@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { FollowTopicButton } from "@/components/FollowTopicButton";
 import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
+import { ExternalResults, ExternalResultsLoading } from "@/components/search/ExternalResults";
 import { HealthNote } from "@/components/topic/HealthNote";
 import { TopicView } from "@/components/topic/TopicView";
 import { categoryHref } from "@/data/content";
@@ -68,6 +69,10 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
         <div style={{ marginTop: 28 }}>
           <TopicView topic={topic} initialAnswers={answers} initialTruth={truth} summaries={summaries} />
         </div>
+        {/* Wikipedia (and research reviews for health topics): never counted as Sunward answers. */}
+        <Suspense fallback={<ExternalResultsLoading />}>
+          <ExternalResults query={topic.title} health={topic.health} />
+        </Suspense>
       </section>
 
       {updates.length > 0 && (

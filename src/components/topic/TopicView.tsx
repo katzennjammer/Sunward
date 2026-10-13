@@ -7,7 +7,7 @@ import { MIN_ANSWERS, TRUTH_STATUS, truthFromCounts, type Answer, type TopicData
 import { heldFor } from "@/data/topics/list";
 import { usePrefs } from "@/components/PrefsProvider";
 import { getSupabase } from "@/lib/supabase/client";
-import { ClaimLegend, TruthBadge } from "@/components/explore/claims";
+import { ClaimLegend, Evidence, TruthBadge } from "@/components/explore/claims";
 import { Explorer } from "@/components/explore/Explorer";
 import {
   AnswerPanel,
@@ -538,7 +538,7 @@ function HardTruthCard({
         <p style={{ margin: 0, fontFamily: HEADER_SERIF, fontSize: "clamp(26px,2.8vw,38px)", lineHeight: 1.2, textWrap: "pretty" }}>
           <Marked text={topic.hardTruth.text} markStyle={markStyle(8, 8)} />
         </p>
-        <p style={{ margin: "12px 0 0", fontSize: 16, color: "var(--inv-muted)" }}>{topic.hardTruth.note}</p>
+        <Evidence kind={topic.hardTruth.claim} note={topic.hardTruth.note} sources={topic.sources} inverted />
         {since && !who && (
           <p suppressHydrationWarning style={{ margin: "12px 0 0", fontSize: 14, color: "var(--inv-muted)" }}>
             {t.status === "draft"

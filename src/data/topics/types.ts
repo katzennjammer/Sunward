@@ -26,6 +26,8 @@ export type TopicGroup = {
   claimNote: string;
   summary: string;
   keywords: string[];
+  /** Evidence the editors link for the label (reviews, guidelines). */
+  sources?: TopicSource[];
   /** Decorative painting for the side (public-domain), and its CSS object-position. */
   img?: string;
   pos?: string;
