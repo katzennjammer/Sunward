@@ -24,8 +24,9 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
 5. `supabase/migrations/20261016000000_summaries.sql`: AI summaries of each
    side (see AI_SETUP.md to connect an AI service).
 6. `supabase/migrations/20261017000000_messages.sql`: private messages
-   (if the SQL Editor errors on it, run `supabase/editor/messages.sql` instead: the same SQL without comments)
-   (chats), message requests, blocking and reported messages.
+   (chats), message requests, blocking and reported messages. If the SQL
+   Editor errors on it, run `supabase/editor/messages.sql` instead (the same
+   SQL without comments).
 7. `supabase/migrations/20261018000000_profiles.sql`: profile bio and cover
    painting, follower counts, and "People you may know".
 8. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
