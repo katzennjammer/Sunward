@@ -1,7 +1,9 @@
 -- Sunward: real data.
--- Run once in Supabase, after 20261003000000_init.sql:
---   Dashboard → SQL Editor → paste this whole file → Run.
--- Then run supabase/seed/topics.sql once to add the first topics.
+-- Run in Supabase, after 20261003000000_init.sql:
+--   Dashboard → SQL Editor → paste this whole file → Run (with nothing selected,
+--   so the whole file runs). It runs as one transaction: either all of it is
+--   applied or none of it. Safe to run again; it keeps existing data.
+-- Then run supabase/seed/topics.sql to add the first topics.
 --
 -- Adds:
 --   * topics in the database (content as JSON), editable by admins
@@ -13,6 +15,8 @@
 --
 -- Make someone an admin (Table Editor → profiles → is_admin = true), or:
 --   update public.profiles set is_admin = true where id = '<their user id>';
+
+begin;
 
 -- ------------------------------------------------------------------ helpers
 
@@ -70,12 +74,16 @@ create table if not exists public.topics (
   truth_updated_at timestamptz
 );
 alter table public.topics enable row level security;
+drop policy if exists "Published topics are public" on public.topics;
 create policy "Published topics are public" on public.topics
   for select using (status = 'published' or (select public.is_admin()));
+drop policy if exists "Admins add topics" on public.topics;
 create policy "Admins add topics" on public.topics
   for insert with check ((select public.is_admin()));
+drop policy if exists "Admins edit topics" on public.topics;
 create policy "Admins edit topics" on public.topics
   for update using ((select public.is_admin())) with check ((select public.is_admin()));
+drop policy if exists "Admins delete topics" on public.topics;
 create policy "Admins delete topics" on public.topics
   for delete using ((select public.is_admin()));
 
@@ -99,6 +107,7 @@ create policy "People add their own answers" on public.answers
 
 -- Hidden answers are only visible to their author and admins.
 drop policy if exists "Answers are public" on public.answers;
+drop policy if exists "Answers are public unless hidden" on public.answers;
 create policy "Answers are public unless hidden" on public.answers
   for select using (not hidden or user_id = (select auth.uid()) or (select public.is_admin()));
 
@@ -193,13 +202,16 @@ create table if not exists public.topic_updates (
 );
 create index if not exists topic_updates_topic_idx on public.topic_updates (topic_slug, created_at desc);
 alter table public.topic_updates enable row level security;
+drop policy if exists "Updates on published topics are public" on public.topic_updates;
 create policy "Updates on published topics are public" on public.topic_updates
   for select using (
     exists (select 1 from public.topics t where t.slug = topic_slug and t.status = 'published')
     or (select public.is_admin())
   );
+drop policy if exists "Admins post updates" on public.topic_updates;
 create policy "Admins post updates" on public.topic_updates
   for insert with check ((select public.is_admin()));
+drop policy if exists "Admins remove updates" on public.topic_updates;
 create policy "Admins remove updates" on public.topic_updates
   for delete using ((select public.is_admin()));
 
@@ -221,10 +233,13 @@ create table if not exists public.notifications (
 );
 create index if not exists notifications_user_idx on public.notifications (user_id, created_at desc);
 alter table public.notifications enable row level security;
+drop policy if exists "Own notifications" on public.notifications;
 create policy "Own notifications" on public.notifications
   for select using ((select auth.uid()) = user_id);
+drop policy if exists "Mark own notifications read" on public.notifications;
 create policy "Mark own notifications read" on public.notifications
   for update using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists "Delete own notifications" on public.notifications;
 create policy "Delete own notifications" on public.notifications
   for delete using ((select auth.uid()) = user_id);
 -- Only the triggers below create notifications; people can only mark them read.
@@ -316,14 +331,17 @@ as $$
   where r.user_id = (select auth.uid()) and r.created_at > now() - interval '1 day';
 $$;
 -- At most 5 questions a day per person (spam).
+drop policy if exists "People ask questions" on public.topic_requests;
 create policy "People ask questions" on public.topic_requests
   for insert with check (
     (select auth.uid()) = user_id
     and status = 'new'
     and (select public.my_requests_today()) < 5
   );
+drop policy if exists "Own requests and admins" on public.topic_requests;
 create policy "Own requests and admins" on public.topic_requests
   for select using ((select auth.uid()) = user_id or (select public.is_admin()));
+drop policy if exists "Admins handle requests" on public.topic_requests;
 create policy "Admins handle requests" on public.topic_requests
   for update using ((select public.is_admin())) with check ((select public.is_admin()));
 
@@ -361,10 +379,13 @@ create table if not exists public.reports (
   unique (answer_id, reporter)
 );
 alter table public.reports enable row level security;
+drop policy if exists "People report answers" on public.reports;
 create policy "People report answers" on public.reports
   for insert with check ((select auth.uid()) = reporter);
+drop policy if exists "Own reports and admins" on public.reports;
 create policy "Own reports and admins" on public.reports
   for select using ((select auth.uid()) = reporter or (select public.is_admin()));
+drop policy if exists "Admins resolve reports" on public.reports;
 create policy "Admins resolve reports" on public.reports
   for update using ((select public.is_admin())) with check ((select public.is_admin()));
 
@@ -379,6 +400,7 @@ create table if not exists public.search_history (
 );
 create index if not exists search_history_user_idx on public.search_history (user_id, created_at desc);
 alter table public.search_history enable row level security;
+drop policy if exists "Own search history" on public.search_history;
 create policy "Own search history" on public.search_history
   for all using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
@@ -543,3 +565,5 @@ revoke execute on function public.set_answer_hidden(bigint, boolean) from public
 grant execute on function public.set_answer_hidden(bigint, boolean) to authenticated;
 revoke execute on function public.remap_answer_sides(text, smallint[]) from public, anon;
 grant execute on function public.remap_answer_sides(text, smallint[]) to authenticated;
+
+commit;

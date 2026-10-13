@@ -19,8 +19,12 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
    search history, asked questions, reports, and the numbers for the feed.
 3. `supabase/seed/topics.sql`: the 11 starting topics.
 
-**Already ran step 1 before?** Run only files 2 and 3. Both are safe to run on a
-database that already has answers; they keep everything.
+Make sure nothing is highlighted in the editor when you click **Run** (with
+text selected, Supabase runs only the selection), and that the whole file was
+pasted (it ends with `commit;`).
+
+**Already ran step 1 before?** Run only files 2 and 3. All three files are
+safe to run again (for example after an error part-way); they keep existing data.
 
 Row level security does the protecting: answers and first names are public;
 search history, notifications and follows are private to each person; only
