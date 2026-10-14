@@ -228,21 +228,26 @@ export type Profile = {
   country: string | null;
   bio: string | null;
   cover: string | null;
+  city: string | null;
+  languages: string | null;
+  show_connections: boolean;
 };
 
 export async function getProfile(id: string): Promise<Profile | null> {
   const client = await live();
   if (!client || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   const read = (cols: string) => client.from("profiles").select(cols).eq("id", id).maybeSingle();
-  let { data, error } = await read("id, display_name, role, created_at, country, bio, cover");
-  // Older databases: without the profile (bio, cover) or countries migrations.
+  let { data, error } = await read("id, display_name, role, created_at, country, bio, cover, city, languages, show_connections");
+  // Older databases: without the connections, profile (bio, cover) or countries migrations.
+  if (error) ({ data, error } = await read("id, display_name, role, created_at, country, bio, cover"));
   if (error) ({ data, error } = await read("id, display_name, role, created_at, country"));
   if (error) ({ data } = await read("id, display_name, role, created_at"));
   const row = data as Partial<Profile> | null;
-  return row ? ({ country: null, bio: null, cover: null, ...row } as Profile) : null;
+  return row ? ({ country: null, bio: null, cover: null, city: null, languages: null, show_connections: true, ...row } as Profile) : null;
 }
 
 export type PersonStats = { followers: number; following: number };
+
 
 export async function getPersonStats(id: string): Promise<PersonStats | null> {
   const client = await live();

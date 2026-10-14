@@ -1090,15 +1090,47 @@ html:has(.toi-home) {
 }
 .sw-profile-cols {
   display: grid;
-  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
-  gap: 18px;
-  padding: 18px 0 80px;
-  max-width: 1100px;
-  margin: 0 auto;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0 72px;
+}
+/* Answers tab: Intro left, answers in the middle, followers right (like Facebook's wide layout). */
+.sw-profile-cols-3 {
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr) minmax(0, 340px);
+}
+.sw-profile-cols-about {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .sw-profile-left,
+  .sw-profile-right {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+  }
+}
+@media (max-width: 1279.98px) {
+  .sw-profile-cols-3 {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  }
+  .sw-profile-right {
+    grid-column: 1;
+    position: static !important;
+  }
 }
 @media (max-width: 899.98px) {
-  .sw-profile-cols {
+  .sw-profile-cols,
+  .sw-profile-cols-3,
+  .sw-profile-cols-about {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .sw-profile-left,
+  .sw-profile-right {
+    position: static !important;
+  }
+  .sw-profile-right {
+    grid-column: auto;
   }
 }
 @media (max-width: 639.98px) {
@@ -1272,5 +1304,58 @@ html:has(.toi-home) {
   }
   .sw-rpost-actions {
     margin-left: 0;
+  }
+}
+
+.sw-profile-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sw-profile-tabs a {
+  white-space: nowrap;
+}
+.sw-tab-count {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg3);
+}
+.sw-tile-avatar {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: rgb(255 122 77 / 0.16);
+  color: var(--accent-text);
+  font-family: var(--font-serif), serif;
+  font-size: 30px;
+}
+.sw-people-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+}
+.sw-person-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+/* No followers to show (none yet, or kept private): give the space to the answers. */
+.sw-profile-cols-3:has(> .sw-profile-right:empty) {
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+}
+.sw-profile-right:empty {
+  display: none;
+}
+@media (max-width: 899.98px) {
+  .sw-profile-cols-3:has(> .sw-profile-right:empty) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

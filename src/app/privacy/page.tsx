@@ -35,8 +35,8 @@ export default function PrivacyPage() {
 
         <Part title="What everyone can see">
           Your first name, the role you chose (for example “Teacher”), your country and bio if you add them, your answers and replies, how
-          many people agree with them, and the numbers on your profile page (including how many people follow you, but not who). Your email
-          address is never shown to anyone.
+          many people agree with them, the numbers on your profile page, and who follows you and who you follow (you can hide those two lists
+          in Edit profile; the numbers still show). Your email address is never shown to anyone.
         </Part>
         <Part title="What only you can see">
           Your email, your search history (your latest 50 searches, which you can remove one by one or clear at any time on your account

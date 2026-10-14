@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CountrySelect } from "@/components/CountrySelect";
 import { usePrefs } from "@/components/PrefsProvider";
@@ -15,7 +15,17 @@ import { getSupabase } from "@/lib/supabase/client";
 import { HEADER_SERIF } from "@/lib/styles";
 import { useFollows } from "@/lib/follows";
 
-export type ProfilePerson = { id: string; name: string; role: string | null; country: string | null; bio: string | null; cover: string | null };
+export type ProfilePerson = {
+  id: string;
+  name: string;
+  role: string | null;
+  country: string | null;
+  bio: string | null;
+  cover: string | null;
+  city: string | null;
+  languages: string | null;
+  showConnections: boolean;
+};
 
 const bigBtn: CSSProperties = { fontSize: 16, padding: "10px 18px" };
 const greyBtn: CSSProperties = {
@@ -146,7 +156,7 @@ function MoreMenu({ person }: { person: ProfilePerson }) {
 }
 
 /** Edit name, what you do, country, bio and cover painting. */
-function EditProfileDialog({ person, onClose }: { person: ProfilePerson; onClose: () => void }) {
+function EditProfileDialog({ person, onClose, focus }: { person: ProfilePerson; onClose: () => void; focus?: "bio" | "details" }) {
   const { refreshProfile } = usePrefs();
   const router = useRouter();
   const id = useId();
@@ -155,20 +165,26 @@ function EditProfileDialog({ person, onClose }: { person: ProfilePerson; onClose
   const [country, setCountry] = useState(person.country);
   const [bio, setBio] = useState(person.bio ?? "");
   const [cover, setCover] = useState(coverFor(person.id, person.cover).key);
+  const [city, setCity] = useState(person.city ?? "");
+  const [languages, setLanguages] = useState(person.languages ?? "");
+  const [showConnections, setShowConnections] = useState(person.showConnections);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    box.current?.querySelector<HTMLInputElement>("input")?.focus();
+    const target = focus === "bio" ? "textarea[name=bio]" : focus === "details" ? "input[name=city]" : "input[name=name]";
+    const el = box.current?.querySelector<HTMLElement>(target);
+    el?.scrollIntoView({ block: "center" });
+    el?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
       if (opener?.isConnected) opener.focus();
     };
-  }, [onClose]);
+  }, [onClose, focus]);
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -178,8 +194,13 @@ function EditProfileDialog({ person, onClose }: { person: ProfilePerson; onClose
     setBusy(true);
     setError("");
     const base = { display_name: name.trim().slice(0, 40), role: role.trim().slice(0, 40) || null, country };
-    let { error: err } = await supabase.from("profiles").update({ ...base, bio: bio.trim().slice(0, 300) || null, cover }).eq("id", person.id);
-    // Before the profile migration there is no bio or cover yet: save the rest.
+    const more = { bio: bio.trim().slice(0, 300) || null, cover };
+    let { error: err } = await supabase
+      .from("profiles")
+      .update({ ...base, ...more, city: city.trim().slice(0, 60) || null, languages: languages.trim().slice(0, 80) || null, show_connections: showConnections })
+      .eq("id", person.id);
+    // Older databases: save what they have columns for.
+    if (err && /city|languages|show_connections/.test(err.message)) ({ error: err } = await supabase.from("profiles").update({ ...base, ...more }).eq("id", person.id));
     let partly = false;
     if (err && /bio|cover/.test(err.message)) {
       ({ error: err } = await supabase.from("profiles").update(base).eq("id", person.id));
@@ -225,19 +246,36 @@ function EditProfileDialog({ person, onClose }: { person: ProfilePerson; onClose
           </fieldset>
           <label style={label}>
             Name
-            <input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} style={field} />
+            <input name="name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} style={field} />
           </label>
           <label style={label}>
             What you do <span style={{ fontWeight: 400, color: "var(--fg3)" }}>(e.g. nurse, student, chef)</span>
             <input value={role} maxLength={40} onChange={(e) => setRole(e.target.value)} style={field} />
           </label>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 12 }}>
+            <label style={label}>
+              Where you&apos;re from
+              <CountrySelect value={country} onChange={setCountry} style={field} />
+            </label>
+            <label style={label}>
+              City you live in
+              <input name="city" value={city} maxLength={60} onChange={(e) => setCity(e.target.value)} placeholder="e.g. Kowloon" style={field} />
+            </label>
+          </div>
           <label style={label}>
-            Where you&apos;re from
-            <CountrySelect value={country} onChange={setCountry} style={field} />
+            Languages you speak
+            <input value={languages} maxLength={80} onChange={(e) => setLanguages(e.target.value)} placeholder="e.g. Cantonese, English" style={field} />
           </label>
           <label style={label}>
             Bio <span style={{ fontWeight: 400, color: "var(--fg3)" }}>{`${bio.length}/300`}</span>
-            <textarea value={bio} maxLength={300} rows={3} onChange={(e) => setBio(e.target.value)} placeholder="A line about you and what you know from experience." style={{ ...field, resize: "vertical" }} />
+            <textarea name="bio" value={bio} maxLength={300} rows={3} onChange={(e) => setBio(e.target.value)} placeholder="A line about you and what you know from experience." style={{ ...field, resize: "vertical" }} />
+          </label>
+          <label style={{ display: "flex", alignItems: "flex-start", gap: 10, fontSize: 15 }}>
+            <input type="checkbox" checked={showConnections} onChange={(e) => setShowConnections(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, accentColor: "var(--accent)" }} />
+            <span>
+              <strong>Show who follows me and who I follow</strong>
+              <span style={{ display: "block", fontSize: 13, color: "var(--fg3)" }}>Turn off to keep both lists to yourself. The numbers still show.</span>
+            </span>
           </label>
           {error && (
             <p role="alert" style={{ margin: 0, fontSize: 14, color: "var(--accent-text)" }}>
@@ -336,6 +374,21 @@ export function EditCoverButton({ person }: { person: ProfilePerson }) {
         Edit cover
       </button>
       {editing && <EditProfileDialog person={person} onClose={() => setEditing(false)} />}
+    </>
+  );
+}
+
+/** A small "Add bio" / "Edit details" button for your own Intro card (opens Edit profile at that part). */
+export function IntroEditButton({ person, focus, children }: { person: ProfilePerson; focus: "bio" | "details"; children: ReactNode }) {
+  const me = useIsMe(person.id);
+  const [open, setOpen] = useState(false);
+  if (!me) return null;
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} style={{ ...greyBtn, width: "100%", justifyContent: "center", fontSize: 15, padding: "9px 14px", borderRadius: 8, marginTop: 12 }}>
+        {children}
+      </button>
+      {open && <EditProfileDialog person={person} focus={focus} onClose={() => setOpen(false)} />}
     </>
   );
 }
