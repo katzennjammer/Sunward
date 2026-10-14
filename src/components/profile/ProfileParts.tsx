@@ -68,9 +68,6 @@ export function ProfileActions({ person }: { person: ProfilePerson }) {
   if (me) {
     return (
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-        <Link href="/share" className="hv-accent-bg" style={{ ...greyBtn, color: "var(--on-accent)", background: "var(--accent)" }}>
-          + Share what you know
-        </Link>
         <button type="button" onClick={() => setEditing(true)} style={greyBtn}>
           <PencilIcon />
           Edit profile
