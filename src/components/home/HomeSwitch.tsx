@@ -106,7 +106,7 @@ export function HomeSwitch({ hero, footer, topics, tower, signedInHint, initialT
                 </>
               ) : (
                 <div style={{ marginBottom: 14 }}>
-                  <p style={{ ...eyebrow, margin: "0 0 6px" }}>{"// Right now"}</p>
+                  <p style={{ ...eyebrow, margin: "0 0 6px" }}>Right now</p>
                   <h2 id="feed-title" style={{ ...sectionH2, fontFamily: HEADER_SERIF, fontSize: "clamp(32px,3vw,44px)" }}>
                     What people are answering <span style={tilde}>~</span>
                   </h2>

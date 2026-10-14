@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { AskIcon, ArrowUpRight, LightbulbIcon, PrismIcon } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import { CONTRIBUTORS } from "@/data/content";
 import { SERIF, borderTop18, container, eyebrow, sectionH2, tilde } from "@/lib/styles";
@@ -26,7 +26,7 @@ const cover = (pos?: string, extra?: CSSProperties): CSSProperties => ({
 });
 const bodyCopy: CSSProperties = { fontSize: 21, color: "var(--fg2)", textWrap: "pretty" };
 const nameP: CSSProperties = { margin: "16px 0 0", fontSize: 20, color: "var(--fg2)", textWrap: "pretty" };
-const howCard: CSSProperties = { display: "flex", flexDirection: "column", minHeight: 360, padding: 24, borderRadius: 12 };
+const howCard: CSSProperties = { display: "flex", flexDirection: "column", padding: 24, borderRadius: 12 };
 
 const RULES = [
   { name: "Draft", rule: "Fewer than 30 people", why: "Too few voices to call anything. It shows how many more are needed." },
@@ -38,24 +38,18 @@ const RULES = [
 const HOW = [
   {
     title: "Ask or share",
-    icon: <AskIcon />,
-    tags: ["Your own words", "Any topic", "Your side"],
     body: "Ask a question the way you would ask a friend, or add what you know from your own life or work, and why.",
     link: "Share a viewpoint",
     href: "/share",
   },
   {
     title: "See every side",
-    icon: <PrismIcon />,
-    tags: ["Prism", "Brain Form", "3D maze", "Who says what"],
     body: "Every answer joins a side. Turn through them, read who wrote each one and why, and press “I agree” on the ones that ring true.",
     link: "Browse topics",
     href: "/topics",
   },
   {
     title: "Find the hard truth",
-    icon: <LightbulbIcon />,
-    tags: ["Key 0", "% agree", "Updates"],
     body: "The part all sides agree on is pulled out and shown at the top. Follow a topic and you get a message when its hard truth changes.",
     link: "See the feed",
     href: "/#feed",
@@ -71,7 +65,7 @@ export default function AboutPage() {
           <SiteHeader shareHref="/share" />
         </div>
       </div>
-      {/* How it works: three glass cards over the sun */}
+      {/* How it works: three plain cards over the sun */}
       <section id="how" aria-labelledby="how-title" className="sw-force-dark" style={{ position: "relative", overflow: "hidden", scrollMarginTop: 0 }}>
         <div aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
           <img
@@ -83,7 +77,7 @@ export default function AboutPage() {
         </div>
         <div style={{ ...container, position: "relative", display: "flex", flexDirection: "column", minHeight: "100svh", padding: "96px clamp(20px,4vw,56px) 40px" }}>
           <div data-reveal="">
-            <p style={{ margin: "0 0 20px", fontSize: 15, color: "var(--fg2)" }}>{"// About Sunward · how it works"}</p>
+            <p style={{ ...eyebrow, margin: "0 0 20px" }}>About Sunward · how it works</p>
             <h1
               id="how-title"
               style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(52px,7vw,96px)", lineHeight: 0.92, letterSpacing: "-.035em" }}
@@ -94,21 +88,11 @@ export default function AboutPage() {
             </h1>
           </div>
           <ol className="sw-how-grid" style={{ listStyle: "none", margin: "auto 0 0", padding: "64px 0 0" }}>
-            {HOW.map((h) => (
+            {HOW.map((h, i) => (
               <li key={h.title} data-reveal="" className="sw-card" style={howCard}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-                  <span className="sw-card" style={{ display: "grid", placeItems: "center", flex: "none", width: 44, height: 44, borderRadius: 12 }}>
-                    {h.icon}
-                  </span>
-                  <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 6 }}>
-                    {h.tags.map((t) => (
-                      <li key={t} className="sw-card" style={{ borderRadius: 999, padding: "4px 12px", fontSize: 12, color: "var(--fg2)", whiteSpace: "nowrap" }}>
-                        {t}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div style={{ flex: 1, minHeight: 48 }} />
+                <span aria-hidden="true" style={{ fontFamily: SERIF, fontSize: 28, lineHeight: 1, color: "var(--accent-text)", marginBottom: 28 }}>
+                  {i + 1}
+                </span>
                 <h3 style={{ margin: 0, fontFamily: SERIF, fontWeight: 400, fontSize: "clamp(32px,3vw,40px)", letterSpacing: "-1px", lineHeight: 1 }}>
                   {h.title}
                 </h3>

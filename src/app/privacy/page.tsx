@@ -4,10 +4,11 @@ import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { HEADER_SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 export const metadata: Metadata = { title: "Privacy · Sunward" };
 
-const EMAIL = "jmjumuad2@gmail.com";
+const EMAIL = CONTACT_EMAIL;
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (

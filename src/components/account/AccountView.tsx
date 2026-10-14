@@ -13,6 +13,7 @@ import { useFollows } from "@/lib/follows";
 import { useContribution, useSearchHistory } from "@/lib/me";
 import { getSupabase } from "@/lib/supabase/client";
 import { HEADER_SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 type MyAnswer = { id: number; topic_slug: string; topic_title: string; viewpoint: string; explanation: string; source: string | null; updated_at: string };
 
@@ -120,7 +121,7 @@ export function AccountView() {
         </button>
         <span style={{ fontSize: 15, color: "var(--fg3)" }}>
           To delete your account and everything you shared, email{" "}
-          <a href="mailto:jmjumuad2@gmail.com?subject=Delete%20my%20Sunward%20account">jmjumuad2@gmail.com</a>.
+          <a href={`mailto:${CONTACT_EMAIL}?subject=Delete%20my%20Sunward%20account`}>{CONTACT_EMAIL}</a>.
         </span>
       </div>
     </section>

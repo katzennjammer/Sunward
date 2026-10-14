@@ -1,7 +1,8 @@
 import { SERIF, borderTop18, eyebrow } from "@/lib/styles";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 const colLabel = { ...eyebrow, margin: "0 0 14px" };
-const EMAIL = "jmjumuad2@gmail.com";
+const EMAIL = CONTACT_EMAIL;
 
 /** Large footer used on the Home page. */
 export function SiteFooter() {
