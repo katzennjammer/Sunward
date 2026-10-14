@@ -60,6 +60,14 @@ export function TruthVote({ slug, onChange }: { slug: string; onChange: (t: Topi
     };
   }, [slug, user]);
 
+  // From the feed's ▼: open the "why not?" box straight away.
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("disagree")) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the URL once after mount
+    setWriting(true);
+    setTimeout(() => document.getElementById(`${id}-why`)?.focus({ preventScroll: true }), 50);
+  }, [id]);
+
   const refresh = async () => {
     const supabase = getSupabase()!;
     const { data } = await supabase.rpc("topic_truth", { p_slug: slug });

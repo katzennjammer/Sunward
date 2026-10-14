@@ -40,6 +40,8 @@
   --line: rgb(247 244 238 / 0.12); /* hairline borders */
   --line-strong: rgb(247 244 238 / 0.26);
   --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.45); /* menus and dialogs only */
+  --bar: #ff7a4d; /* single-series bars (3:1 against cards) */
+  --bar-track: rgb(247 244 238 / 0.06);
   --sunk: rgba(255, 255, 255, 0.03); /* recessed panels */
   --stage: #0d0c0b; /* 3D stage background */
   --inv-bg: #f3eee2; /* contrast cards (the hard truth) */
@@ -78,6 +80,8 @@
   --line: rgb(23 35 28 / 0.13);
   --line-strong: rgb(23 35 28 / 0.28);
   --shadow-pop: 0 10px 30px rgba(23, 35, 28, 0.14);
+  --bar: #d9541f;
+  --bar-track: rgb(23 35 28 / 0.05);
   --sunk: rgba(23, 35, 28, 0.035);
   --stage: #ebe4d4;
   --inv-bg: #141414;
@@ -1139,4 +1143,134 @@ html:has(.toi-home) {
 }
 .sw-row:hover {
   background: var(--sunk);
+}
+
+/* ------------------------------------------------- feed posts, Reddit-style */
+.sw-rpost {
+  display: grid !important;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 12px 16px 8px 8px !important;
+}
+.sw-rpost-vote {
+  padding-top: 2px;
+}
+.sw-vote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+}
+.sw-vote-row {
+  flex-direction: row;
+  gap: 4px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgb(var(--fg-rgb) / 0.06);
+}
+.sw-vote-msg {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 4px);
+  z-index: 3;
+  width: 200px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  box-shadow: var(--shadow-pop);
+}
+.sw-rpost-vote-row {
+  display: none;
+}
+.sw-rpost-truth {
+  margin: 10px 0 0;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--accent);
+  display: grid;
+}
+.sw-poll {
+  margin-top: 12px;
+  display: grid;
+  gap: 5px;
+  max-width: 560px;
+}
+.sw-poll-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--bar-track);
+  overflow: hidden;
+  font-size: 14px;
+}
+.sw-poll-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--bar);
+  opacity: 0.22;
+  border-radius: 0 4px 4px 0;
+}
+.sw-poll-fill::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--bar);
+  border-radius: 0 4px 4px 0;
+}
+.sw-poll-row > span:not(.sw-poll-fill) {
+  position: relative;
+}
+.sw-poll-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.sw-poll-num {
+  flex: none;
+  font-weight: 700;
+  color: var(--fg2);
+  font-variant-numeric: tabular-nums;
+}
+.sw-poll-foot {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--fg3);
+}
+.sw-rpost-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0 0 -10px;
+}
+.sw-post-action:hover {
+  background: rgb(var(--fg-rgb) / 0.07) !important;
+  color: var(--fg) !important;
+}
+@media (max-width: 639.98px) {
+  .sw-rpost {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 14px 8px !important;
+  }
+  .sw-rpost-vote {
+    display: none;
+  }
+  .sw-rpost-vote-row {
+    display: inline-flex;
+  }
+  .sw-rpost-actions {
+    margin-left: 0;
+  }
 }

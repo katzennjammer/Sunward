@@ -52,6 +52,8 @@ export type TopicListItem = {
   status: TruthStatus;
   heldSince: string | null;
   people: number;
+  /** People who back the hard truth (answers saying it, plus "I agree"). */
+  backing: number;
   disagree: number;
   groups: number;
   sideNames: string[];
@@ -88,6 +90,7 @@ export function toListItem(t: TopicData, s: TopicStat | undefined): TopicListIte
     status: stat.truthStatus,
     heldSince: latest(stat.truthStatusSince, t.truthUpdatedAt),
     people: stat.people,
+    backing: stat.backing,
     disagree: stat.disagree,
     groups: t.groups.length,
     sideNames: t.groups.map((g) => g.name),

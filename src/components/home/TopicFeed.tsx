@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { FollowTopicButton } from "@/components/FollowTopicButton";
 import { usePrefs } from "@/components/PrefsProvider";
-import { topicHref } from "@/data/content";
+import { categoryHref, topicHref } from "@/data/content";
 import { MIN_ANSWERS, TRUTH_STATUS } from "@/data/topics/types";
 import { TruthBadge } from "@/components/explore/claims";
 import { heldFor, sortTopics, timeAgo, type FeedSort, type TopicListItem } from "@/data/topics/list";
 import { useFollows } from "@/lib/follows";
 import { HEADER_SERIF } from "@/lib/styles";
+import { FeedVote, PostShare, SidePoll } from "./PostParts";
 import { PaintingDot } from "./rails";
 
 export type FeedTab = FeedSort | "following" | "foryou";
@@ -246,76 +247,80 @@ const actionPill: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
   gap: 7,
+  font: "inherit",
   fontSize: 14,
   fontWeight: 600,
-  color: "var(--fg)",
+  color: "var(--fg2)",
+  background: "transparent",
+  border: 0,
   borderRadius: 999,
-  padding: "7px 14px",
+  padding: "7px 12px",
+  cursor: "pointer",
 };
 
-/** One topic in the feed, like a post: who/when line, the question, its hard truth, the sides, then actions. */
+/**
+ * One topic in the feed, laid out like a Reddit post: a vote column on the
+ * hard truth, the category and when, the question, the hard truth as a quote,
+ * the sides as a poll, then an action bar. Clicking anywhere opens the topic.
+ */
 function TopicPost({ t }: { t: TopicListItem }) {
   const href = topicHref(t.slug);
   const act = activity(t);
-  const max = Math.max(1, ...t.perSide);
   return (
-    <article className="sw-card sw-post sw-stretch-card" aria-labelledby={`post-${t.slug}`}>
-      <p style={{ margin: 0, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 10px", fontSize: 13, color: "var(--fg3)" }}>
-        <PaintingDot t={t} size={26} />
-        <span style={{ fontWeight: 700, color: "var(--fg2)" }}>{t.category}</span>
-        <span aria-hidden="true">•</span>
-        <span suppressHydrationWarning style={act.fresh ? { color: "var(--accent-text)", fontWeight: 600 } : undefined}>
-          {act.text}
-        </span>
-        {t.followers > 0 && <span className="sw-hide-phone">{`· ${fmt(t.followers)} following`}</span>}
-      </p>
-      <h3 id={`post-${t.slug}`} style={{ margin: "8px 0 0", fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(24px,2vw,28px)", lineHeight: 1.05, letterSpacing: "-.01em" }}>
-        <Link href={href} className="sw-post-title sw-stretch" style={{ color: "var(--fg)" }}>
-          {t.title}
-        </Link>
-      </h3>
-      <p className="sw-clamp-3" style={{ margin: "8px 0 0", fontSize: 17, lineHeight: 1.45, color: "var(--fg2)" }}>
-        <span style={{ fontWeight: 600, color: "var(--fg)" }}>{t.status === "draft" ? "Draft hard truth: " : "Hard truth: "}</span>
-        {t.hardTruth}
-      </p>
-
-      {/* The sides, each a bar as long as its share of the answers. */}
-      <ul aria-label={`${t.groups} sides`} className="sw-post-sides" style={{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: "6px 14px" }}>
-        {t.sideNames.slice(0, 6).map((name, i) => (
-          <li key={name} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--fg3)" }}>
-            <span aria-hidden="true" style={{ width: 4 + (t.perSide[i] / max) * 26, height: 4, borderRadius: 2, background: t.perSide[i] ? "rgb(var(--fg-rgb) / .7)" : "rgb(var(--fg-rgb) / .2)" }} />
-            {name}
-            {t.perSide[i] > 0 && <span style={{ color: "var(--fg4)" }}>{fmt(t.perSide[i])}</span>}
-          </li>
-        ))}
-        {t.sideNames.length > 3 && (
-          <li className="sw-post-more" aria-hidden="true" style={{ fontSize: 13, color: "var(--fg4)" }}>
-            {`+${Math.min(t.sideNames.length, 6) - 3} more`}
-          </li>
-        )}
-      </ul>
-
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 14 }}>
-        <Link href={`${href}#answers-title`} className="sw-card" style={actionPill} aria-label={`${fmt(t.answers)} answers on “${t.title}”`}>
-          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
-          </svg>
-          {fmt(t.answers)}
-        </Link>
-        {t.status !== "draft" ? (
-          <span className="sw-card" style={actionPill} title={TRUTH_STATUS[t.status].explain}>
-            <TruthBadge status={t.status} style={{ fontSize: 10, padding: "3px 8px" }} />
-            {`${t.agreePct}%`}
+    <article className="sw-card sw-post sw-rpost sw-stretch-card" aria-labelledby={`post-${t.slug}`}>
+      <div className="sw-rpost-vote">
+        <FeedVote t={t} />
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <p style={{ margin: 0, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", fontSize: 13, color: "var(--fg3)" }}>
+          <PaintingDot t={t} size={22} />
+          <Link href={categoryHref(t.category)} style={{ fontWeight: 700, color: "var(--fg)" }}>
+            {t.category}
+          </Link>
+          <span aria-hidden="true">•</span>
+          <span suppressHydrationWarning style={act.fresh ? { color: "var(--accent-text)", fontWeight: 600 } : undefined}>
+            {act.text}
           </span>
-        ) : (
-          <span className="sw-card" style={{ ...actionPill, fontWeight: 500, color: "var(--fg3)" }} title={TRUTH_STATUS.draft.explain}>
-            {`${fmt(t.people)}/${MIN_ANSWERS} to measure`}
+          {t.followers > 0 && <span className="sw-hide-phone">{`• ${fmt(t.followers)} following`}</span>}
+        </p>
+        <h3 id={`post-${t.slug}`} style={{ margin: "6px 0 0", fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(24px,2vw,28px)", lineHeight: 1.08, letterSpacing: "-.01em" }}>
+          <Link href={href} className="sw-post-title sw-stretch" style={{ color: "var(--fg)" }}>
+            {t.title}
+          </Link>
+        </h3>
+
+        <blockquote className="sw-rpost-truth">
+          <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 4 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--fg3)" }}>{t.status === "draft" ? "Draft hard truth" : "Hard truth"}</span>
+            <TruthBadge status={t.status} style={{ fontSize: 10, padding: "2px 7px" }} />
+            <span style={{ fontSize: 12, color: "var(--fg3)" }} title={TRUTH_STATUS[t.status].explain}>
+              {t.status === "draft" ? `${fmt(t.people)}/${MIN_ANSWERS} people to measure` : `${t.agreePct}% back it`}
+            </span>
           </span>
-        )}
-        <FollowTopicButton slug={t.slug} title={t.title} compact />
-        <Link href={`/share?t=${t.slug}`} className="hv-accent-bg" style={{ ...actionPill, color: "var(--on-accent)", background: "var(--accent)" }}>
-          Answer
-        </Link>
+          <span className="sw-clamp-3" style={{ fontSize: 16, lineHeight: 1.45, color: "var(--fg)" }}>
+            {t.hardTruth}
+          </span>
+        </blockquote>
+
+        <SidePoll t={t} />
+
+        <div className="sw-rpost-actions">
+          <span className="sw-rpost-vote-row">
+            <FeedVote t={t} row />
+          </span>
+          <Link href={`${href}#answers-title`} className="sw-post-action" style={actionPill} aria-label={`${fmt(t.answers)} answers on “${t.title}”`}>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+            </svg>
+            {fmt(t.answers)}
+            <span className="sw-hide-phone">{t.answers === 1 ? " answer" : " answers"}</span>
+          </Link>
+          <PostShare t={t} style={actionPill} />
+          <FollowTopicButton slug={t.slug} title={t.title} compact />
+          <Link href={`/share?t=${t.slug}`} className="hv-accent-bg" style={{ ...actionPill, marginLeft: "auto", color: "var(--on-accent)", background: "var(--accent)", padding: "7px 16px" }}>
+            Answer
+          </Link>
+        </div>
       </div>
     </article>
   );
