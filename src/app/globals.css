@@ -1359,3 +1359,54 @@ html:has(.toi-home) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* People in feed posts: top answer, faces of who answered, and the profile card on hover. */
+.sw-rpost-top {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sunk);
+}
+.sw-avatar-stack {
+  display: inline-flex;
+}
+.sw-avatar-stack > .sw-person-link + .sw-person-link {
+  margin-left: -8px;
+}
+.sw-avatar-stack .sw-person-link > a {
+  box-shadow: 0 0 0 2px var(--card);
+}
+.sw-person-link {
+  position: relative;
+  display: inline-flex;
+}
+.sw-stretch-card .sw-person-link {
+  z-index: 2;
+}
+.sw-person-link.is-open {
+  z-index: 40 !important;
+}
+.sw-hovercard {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  width: 300px;
+  padding: 14px;
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+  cursor: default;
+  white-space: normal;
+}
+/* Bridge over the gap so the card stays open while the mouse moves onto it. */
+.sw-hovercard::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}

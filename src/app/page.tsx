@@ -13,7 +13,7 @@ import { HomeSwitch } from "@/components/home/HomeSwitch";
 import { topicHref } from "@/data/content";
 import { MIN_ANSWERS, TRUTH_STATUS } from "@/data/topics/types";
 import { sortTopics, toListItem, topicStatLine } from "@/data/topics/list";
-import { getTopicStats, getTopics } from "@/lib/data";
+import { getFeedPeople, getTopicStats, getTopics } from "@/lib/data";
 import { SERIF, borderTop18, container } from "@/lib/styles";
 
 /* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
@@ -37,14 +37,14 @@ const statCard: CSSProperties = { display: "flex", flexDirection: "column", padd
 const TABS: FeedTab[] = ["foryou", "hot", "new", "top", "reliable", "disputed", "following"];
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
-  const [topics, stats, jar, params] = await Promise.all([getTopics(), getTopicStats(), cookies(), searchParams]);
+  const [topics, stats, people, jar, params] = await Promise.all([getTopics(), getTopicStats(), getFeedPeople(), cookies(), searchParams]);
   // Supabase keeps the session in a cookie named sb-<project>-auth-token: if it's there, start on the dashboard.
   const signedInHint = jar.getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name));
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const sort = one(params.sort);
   const initialTab = TABS.find((t) => t === sort);
   const initialCat = one(params.cat) ?? null;
-  const list = topics.map((t) => toListItem(t, stats[t.slug]));
+  const list = topics.map((t) => ({ ...toListItem(t, stats[t.slug]), top: people[t.slug]?.top ?? null, voices: people[t.slug]?.voices ?? [] }));
   const hot = sortTopics(list, "hot");
   const statLines = Object.fromEntries(list.map((t) => [t.slug, topicStatLine(t)]));
   const totalAnswers = list.reduce((n, t) => n + t.answers, 0);

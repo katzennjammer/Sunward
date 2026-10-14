@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { usePrefs } from "@/components/PrefsProvider";
+import { PersonLink } from "@/components/PersonLink";
+import { Avatar } from "@/components/explore/panels";
+import { countryName } from "@/data/countries";
 import { topicHref } from "@/data/content";
 import type { TopicListItem } from "@/data/topics/list";
 import { getSupabase } from "@/lib/supabase/client";
@@ -210,5 +213,51 @@ export function PostShare({ t, style }: { t: TopicListItem; style: CSSProperties
       </svg>
       {copied ? "Link copied" : "Share"}
     </button>
+  );
+}
+
+/** "Top answer" under a post, like Reddit's top comment: who said it (with a profile card on hover), and what. */
+export function TopAnswer({ t }: { t: TopicListItem }) {
+  const a = t.top;
+  if (!a) return null;
+  const sub = [a.role, countryName(a.country)].filter(Boolean).join(" · ");
+  return (
+    <div className="sw-rpost-top">
+      <p style={{ margin: 0, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", fontSize: 13, color: "var(--fg3)" }}>
+        <PersonLink person={a} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 14, color: "var(--fg)" }}>
+          <Avatar name={a.name} size={26} />
+          {a.name}
+        </PersonLink>
+        {sub && <span>{sub}</span>}
+        <span aria-hidden="true">•</span>
+        <span>{a.agrees > 0 ? `Top answer · ${fmt(a.agrees)} agree` : "Top answer"}</span>
+      </p>
+      <p className="sw-clamp-2" style={{ margin: "4px 0 0 34px", fontSize: 15, lineHeight: 1.45, color: "var(--fg)" }}>
+        {`“${a.viewpoint}”`}
+      </p>
+    </div>
+  );
+}
+
+/** "Priya, Chen and 34 others answered", with their faces (each opens a profile card). */
+export function Voices({ t }: { t: TopicListItem }) {
+  const v = t.voices ?? [];
+  if (!v.length) return null;
+  const named = v.slice(0, 2).map((p) => p.name);
+  const others = t.answers - named.length;
+  return (
+    <p style={{ margin: "10px 0 0", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--fg3)" }}>
+      <span className="sw-avatar-stack">
+        {v.map((p) => (
+          <PersonLink key={p.id} person={p} style={{ display: "block", borderRadius: "50%" }}>
+            <Avatar name={p.name} size={24} />
+            <span className="sr-only">{p.name}</span>
+          </PersonLink>
+        ))}
+      </span>
+      <span>
+        {others > 0 ? `${named.join(", ")} and ${fmt(others)} ${others === 1 ? "other" : "others"} answered` : `${named.join(" and ")} answered`}
+      </span>
+    </p>
   );
 }

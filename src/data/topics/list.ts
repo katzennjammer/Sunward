@@ -38,6 +38,10 @@ export const emptyStat = (sides: number): TopicStat => ({
   truthStatusSince: null,
 });
 
+/** Someone who answered a topic, for the feed ("Top answer by…", "Priya, Chen and 34 others answered"). */
+export type FeedPerson = { id: string; name: string; role: string | null; country: string | null };
+export type FeedAnswer = FeedPerson & { answerId: number; viewpoint: string; agrees: number };
+
 export type TopicListItem = {
   slug: string;
   title: string;
@@ -71,6 +75,9 @@ export type TopicListItem = {
   /** Decorative painting (the first side's). */
   img: string | null;
   pos: string | null;
+  /** The most agreed-with answer and a few more people who answered (feed only). */
+  top?: FeedAnswer | null;
+  voices?: FeedPerson[];
 };
 
 const latest = (...dates: (string | null)[]) =>

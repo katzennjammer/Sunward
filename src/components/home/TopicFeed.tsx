@@ -10,7 +10,7 @@ import { TruthBadge } from "@/components/explore/claims";
 import { heldFor, sortTopics, timeAgo, type FeedSort, type TopicListItem } from "@/data/topics/list";
 import { useFollows } from "@/lib/follows";
 import { HEADER_SERIF } from "@/lib/styles";
-import { FeedVote, PostShare, SidePoll } from "./PostParts";
+import { FeedVote, PostShare, SidePoll, TopAnswer, Voices } from "./PostParts";
 import { PaintingDot } from "./rails";
 
 export type FeedTab = FeedSort | "following" | "foryou";
@@ -303,6 +303,8 @@ function TopicPost({ t }: { t: TopicListItem }) {
         </blockquote>
 
         <SidePoll t={t} />
+        <TopAnswer t={t} />
+        <Voices t={t} />
 
         <div className="sw-rpost-actions">
           <span className="sw-rpost-vote-row">

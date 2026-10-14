@@ -11,7 +11,7 @@ About 15 minutes.
    Sunward doesn't need it).
 
 ## 2. Create the tables
-In the project, open **SQL Editor → New query** and run these nine files,
+In the project, open **SQL Editor → New query** and run these ten files,
 in this order (paste the whole file, click **Run**, wait for "Success"):
 
 1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
@@ -32,7 +32,10 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
 8. `supabase/migrations/20261019000000_connections.sql`: Followers and
    Following lists on profiles (each person can hide theirs), city and
    languages. Editor-safe copy: `supabase/editor/connections.sql`.
-9. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
+9. `supabase/migrations/20261020000000_feed_people.sql`: the top answer and
+   the people who answered each topic, for the feed. Editor-safe copy:
+   `supabase/editor/feed_people.sql`.
+10. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
    topics that are new in the file and leaves the ones you have alone.
 
 Make sure nothing is highlighted in the editor when you click **Run** (with
