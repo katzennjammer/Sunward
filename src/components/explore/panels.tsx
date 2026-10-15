@@ -353,16 +353,19 @@ export function OverviewPanel({
   topic,
   stats,
   openGroup,
+  plain = false,
 }: {
   topic: TopicData;
   stats: AnswerStats;
   openGroup: (g: number) => void;
+  /** On its own (no 3D view next to it): the section already has a heading. */
+  plain?: boolean;
 }) {
   return (
     <>
-      <h3 style={panelH3}>The {topic.groups.length} sides</h3>
-      <p style={{ margin: "8px 0 16px", fontSize: 16, color: "var(--fg3)" }}>
-        Pick a side to read its answers{stats.total ? ", or open one answer from the view" : ""}.
+      {!plain && <h3 style={panelH3}>The {topic.groups.length} sides</h3>}
+      <p style={{ margin: plain ? "0 0 14px" : "8px 0 16px", fontSize: 16, color: "var(--fg3)" }}>
+        {plain ? `${topic.groups.length} sides. Pick one to read what its people say.` : `Pick a side to read its answers${stats.total ? ", or open one answer from the view" : ""}.`}
       </p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
         {topic.groups.map((g, i) => (

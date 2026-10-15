@@ -51,6 +51,7 @@ export function WhereYouStand({
   stats,
   onSeeSide,
   myAnswerGroup = null,
+  bare = false,
 }: {
   topic: TopicData;
   stats: AnswerStats;
@@ -58,6 +59,8 @@ export function WhereYouStand({
   onSeeSide: (g: number) => void;
   /** The side of the visitor's own shared answer on this topic, if any. */
   myAnswerGroup?: number | null;
+  /** Inside a fold that already says "Where do you stand?": no box of its own, and the heading only for screen readers. */
+  bare?: boolean;
 }) {
   const [raw, setRaw] = useStored(standKey(topic.slug));
   const stand = parseStand(raw, topic.groups.length);
@@ -100,12 +103,14 @@ export function WhereYouStand({
   const [text, setText] = useState("");
   const [matchNote, setMatchNote] = useState("");
 
-  const card: CSSProperties = {
-    padding: "clamp(20px,3vw,32px)",
-    border: "1px solid rgb(255 122 77 / .55)",
-    borderRadius: 16,
-    background: "rgb(255 122 77 / .06)",
-  };
+  const card: CSSProperties = bare
+    ? {}
+    : {
+        padding: "clamp(20px,3vw,32px)",
+        border: "1px solid rgb(255 122 77 / .55)",
+        borderRadius: 16,
+        background: "rgb(255 122 77 / .06)",
+      };
 
   if (stand) {
     const g = topic.groups[stand.g];
@@ -184,13 +189,15 @@ export function WhereYouStand({
 
   return (
     <section aria-labelledby="stand-title" style={card}>
-      <p style={{ ...eyebrow, fontSize: 13, margin: "0 0 8px", color: "var(--accent-text)" }}>Before you look</p>
-      <h2 id="stand-title" style={{ margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(28px,3.4vw,42px)", lineHeight: 1.1 }}>
+      {!bare && <p style={{ ...eyebrow, fontSize: 13, margin: "0 0 8px", color: "var(--accent-text)" }}>Before you look</p>}
+      <h2 id="stand-title" className={bare ? "sr-only" : undefined} style={{ margin: 0, fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(28px,3.4vw,42px)", lineHeight: 1.1 }}>
         Where do you stand?
       </h2>
-      <p style={{ margin: "10px 0 0", fontSize: 17, color: "var(--fg2)" }}>
-        Pick the side closest to yours, then see how many people stand with you.
-      </p>
+      {!bare && (
+        <p style={{ margin: "10px 0 0", fontSize: 17, color: "var(--fg2)" }}>
+          Pick the side closest to yours, then see how many people stand with you.
+        </p>
+      )}
 
       <ul role="radiogroup" aria-label="Closest answer" style={{ listStyle: "none", margin: "18px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 8 }}>
         {topic.groups.map((g, i) => (

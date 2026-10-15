@@ -79,6 +79,8 @@ export function TopicView({
   const [agreed, setAgreed] = useState<ReadonlySet<number>>(new Set());
   const [reported, setReported] = useState<ReadonlySet<number>>(new Set());
   const [view, setView] = useState<View>("prism");
+  // The 3D views (and "who says what") only open when someone asks for them: the page stays simple.
+  const [threeD, setThreeD] = useState(false);
   const [showTruth, setShowTruth] = useState(false);
   const [sel, setSel] = useState<Selection>({ kind: "none" });
   const [listLimit, setListLimit] = useState(100);
@@ -199,7 +201,7 @@ export function TopicView({
       const d = ((((g - s) % n) + n) % n);
       return s + (d > n / 2 ? d - n : d);
     });
-    if (view !== "prism") setView("prism");
+    if (threeD && view !== "prism") setView("prism");
     openGroup(g);
     document.getElementById("sides-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -212,13 +214,69 @@ export function TopicView({
   const views: [View, string][] = VIEWS;
   const locked = (v: View) => (v === "brain" ? shown.length === 0 : v === "maze" ? shown.length < MAZE_MIN : false);
 
+  // The details card: the sides, one side with its answers, one answer, or one source.
+  const details = (
+    <>
+      <p role="status" style={srOnly}>
+        {sel.kind === "answer" ? `Answer by ${shown[sel.i]?.name} opened` : sel.kind === "group" ? `${topic.groups[sel.g].name} opened` : ""}
+      </p>
+      {sel.kind === "answer" && shown[sel.i] ? (
+        <AnswerPanel
+          topic={topic}
+          answer={shown[sel.i]}
+          onTruth={false}
+          openGroup={openGroup}
+          openSource={(name) => setSel({ kind: "source", name })}
+          back={() => setSel({ kind: "none" })}
+        />
+      ) : sel.kind === "source" ? (
+        <SourcePanel
+          topic={topic}
+          name={sel.name}
+          answers={shown}
+          pickAnswer={(a) => setSel({ kind: "answer", i: shown.indexOf(a) })}
+          openGroup={openGroup}
+          back={() => setSel({ kind: "none" })}
+        />
+      ) : sel.kind === "group" ? (
+        <GroupPanel
+          topic={topic}
+          g={sel.g}
+          stats={shownStats}
+          list={groupAnswers[sel.g]}
+          limit={listLimit}
+          more={() => setListLimit((l) => l + 200)}
+          pickAnswer={(a) => setSel({ kind: "answer", i: shown.indexOf(a) })}
+          openSource={(name) => setSel({ kind: "source", name })}
+          back={() => setSel({ kind: "none" })}
+        />
+      ) : (
+        <OverviewPanel topic={topic} stats={shownStats} openGroup={openGroup} plain={!threeD} />
+      )}
+    </>
+  );
+
   return (
     <AnswerActionsContext.Provider value={actions}>
       <SideSummariesContext.Provider value={summaries}>
-      <WhereYouStand topic={topic} stats={stats} onSeeSide={showSide} myAnswerGroup={myAnswer?.group ?? null} />
+      <HardTruthCard
+        topic={topic}
+        truth={truth}
+        onTruth={setTruth}
+        stats={shownStats}
+        who={who}
+        shareHref={shareHref}
+        canShow={shown.length >= MAZE_MIN}
+        onShow={() => {
+          setThreeD(true);
+          setView("maze");
+          setShowTruth(true);
+          document.getElementById("sides-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+      />
 
       {/* Headline numbers + share */}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px 28px", marginTop: 36 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "16px 28px", marginTop: 24 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 28px", fontSize: 18, color: "var(--fg2)" }}>
           <span>
             <strong style={statNum}>{fmt(stats.total)}</strong> {stats.total === 1 ? "answer" : "answers"}
@@ -269,93 +327,29 @@ export function TopicView({
         </p>
       )}
 
-      <HardTruthCard
-        topic={topic}
-        truth={truth}
-        onTruth={setTruth}
-        stats={shownStats}
-        who={who}
-        shareHref={shareHref}
-        canShow={shown.length >= MAZE_MIN}
-        onShow={() => {
-          setView("maze");
-          setShowTruth(true);
-          document.getElementById("sides-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }}
-      />
 
-      {stats.enough && <WhoSaysWhat topic={topic} answers={answers} role={role} setRole={pickRole} />}
+      {/* "Where do you stand?": one line that opens, instead of a big block at the top. */}
+      <details className="sw-card sw-fold" style={{ marginTop: 20 }}>
+        <summary>
+          <strong>Where do you stand?</strong> <span style={{ color: "var(--fg3)" }}>Pick the side closest to yours and see how many stand with you.</span>
+        </summary>
+        <div style={{ marginTop: 6 }}>
+          <WhereYouStand topic={topic} stats={stats} onSeeSide={showSide} myAnswerGroup={myAnswer?.group ?? null} bare />
+        </div>
+      </details>
 
-      <section aria-labelledby="sides-title" style={{ padding: "64px 0 40px" }}>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 20,
-            marginBottom: 24,
-            scrollMarginTop: 20,
-          }}
-          id="sides-title-row"
-        >
-          <h2
-            id="sides-title"
-            style={{
-              margin: 0,
-              fontFamily: SERIF,
-              fontWeight: 500,
-              fontSize: "clamp(38px,4vw,60px)",
-              lineHeight: 1,
-              color: "var(--fg)",
-              scrollMarginTop: 24,
-            }}
-          >
+      <section aria-labelledby="sides-title" style={{ padding: "48px 0 32px" }}>
+        <div id="sides-title-row" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16, marginBottom: 18, scrollMarginTop: 20 }}>
+          <h2 id="sides-title" style={{ margin: 0, fontFamily: SERIF, fontWeight: 500, fontSize: "clamp(32px,3.4vw,46px)", lineHeight: 1, color: "var(--fg)", scrollMarginTop: 24 }}>
             Every side
           </h2>
-          <div
-            role="tablist"
-            aria-label="Choose a view"
-            className="sw-card"
-            style={{ display: "flex", flexWrap: "wrap", padding: 5, borderRadius: 999, gap: 2 }}
-          >
-            {views.map(([v, label]) => (
-              <button
-                key={v}
-                type="button"
-                role="tab"
-                aria-selected={view === v}
-                onClick={() => setView(v)}
-                style={tabBtn(view === v)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <button type="button" aria-expanded={threeD} onClick={() => setThreeD((v) => !v)} className="sw-card" style={{ ...shareBtn, font: "inherit", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+            {threeD ? "Hide the 3D views" : "See it in 3D"}
+          </button>
         </div>
 
-        {locked(view) ? (
-          <Locked view={view} count={shown.length} shareHref={shareHref} answered={!!myAnswer} />
-        ) : view === "maze" ? (
-          <Explorer topic={topic} answers={shown} stats={shownStats} showTruth={showTruth} setShowTruth={setShowTruth} />
-        ) : (
-          <div className="sw-explore-grid">
-            <div style={{ minWidth: 0 }}>
-              {view === "prism" ? (
-                <HexPrism topic={topic} stats={shownStats} covers={covers} openGroup={openGroup} step={prismStep} setStep={setPrismStep} mine={mine} />
-              ) : (
-                <BrainForm
-                  topic={topic}
-                  answers={shown}
-                  stats={shownStats}
-                  covers={covers}
-                  mine={mine}
-                  openGroup={openGroup}
-                  pickAnswer={(i) => setSel({ kind: "answer", i })}
-                />
-              )}
-            </div>
-            <aside
+        {!threeD ? (
+          <aside
               aria-label="Details"
               style={{
                 minWidth: 0,
@@ -364,59 +358,67 @@ export function TopicView({
                 background: "var(--sunk)",
                 padding: "24px clamp(18px,2.4vw,28px)",
                 alignSelf: "start",
+                maxWidth: 860,
               }}
             >
-              <p role="status" style={srOnly}>
-                {sel.kind === "answer" ? `Answer by ${shown[sel.i]?.name} opened` : sel.kind === "group" ? `${topic.groups[sel.g].name} opened` : ""}
-              </p>
-              {sel.kind === "answer" && shown[sel.i] ? (
-                <AnswerPanel
-                  topic={topic}
-                  answer={shown[sel.i]}
-                  onTruth={false}
-                  openGroup={openGroup}
-                  openSource={(name) => setSel({ kind: "source", name })}
-                  back={() => setSel({ kind: "none" })}
-                />
-              ) : sel.kind === "source" ? (
-                <SourcePanel
-                  topic={topic}
-                  name={sel.name}
-                  answers={shown}
-                  pickAnswer={(a) => setSel({ kind: "answer", i: shown.indexOf(a) })}
-                  openGroup={openGroup}
-                  back={() => setSel({ kind: "none" })}
-                />
-              ) : sel.kind === "group" ? (
-                <GroupPanel
-                  topic={topic}
-                  g={sel.g}
-                  stats={shownStats}
-                  list={groupAnswers[sel.g]}
-                  limit={listLimit}
-                  more={() => setListLimit((l) => l + 200)}
-                  pickAnswer={(a) => setSel({ kind: "answer", i: shown.indexOf(a) })}
-                  openSource={(name) => setSel({ kind: "source", name })}
-                  back={() => setSel({ kind: "none" })}
-                />
-              ) : (
-                <OverviewPanel topic={topic} stats={shownStats} openGroup={openGroup} />
-              )}
+              {details}
             </aside>
-          </div>
+        ) : (
+          <>
+            {stats.enough && <WhoSaysWhat topic={topic} answers={answers} role={role} setRole={pickRole} />}
+            <div role="tablist" aria-label="Choose a view" className="sw-card" style={{ display: "flex", flexWrap: "wrap", width: "fit-content", padding: 5, borderRadius: 999, gap: 2, margin: "18px 0 18px" }}>
+              {views.map(([v, label]) => (
+                <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} style={tabBtn(view === v)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {locked(view) ? (
+              <Locked view={view} count={shown.length} shareHref={shareHref} answered={!!myAnswer} />
+            ) : view === "maze" ? (
+              <Explorer topic={topic} answers={shown} stats={shownStats} showTruth={showTruth} setShowTruth={setShowTruth} />
+            ) : (
+              <div className="sw-explore-grid">
+                <div style={{ minWidth: 0 }}>
+                  {view === "prism" ? (
+                    <HexPrism topic={topic} stats={shownStats} covers={covers} openGroup={openGroup} step={prismStep} setStep={setPrismStep} mine={mine} />
+                  ) : (
+                    <BrainForm
+                      topic={topic}
+                      answers={shown}
+                      stats={shownStats}
+                      covers={covers}
+                      mine={mine}
+                      openGroup={openGroup}
+                      pickAnswer={(i) => setSel({ kind: "answer", i })}
+                    />
+                  )}
+                </div>
+                <aside
+                  aria-label="Details"
+                  style={{
+                    minWidth: 0,
+                    border: "1px solid rgb(var(--fg-rgb) / .18)",
+                    borderRadius: 16,
+                    background: "var(--sunk)",
+                    padding: "24px clamp(18px,2.4vw,28px)",
+                    alignSelf: "start",
+                  }}
+                >
+                  {details}
+                </aside>
+              </div>
+            )}
+
+          </>
         )}
 
-        <div
-          style={{
-            marginTop: 28,
-            padding: "22px clamp(18px,2.4vw,28px)",
-            border: "1px solid rgb(var(--fg-rgb) / .18)",
-            borderRadius: 14,
-          }}
-        >
-          <p style={{ ...eyebrow, fontSize: 13, margin: "0 0 14px" }}>What the labels mean</p>
-          <ClaimLegend />
-        </div>
+        <details className="sw-fold" style={{ marginTop: 18 }}>
+          <summary style={{ fontSize: 15 }}>What the labels mean</summary>
+          <div style={{ marginTop: 12 }}>
+            <ClaimLegend />
+          </div>
+        </details>
       </section>
 
       <AnswersList topic={topic} answers={shown} shareHref={shareHref} answered={!!myAnswer} />

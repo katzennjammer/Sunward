@@ -1167,3 +1167,27 @@ html:has(.toi-home) {
     max-height: 48vh;
   }
 }
+
+/* Folded extras on topic pages ("Where do you stand?", "What the labels mean"): one line until opened. */
+.sw-fold {
+  border-radius: 12px;
+}
+.sw-fold.sw-card {
+  padding: 14px 18px;
+}
+.sw-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.sw-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.sw-fold > summary::after {
+  content: " ▾";
+  color: var(--fg3);
+}
+.sw-fold[open] > summary::after {
+  content: " ▴";
+}
