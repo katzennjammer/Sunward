@@ -11,7 +11,7 @@ About 15 minutes.
    Sunward doesn't need it).
 
 ## 2. Create the tables
-In the project, open **SQL Editor → New query** and run these twelve files,
+In the project, open **SQL Editor → New query** and run these thirteen files,
 in this order (paste the whole file, click **Run**, wait for "Success"):
 
 1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
@@ -42,7 +42,12 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
 11. `supabase/migrations/20261022000000_photos.sql`: profile photos (a public
    "avatars" storage folder; each person can only add or remove their own).
    Editor-safe copy: `supabase/editor/photos.sql`.
-12. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
+12. `supabase/migrations/20261023000000_live_chat.sql`: live chat (new
+   messages, "Seen" and "typing…" arrive instantly through Supabase Realtime,
+   on private channels only the two people in a chat can use). Editor-safe
+   copy: `supabase/editor/live_chat.sql`. Without it, chats still work and
+   check for new messages every few seconds.
+13. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
    topics that are new in the file and leaves the ones you have alone.
 
 Make sure nothing is highlighted in the editor when you click **Run** (with

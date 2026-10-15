@@ -5,10 +5,16 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, ty
 import { usePrefs } from "@/components/PrefsProvider";
 import { Avatar } from "@/components/explore/panels";
 import { REQUEST_LIMIT, dayTime, type Conv, type Message } from "@/lib/chat";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase/client";
 import { useChat, type ChatPerson } from "./ChatProvider";
 
 const POLL_MS = 4000;
+/** With live updates on, an open chat is only checked now and then, in case one was missed. */
+const LIVE_POLL_MS = 30_000;
+/** "Typing…" shows this long after the last keystroke news, and is sent at most this often. */
+const TYPING_SHOW_MS = 4000;
+const TYPING_SEND_MS = 2000;
 /** Messages further apart than this get a time between them. */
 const GAP_MS = 60 * 60 * 1000;
 
@@ -94,7 +100,7 @@ export function Thread({ id, person, conv, active, big }: { id: number; person: 
       if (document.visibilityState !== "visible") return;
       void load();
     };
-    const t = setInterval(tick, POLL_MS);
+    const t = setInterval(tick, chat.live ? LIVE_POLL_MS : POLL_MS);
     // The chat's state (accepted, seen) changes less often.
     const t2 = setInterval(() => document.visibilityState === "visible" && void chat.refresh(), 15_000);
     return () => {
@@ -102,7 +108,49 @@ export function Thread({ id, person, conv, active, big }: { id: number; person: 
       clearInterval(t2);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chat.refresh is stable per user
-  }, [active, load]);
+  }, [active, load, chat.live]);
+
+  // "Typing…": a private channel just for this chat's two members.
+  const [typingAt, setTypingAt] = useState(0);
+  const typingChannel = useRef<RealtimeChannel | null>(null);
+  const lastTyped = useRef(0);
+
+  // Live: a new or removed message in this chat. Load it now, and they've stopped typing.
+  const pulse = chat.pulse[id] ?? 0;
+  useEffect(() => {
+    if (!pulse) return;
+    const t = setTimeout(() => {
+      setTypingAt(0);
+      void load();
+    }, 0);
+    return () => clearTimeout(t);
+  }, [pulse, load]);
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!active || !chat.live || !supabase || !me) return;
+    const channel = supabase
+      .channel(`chat:${id}`, { config: { private: true, broadcast: { self: false } } })
+      .on("broadcast", { event: "typing" }, ({ payload }) => {
+        if ((payload as { from?: string }).from !== me) setTypingAt(Date.now());
+      })
+      .subscribe();
+    typingChannel.current = channel;
+    return () => {
+      typingChannel.current = null;
+      void supabase.removeChannel(channel);
+    };
+  }, [active, chat.live, id, me]);
+  useEffect(() => {
+    if (!typingAt) return;
+    const t = setTimeout(() => setTypingAt(0), TYPING_SHOW_MS);
+    return () => clearTimeout(t);
+  }, [typingAt]);
+  const sayTyping = () => {
+    const now = Date.now();
+    if (!typingChannel.current || now - lastTyped.current < TYPING_SEND_MS) return;
+    lastTyped.current = now;
+    void typingChannel.current.send({ type: "broadcast", event: "typing", payload: { from: me } });
+  };
 
   // Mark as read when there's something new from them and the chat is on screen.
   useEffect(() => {
@@ -124,7 +172,7 @@ export function Thread({ id, person, conv, active, big }: { id: number; person: 
   useLayoutEffect(() => {
     const el = scroller.current;
     if (el && atBottom.current) el.scrollTop = el.scrollHeight;
-  }, [msgs, active]);
+  }, [msgs, active, typingAt]);
 
   useEffect(() => {
     if (active && !conv?.is_request) input.current?.focus({ preventScroll: true });
@@ -275,6 +323,21 @@ export function Thread({ id, person, conv, active, big }: { id: number; person: 
             </Fragment>
           );
         })}
+        <div aria-live="polite" className="sr-only">
+          {typingAt ? `${person.name} is typing` : ""}
+        </div>
+        {typingAt > 0 && (
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 6, marginTop: 8 }}>
+            <span style={{ width: 28, flex: "none" }}>
+              <Avatar name={person.name} id={person.id} size={28} />
+            </span>
+            <span className="sw-typing" title={`${person.name} is typing`}>
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
+        )}
       </div>
 
       {conv?.is_request && !blocked ? (
@@ -339,6 +402,7 @@ export function Thread({ id, person, conv, active, big }: { id: number; person: 
                 onKeyDown={onKey}
                 onChange={(e) => {
                   setText(e.target.value);
+                  if (e.target.value.trim()) sayTyping();
                   e.target.style.height = "";
                   e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
                 }}

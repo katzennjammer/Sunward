@@ -23,12 +23,13 @@ Get-Content supabase/editor/messages.sql -Raw | Set-Clipboard
 | 4 | `supabase/editor/feed_people.sql` | the top answer and people under each post in the feed |
 | 5 | `supabase/editor/safety.sql` | privacy fixes and the "Delete your account" button |
 | 6 | `supabase/editor/photos.sql` | profile photos |
+| 7 | `supabase/editor/live_chat.sql` | live chat: instant messages, "Seen" and "typing…" |
 
 Already ran some? Skip them. Every file is safe to run again if unsure.
 
 **Check:** in **Table Editor** you should see `conversations`, `messages`
-and `blocks`; in **Database → Functions**, `delete_my_account`; in
-**Storage**, a bucket called `avatars`.
+and `blocks`; in **Storage**, a bucket called `avatars`; and in
+**Database → Functions**, `delete_my_account` and `is_chat_member`.
 
 ## 2. Set the AI keys on Vercel (optional)
 Vercel → the project → **Settings → Environment Variables** (Production).
@@ -52,7 +53,8 @@ click **Redeploy** so it picks up the new variables.
 ## 4. Check the live site (5 minutes)
 1. Signed out: the home page shows the sun, the search box and posts.
 2. Sign in: the header has the chat icon; open someone's profile from a post
-   and press **Message**.
+   and press **Message**. With a second account in another browser, messages
+   and "typing…" should appear straight away.
 3. Your profile: **Edit profile**, change the cover, save. Press the camera
    on your picture, choose a photo, save: it shows in the header too.
 4. A topic page: the hard truth first, then every side; **See it in 3D** works.

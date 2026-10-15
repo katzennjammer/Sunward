@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { getSupabase } from "@/lib/supabase/client";
 import { usePrefs } from "@/components/PrefsProvider";
 import { fetchConversations, startConversation, type Conv } from "@/lib/chat";
 import { ChatDock } from "./ChatDock";
@@ -26,11 +27,17 @@ type Chat = {
   toggleMinimize: (id: number) => void;
   /** Update one chat in the list right away (accept, block, a sent message). */
   patchConv: (id: number, patch: Partial<Conv>) => void;
+  /** Live updates are on: changes arrive the moment they happen, so less checking is needed. */
+  live: boolean;
+  /** Goes up each time a chat gets a new or removed message, so an open chat reloads. */
+  pulse: Record<number, number>;
 };
 
 const ChatContext = createContext<Chat | null>(null);
 
 const POLL_MS = 30_000;
+/** With live updates on, the list is only checked now and then, in case one was missed. */
+const LIVE_POLL_MS = 120_000;
 /** Phones get the full Messages page instead of pop-up windows. */
 const isPhone = () => window.matchMedia("(max-width: 639.98px)").matches;
 /** How many windows fit side by side next to the chat heads. */
@@ -42,6 +49,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [convs, setConvs] = useState<Conv[] | null>(null);
   const [windows, setWindows] = useState<ChatWindow[]>([]);
+  const [live, setLive] = useState(false);
+  const [pulse, setPulse] = useState<Record<number, number>>({});
   const userId = user?.id ?? null;
 
   const refresh = useCallback(async () => {
@@ -59,11 +68,31 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     }
     void refresh();
     const tick = () => document.visibilityState === "visible" && void refresh();
-    const t = setInterval(tick, POLL_MS);
+    const t = setInterval(tick, live ? LIVE_POLL_MS : POLL_MS);
     document.addEventListener("visibilitychange", tick);
     return () => {
       clearInterval(t);
       document.removeEventListener("visibilitychange", tick);
+    };
+  }, [userId, refresh, live]);
+
+  // Live updates: the database sends a note to "user:<your id>" when one of your chats changes.
+  // If that isn't set up (the live chat migration hasn't been run), the checks above carry on.
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!userId || !supabase) return;
+    const channel = supabase
+      .channel(`user:${userId}`, { config: { private: true } })
+      .on("broadcast", { event: "message" }, ({ payload }) => {
+        const id = Number((payload as { conversation_id?: number }).conversation_id);
+        if (id) setPulse((p) => ({ ...p, [id]: (p[id] ?? 0) + 1 }));
+        void refresh();
+      })
+      .on("broadcast", { event: "state" }, () => void refresh())
+      .subscribe((status) => setLive(status === "SUBSCRIBED"));
+    return () => {
+      setLive(false);
+      void supabase.removeChannel(channel);
     };
   }, [userId, refresh]);
 
@@ -119,8 +148,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           return [{ ...w, minimized: false }, ...rest].map((x) => (!x.minimized && ++shown > limit ? { ...x, minimized: true } : x));
         }),
       patchConv: (id, patch) => setConvs((cs) => cs && cs.map((c) => (c.id === id ? { ...c, ...patch } : c))),
+      live,
+      pulse,
     };
-  }, [convs, windows, refresh, openChat, startChatWith]);
+  }, [convs, windows, refresh, openChat, startChatWith, live, pulse]);
 
   return (
     <ChatContext.Provider value={value}>

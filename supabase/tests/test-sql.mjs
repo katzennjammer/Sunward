@@ -233,6 +233,26 @@ await as(db, C, (t) => t.query(`insert into public.follows (followee) values ($1
 const conv2 = (await as(db, A, (t) => t.query(`select public.start_conversation($1) id`, [C]))).rows[0].id;
 await as(db, A, (t) => t.query(`insert into public.messages (conversation_id, body) values ($1, 'hello Cleo')`, [conv2]));
 ok((await as(db, C, (t) => t.query(`select is_request from public.my_conversations() where id = $1`, [conv2]))).rows[0].is_request === false, "someone you follow lands in Chats, not Requests");
+// Live chat: a note to both inboxes; chat channels only for members, and not once blocked
+const notes = async () => (await db.query(`select topic, event from realtime.messages where payload->>'conversation_id' = $1 order by id`, [String(conv2)])).rows;
+ok((await notes()).filter((n) => n.event === "message").map((n) => n.topic).sort().join() === [`user:${A}`, `user:${C}`].sort().join(), "a new message pings both people's inboxes");
+await as(db, C, (t) => t.query(`select public.mark_conversation_read($1)`, [conv2]));
+ok((await notes()).some((n) => n.event === "state"), "reading a chat pings too (for Seen)");
+const onTopic = (uid, topic, sql, params = []) =>
+  as(db, uid, async (t) => {
+    await t.query(`select set_config('realtime.topic', $1, true)`, [topic]);
+    return t.query(sql, params);
+  });
+const countOn = async (uid, topic) => (await onTopic(uid, topic, `select count(*)::int n from realtime.messages`)).rows[0].n;
+const typingOn = (uid, topic) => onTopic(uid, topic, `insert into realtime.messages (topic, event, payload) values ($1, 'typing', '{}')`, [topic]);
+ok((await countOn(C, `user:${C}`)) > 0, "you can listen to your own inbox");
+ok((await countOn(B, `user:${C}`)) === 0, "nobody else can listen to your inbox");
+await typingOn(A, `chat:${conv2}`);
+ok((await countOn(C, `chat:${conv2}`)) > 0, "chat members can listen");
+ok((await countOn(B, `chat:${conv2}`)) === 0, "outsiders can't listen to a chat");
+await throws(typingOn(B, `chat:${conv2}`), "outsiders can't send to a chat");
+await throws(typingOn(A, `chat:${conv}`), "a blocked chat's channel is closed");
+await throws(as(db, A, (t) => t.query(`select public.chat_notify($1, 'message')`, [conv2])), "people can't send inbox notes themselves");
 await throws(as(db, A, (t) => t.query(`select public.start_conversation($1)`, [A])), "can't message yourself");
 await throws(as(db, null, (t) => t.query(`select * from public.my_conversations()`)), "signed-out can't list chats");
 

@@ -1355,3 +1355,42 @@ html:has(.toi-home) {
 .sw-fold[open] > summary::after {
   content: " ▴";
 }
+
+/* "Typing…" in a chat: three dots that rise in turn. */
+.sw-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgb(var(--fg-rgb) / 0.09);
+}
+.sw-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg3);
+  animation: sw-typing 1.2s infinite ease-in-out;
+}
+.sw-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.sw-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes sw-typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-typing i {
+    animation: none;
+  }
+}

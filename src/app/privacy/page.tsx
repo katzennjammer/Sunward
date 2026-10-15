@@ -46,7 +46,8 @@ export default function PrivacyPage() {
         <Part title="Messages">
           Messages are private to the two people in the chat. Someone you don&apos;t follow lands in your message requests first: you can
           accept, delete or block them, and they can send at most 3 messages until you accept. Deleting a chat hides it for you; the other
-          person keeps their copy. Our editors can&apos;t read messages, except a message that someone in the chat reports.
+          person keeps their copy. While a chat is open, the other person can see when you are typing (not what) and when you have read
+          their messages. Our editors can&apos;t read messages, except a message that someone in the chat reports.
         </Part>
         <Part title="What our editors can see">
           Questions people ask (to turn them into topics), and reported answers, replies and messages with the reason given, so they can
