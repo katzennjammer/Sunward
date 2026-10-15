@@ -8,7 +8,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
 import seed from "@/data/topics/seed.json";
-import { emptyStat, toListItem, type FeedAnswer, type FeedPerson, type TopicListItem, type TopicStat } from "@/data/topics/list";
+import { emptyStat, toListItem, type FeedAnswer, type TopicListItem, type TopicStat } from "@/data/topics/list";
 import { closestGroup } from "@/data/topics/stats";
 import { topicFromRow, truthFromCounts, type Answer, type TopicContent, type TopicData, type TopicTruth, type TruthStatus } from "@/data/topics/types";
 import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/config";
@@ -290,16 +290,16 @@ export async function getContribution(id: string): Promise<Contribution> {
 type FeedRow = { topic_slug: string; answer_id: number; user_id: string; name: string; role: string | null; country: string | null; viewpoint: string; agrees: number; rank: number };
 
 /** Per topic: its top answer and up to three more people who answered (empty before the feed-people migration). */
-export async function getFeedPeople(): Promise<Record<string, { top: FeedAnswer; voices: FeedPerson[] }>> {
+export async function getFeedPeople(): Promise<Record<string, { top: FeedAnswer; voices: FeedAnswer[] }>> {
   const client = await live();
   if (!client) return {};
   const { data, error } = await client.rpc("feed_people");
   if (error || !data) return {};
-  const out: Record<string, { top: FeedAnswer; voices: FeedPerson[] }> = {};
+  const out: Record<string, { top: FeedAnswer; voices: FeedAnswer[] }> = {};
   for (const r of data as FeedRow[]) {
-    const person: FeedPerson = { id: r.user_id, name: r.name, role: r.role, country: r.country };
-    if (r.rank === 1) out[r.topic_slug] = { top: { ...person, answerId: r.answer_id, viewpoint: r.viewpoint, agrees: r.agrees }, voices: [person] };
-    else out[r.topic_slug]?.voices.push(person);
+    const answer: FeedAnswer = { id: r.user_id, name: r.name, role: r.role, country: r.country, answerId: r.answer_id, viewpoint: r.viewpoint, agrees: r.agrees };
+    if (r.rank === 1) out[r.topic_slug] = { top: answer, voices: [answer] };
+    else out[r.topic_slug]?.voices.push(answer);
   }
   return out;
 }

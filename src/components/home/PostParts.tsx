@@ -208,3 +208,21 @@ export function TopAnswer({ t }: { t: TopicListItem }) {
   );
 }
 
+/** On the big top story: two more answers after the top one, one line each. */
+export function MoreAnswers({ t }: { t: TopicListItem }) {
+  const more = (t.voices ?? []).filter((v) => v.id !== t.top?.id).slice(0, 2);
+  if (!more.length) return null;
+  return (
+    <ul className="sw-rpost-more">
+      {more.map((a) => (
+        <li key={a.answerId}>
+          <PersonLink person={a} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 14, color: "var(--fg)" }}>
+            <Avatar name={a.name} size={22} />
+            {a.name}
+          </PersonLink>
+          <span className="sw-clamp-1" style={{ fontSize: 15, color: "var(--fg2)" }}>{`“${a.viewpoint}”`}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

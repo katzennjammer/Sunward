@@ -10,7 +10,9 @@ import { TruthBadge } from "@/components/explore/claims";
 import { heldFor, sortTopics, timeAgo, type FeedSort, type TopicListItem } from "@/data/topics/list";
 import { useFollows } from "@/lib/follows";
 import { HEADER_SERIF } from "@/lib/styles";
-import { FeedVote, PostShare, TopAnswer } from "./PostParts";
+import { PersonLink } from "@/components/PersonLink";
+import { Avatar } from "@/components/explore/panels";
+import { FeedVote, MoreAnswers, PostShare, TopAnswer } from "./PostParts";
 import { PaintingDot } from "./PaintingDot";
 
 export type FeedTab = FeedSort | "following" | "foryou";
@@ -55,7 +57,7 @@ export function TopicFeed({
   initialTab,
   initialCat,
   heading,
-  aside,
+  middle,
 }: {
   topics: TopicListItem[];
   forYou?: ReactNode;
@@ -63,8 +65,8 @@ export function TopicFeed({
   initialCat?: string | null;
   /** Above the tabs, in the middle column. */
   heading?: ReactNode;
-  /** The right-hand column on wide screens. */
-  aside?: ReactNode;
+  /** Between the top stories and the grid (e.g. people to follow). */
+  middle?: ReactNode;
 }) {
   const { user, openSignin } = usePrefs();
   const follows = useFollows();
@@ -109,40 +111,17 @@ export function TopicFeed({
     tabRefs.current[next]?.focus();
   };
 
-  // From the left-hand list: filter in place (For you has no categories, so switch to All topics).
+  // Category chips filter in place (For you has no categories, so switch to All topics).
   const pickCat = (c: string | null) => {
     const v = view === "foryou" ? "all" : view;
     setView(v);
     setCat(c);
     setLimit(PAGE);
     remember(v, sort, c);
-    document.getElementById("feed")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
-    <div className="sw-feed-layout">
-      {categories.length > 1 && (
-        <nav className="sw-feed-left" aria-label="Categories">
-          <p className="sw-rail-h">Categories</p>
-          <ul>
-            {[null, ...categories].map((c) => {
-              const on = view !== "foryou" && cat === c;
-              return (
-                <li key={c ?? "all"}>
-                  <button type="button" aria-current={on ? "true" : undefined} className={on ? "is-on" : undefined} onClick={() => pickCat(c)}>
-                    <span>{c ?? "All categories"}</span>
-                    <span className="sw-rail-n">{c ? counts[c] : topics.length}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <Link href="/topics" className="sw-rail-more">
-            Browse every topic →
-          </Link>
-        </nav>
-      )}
-      <div className="sw-feed-main">
+    <div>
       {heading}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "8px 16px", borderBottom: "1px solid rgb(var(--fg-rgb) / .14)" }}>
         <div role="tablist" aria-label="Feed" onKeyDown={onKey} style={{ display: "flex", gap: 22 }}>
@@ -182,53 +161,42 @@ export function TopicFeed({
           })}
         </div>
         {view !== "foryou" && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingBottom: 8 }}>
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--fg3)" }}>
-              Sort
-              <select
-                value={sort}
-                onChange={(e) => {
-                  const so = e.target.value as FeedSort;
-                  setSort(so);
-                  setLimit(PAGE);
-                  remember(view, so, cat);
-                }}
-                style={menu}
-              >
-                {SORTS.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {categories.length > 1 && (
-              <label className="sw-feed-catpick" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--fg3)" }}>
-                <span className="sr-only">Category</span>
-                <select
-                  value={cat ?? ""}
-                  onChange={(e) => {
-                    const c = e.target.value || null;
-                    setCat(c);
-                    setLimit(PAGE);
-                    remember(view, sort, c);
-                  }}
-                  style={menu}
-                >
-                  <option value="">All categories</option>
-                  {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-          </div>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, paddingBottom: 8, fontSize: 13, color: "var(--fg3)" }}>
+            Sort
+            <select
+              value={sort}
+              onChange={(e) => {
+                const so = e.target.value as FeedSort;
+                setSort(so);
+                setLimit(PAGE);
+                remember(view, so, cat);
+              }}
+              style={menu}
+            >
+              {SORTS.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.label}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
       </div>
+      {categories.length > 1 && (
+        <div className="sw-chips sw-cat-chips" role="group" aria-label="Categories">
+          {[null, ...categories].map((c) => {
+            const on = view !== "foryou" && cat === c;
+            return (
+              <button key={c ?? "all"} type="button" aria-pressed={on} className={on ? "is-on" : undefined} onClick={() => pickCat(c)}>
+                {c ?? "All"}
+                <span className="sw-chip-n">{c ? counts[c] : topics.length}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      <div id="feed-panel" role="tabpanel" aria-labelledby={`feed-tab-${view}`} style={{ marginTop: 14 }}>
+      <div id="feed-panel" role="tabpanel" aria-labelledby={`feed-tab-${view}`} style={{ marginTop: 16 }}>
         {view === "foryou" ? (
           forYou
         ) : view === "following" && !user ? (
@@ -243,13 +211,7 @@ export function TopicFeed({
         ) : list.length === 0 ? (
           <Empty>No topics here yet.</Empty>
         ) : (
-          <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }}>
-            {list.slice(0, limit).map((t) => (
-              <li key={t.slug}>
-                <TopicPost t={t} />
-              </li>
-            ))}
-          </ol>
+          <Magazine list={list.slice(0, limit)} middle={middle} />
         )}
         {view !== "foryou" && list.length > limit && (
           <button
@@ -262,9 +224,99 @@ export function TopicFeed({
           </button>
         )}
       </div>
-      </div>
-      {aside && <aside className="sw-feed-right">{aside}</aside>}
     </div>
+  );
+}
+
+/**
+ * Topics laid out like a news front page: the first one large (a full post,
+ * with its top answer), the next two beside it, then every other topic as a
+ * card, three across on wide screens. `middle` (e.g. people to follow) goes
+ * between the top and the grid. Phones get one column.
+ */
+function Magazine({ list, middle }: { list: TopicListItem[]; middle?: ReactNode }) {
+  const top = list.length >= 3;
+  const [lead, ...rest] = list;
+  const side = top ? rest.slice(0, 2) : [];
+  const grid = top ? rest.slice(2) : list;
+  return (
+    <>
+      {top && (
+        <div className="sw-mag-top">
+          <TopicPost t={lead} lead />
+          <div className="sw-mag-side">
+            {side.map((t) => (
+              <TopicCard key={t.slug} t={t} compact />
+            ))}
+          </div>
+        </div>
+      )}
+      {middle}
+      {grid.length > 0 && (
+        <ol className="sw-mag-grid">
+          {grid.map((t) => (
+            <li key={t.slug}>
+              <TopicCard t={t} />
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
+/** A topic as a card in the grid: the question, the hard truth, the top answer and a short action row. */
+function TopicCard({ t, compact = false }: { t: TopicListItem; compact?: boolean }) {
+  const href = topicHref(t.slug);
+  const act = activity(t);
+  const a = t.top;
+  return (
+    <article className={`sw-card sw-mcard sw-stretch-card${compact ? " is-compact" : ""}`} aria-labelledby={`card-${t.slug}`}>
+      <p className="sw-mcard-meta">
+        <Link href={categoryHref(t.category)} style={{ fontWeight: 700, color: "var(--fg)" }}>
+          {t.category}
+        </Link>
+        <span aria-hidden="true">•</span>
+        <span suppressHydrationWarning style={act.fresh ? { color: "var(--accent-text)", fontWeight: 600 } : undefined}>
+          {act.text}
+        </span>
+      </p>
+      <h3 id={`card-${t.slug}`} className="sw-mcard-title">
+        <Link href={href} className="sw-post-title sw-stretch" style={{ color: "var(--fg)" }}>
+          {t.title}
+        </Link>
+      </h3>
+      <p className="sw-mcard-truth">
+        <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginBottom: 3 }}>
+          <TruthBadge status={t.status} style={{ fontSize: 10, padding: "2px 7px" }} />
+          <span style={{ fontSize: 12, color: "var(--fg3)" }} title={TRUTH_STATUS[t.status].explain}>
+            {t.status === "draft" ? `${fmt(t.people)}/${MIN_ANSWERS} people to measure` : `${t.agreePct}% back it`}
+          </span>
+        </span>
+        <span className={compact ? "sw-clamp-2" : "sw-clamp-3"}>{t.hardTruth}</span>
+      </p>
+      {!compact && a && (
+        <p className="sw-mcard-answer">
+          <PersonLink person={a} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 700, color: "var(--fg)" }}>
+            <Avatar name={a.name} size={22} />
+            {a.name}
+          </PersonLink>
+          <span className="sw-clamp-2" style={{ marginTop: 4, color: "var(--fg2)" }}>{`“${a.viewpoint}”`}</span>
+        </p>
+      )}
+      <div className="sw-mcard-actions">
+        <FeedVote t={t} row />
+        <Link href={`${href}#answers-title`} className="sw-post-action" style={actionPill} aria-label={`${fmt(t.answers)} answers on “${t.title}”`}>
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+          </svg>
+          {fmt(t.answers)}
+        </Link>
+        <Link href={`/share?t=${t.slug}`} className="hv-accent-bg" style={{ ...actionPill, marginLeft: "auto", color: "var(--on-accent)", background: "var(--accent)", padding: "6px 14px" }}>
+          Answer
+        </Link>
+      </div>
+    </article>
   );
 }
 
@@ -315,11 +367,11 @@ const actionPill: CSSProperties = {
  * hard truth, the category and when, the question, the hard truth as a quote,
  * the sides as a poll, then an action bar. Clicking anywhere opens the topic.
  */
-function TopicPost({ t }: { t: TopicListItem }) {
+function TopicPost({ t, lead = false }: { t: TopicListItem; lead?: boolean }) {
   const href = topicHref(t.slug);
   const act = activity(t);
   return (
-    <article className="sw-card sw-post sw-rpost sw-stretch-card" aria-labelledby={`post-${t.slug}`}>
+    <article className={`sw-card sw-post sw-rpost sw-stretch-card${lead ? " is-lead" : ""}`} aria-labelledby={`post-${t.slug}`}>
       <div className="sw-rpost-vote">
         <FeedVote t={t} />
       </div>
@@ -335,7 +387,7 @@ function TopicPost({ t }: { t: TopicListItem }) {
           </span>
           {t.followers > 0 && <span className="sw-hide-phone">{`• ${fmt(t.followers)} following`}</span>}
         </p>
-        <h3 id={`post-${t.slug}`} style={{ margin: "6px 0 0", fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(24px,2vw,28px)", lineHeight: 1.08, letterSpacing: "-.01em" }}>
+        <h3 id={`post-${t.slug}`} style={{ margin: "6px 0 0", fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: lead ? "clamp(28px,2.6vw,40px)" : "clamp(24px,2vw,28px)", lineHeight: 1.08, letterSpacing: "-.01em" }}>
           <Link href={href} className="sw-post-title sw-stretch" style={{ color: "var(--fg)" }}>
             {t.title}
           </Link>
@@ -355,6 +407,7 @@ function TopicPost({ t }: { t: TopicListItem }) {
         </blockquote>
 
         <TopAnswer t={t} />
+        {lead && <MoreAnswers t={t} />}
 
         <div className="sw-rpost-actions">
           <span className="sw-rpost-vote-row">

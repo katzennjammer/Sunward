@@ -77,7 +77,7 @@ export type TopicListItem = {
   pos: string | null;
   /** The most agreed-with answer and a few more people who answered (feed only). */
   top?: FeedAnswer | null;
-  voices?: FeedPerson[];
+  voices?: FeedAnswer[];
 };
 
 const latest = (...dates: (string | null)[]) =>

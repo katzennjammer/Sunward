@@ -117,7 +117,7 @@ export function ForYouFeed({ topics }: { topics: TopicListItem[] }) {
 
   return (
     <>
-      <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10 }}>
+      <ol className="sw-foryou-list">
         {items.map((it, i) => {
           const t = bySlug.get(it.topic_slug);
           const href = it.answer_id ? answerHref(it.topic_slug, it.answer_id) : `${topicHref(it.topic_slug)}#hard-truth`;
@@ -125,7 +125,7 @@ export function ForYouFeed({ topics }: { topics: TopicListItem[] }) {
             it.kind === "hard_truth" ? "New hard truth on" : it.kind === "answer" ? `${it.actor_name} answered` : `${it.actor_name} replied on`;
           return (
             <li key={`${it.kind}-${it.answer_id ?? ""}-${it.created_at}-${i}`}>
-              <Link href={href} className="sw-card sw-ext" style={{ display: "flex", gap: 14, borderRadius: 12, padding: "16px 18px", color: "var(--fg)" }}>
+              <Link href={href} className="sw-card sw-ext" style={{ display: "flex", gap: 14, height: "100%", borderRadius: 12, padding: "16px 18px", color: "var(--fg)" }}>
                 {it.kind === "hard_truth" ? (
                   t ? (
                     <PaintingDot t={t} size={36} />

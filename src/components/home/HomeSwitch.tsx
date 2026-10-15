@@ -7,7 +7,7 @@ import { topicStatLine, type TopicListItem } from "@/data/topics/list";
 import { HEADER_SERIF, container, eyebrow, sectionH2, tilde } from "@/lib/styles";
 import { CountryNudge, ForYouFeed, Greeting } from "./ForYou";
 import { HeroSearch } from "./HeroSearch";
-import { HomeRail } from "./HomeRail";
+import { PeopleToFollow } from "./PeopleToFollow";
 import { TopicFeed, type FeedTab } from "./TopicFeed";
 
 type Props = {
@@ -25,10 +25,13 @@ type Props = {
 /**
  * Home, kept as simple as a search page. Visitors get the landing hero, then
  * what people are answering. Signed in: a small sun, a greeting and the big
- * question box, then the topics (For you, All topics, Following). On wide
- * screens, categories sit on the left and a short column on the right.
+ * question box, then the topics (For you, All topics, Following), laid out
+ * like a news front page.
  * Messages, notifications and your profile live in the header.
  */
+// The home page uses more of wide screens than other pages.
+const wide = { ...container, maxWidth: 1600 };
+
 export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, initialCat }: Props) {
   const { user, ready } = usePrefs();
   const signedIn = ready ? !!user : signedInHint;
@@ -38,7 +41,7 @@ export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, ini
     <>
       {signedIn ? (
         <>
-          <div style={container}>
+          <div style={wide}>
             <SiteHeader shareHref="/share" search={false} />
           </div>
           <section className="sw-home-top" style={container} aria-labelledby="hello-title">
@@ -53,7 +56,7 @@ export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, ini
       ) : (
         hero
       )}
-      <div style={{ ...container, maxWidth: 1440 }}>
+      <div style={wide}>
         <section id="feed" aria-labelledby={signedIn ? "feed-tabs-title" : "feed-title"} className="sw-home-feed">
           <TopicFeed
             key={`${signedIn ? "me" : "all"}-${initialTab ?? ""}-${initialCat ?? ""}`}
@@ -61,7 +64,7 @@ export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, ini
             forYou={signedIn ? <ForYouFeed topics={topics} /> : undefined}
             initialTab={initialTab}
             initialCat={initialCat}
-            aside={<HomeRail topics={topics} signedIn={signedIn} />}
+            middle={signedIn ? <PeopleToFollow topics={topics} /> : undefined}
             heading={
               signedIn ? (
                 <>
@@ -82,7 +85,7 @@ export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, ini
           />
         </section>
       </div>
-      <div style={container}>
+      <div style={wide}>
         {footer}
       </div>
     </>

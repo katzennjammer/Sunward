@@ -495,158 +495,176 @@ html:has(.toi-home) {
   object-fit: cover;
   transform: scale(1.14);
 }
-/* The topics: one column at a reading width; on wide screens, categories on the left and a short column on the right. */
+/* The topics, laid out like a news front page (see Magazine in TopicFeed.tsx). */
 .sw-home-feed {
   padding: 32px 0 72px;
   scroll-margin-top: 20px;
 }
-.sw-feed-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 780px);
-  justify-content: center;
-  gap: 36px;
+.sw-cat-chips {
+  margin-top: 14px;
 }
-.sw-feed-left,
-.sw-feed-right {
-  display: none;
+.sw-cat-chips button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg2);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.sw-cat-chips button:hover {
+  color: var(--fg);
+  border-color: var(--fg3);
+}
+.sw-cat-chips button.is-on {
+  color: var(--bg);
+  background: var(--fg);
+  border-color: var(--fg);
+}
+.sw-chip-n {
+  font-weight: 400;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.sw-mag-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.sw-mag-side {
+  display: grid;
+  gap: 14px;
 }
 @media (min-width: 1000px) {
-  .sw-feed-layout {
-    grid-template-columns: minmax(0, 1fr) 300px;
+  .sw-mag-top {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
-  .sw-feed-right {
-    display: block;
-  }
-}
-@media (min-width: 1240px) {
-  .sw-feed-layout {
-    grid-template-columns: 200px minmax(0, 1fr) 300px;
-  }
-  .sw-feed-left {
-    display: block;
-  }
-  /* The left list does the same job as the category menu. */
-  .sw-feed-catpick {
-    display: none !important;
+  .sw-mag-side {
+    grid-template-rows: 1fr 1fr;
   }
 }
-.sw-feed-left,
-.sw-rail {
-  position: sticky;
-  top: 16px;
-  align-self: start;
+.sw-rpost.is-lead {
+  padding: 22px 26px 16px 14px !important;
 }
-.sw-feed-right {
-  align-self: stretch;
+.sw-rpost-more {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 12px;
+  display: grid;
+  gap: 8px;
 }
-.sw-rail-h {
-  margin: 6px 0 8px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.sw-rpost-more li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sw-clamp-1 {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sw-mag-grid {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 14px;
+}
+.sw-mag-grid > li {
+  display: flex;
+}
+.sw-mcard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 16px 18px 12px;
+  border-radius: 16px;
+}
+.sw-mcard:hover {
+  border-color: var(--line-strong);
+}
+.sw-mcard-meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
   color: var(--fg3);
 }
-.sw-feed-left ul {
+.sw-mcard-title {
+  margin: 6px 0 0;
+  font-family: var(--font-header-serif, var(--font-serif)), serif;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.sw-mcard.is-compact .sw-mcard-title {
+  font-size: 22px;
+}
+.sw-mcard-truth {
+  margin: 10px 0 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--accent);
+  display: grid;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--fg);
+}
+.sw-mcard-answer {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--sunk);
+  display: grid;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.sw-mcard-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+/* For you: what's new, several across on wide screens. */
+.sw-foryou-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  gap: 12px;
 }
-.sw-feed-left button {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  gap: 10px;
-  font: inherit;
-  font-size: 15px;
-  color: var(--fg2);
-  text-align: left;
-  background: transparent;
-  border: 0;
-  border-radius: 10px;
-  padding: 8px 10px;
-  cursor: pointer;
+/* People to follow, between the top stories and the grid. */
+.sw-mag-people {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
 }
-.sw-feed-left button:hover {
-  background: rgb(var(--fg-rgb) / 0.06);
-  color: var(--fg);
-}
-.sw-feed-left button.is-on {
-  background: rgb(var(--fg-rgb) / 0.08);
-  color: var(--fg);
-  font-weight: 700;
-}
-.sw-rail-n {
-  color: var(--fg3);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-.sw-rail-more {
-  display: inline-block;
-  margin: 12px 0 0 10px;
-  font-size: 14px;
-  font-weight: 600;
-}
-.sw-rail {
-  display: grid;
-  gap: 14px;
-}
-.sw-rail-box {
-  border-radius: 14px;
-  padding: 16px 18px;
-}
-.sw-rail-title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--fg);
-}
-.sw-rail-cta {
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--on-accent);
-  background: var(--accent);
-  border: 0;
-  border-radius: 999px;
-  padding: 9px 18px;
-  cursor: pointer;
-}
-.sw-rail-list {
+.sw-mag-people ul {
   list-style: none;
   margin: 10px 0 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
 }
-.sw-rail-list li {
+.sw-mag-people li {
   display: flex;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-  line-height: 1.35;
-}
-.sw-rail-list li:first-child {
-  border-top: 0;
-}
-.sw-rail-list a {
-  color: var(--fg);
-  font-weight: 600;
-}
-.sw-rail-num {
-  flex: none;
-  width: 16px;
-  font-weight: 700;
-  color: var(--accent-text);
-}
-.sw-rail-sub {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--fg3);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 .sw-post {
   display: block;
