@@ -6,11 +6,11 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { TopicBrowser } from "@/components/TopicBrowser";
 import { categorySlug } from "@/data/content";
-import { getTopicList } from "@/lib/data";
+import { getTopicListWithPeople } from "@/lib/data";
 import { sectionH2, tilde } from "@/lib/styles";
 
 async function find(slug: string) {
-  const topics = await getTopicList();
+  const topics = await getTopicListWithPeople();
   const name = [...new Set(topics.map((t) => t.category))].find((c) => categorySlug(c) === slug);
   return name ? { name, topics: topics.filter((t) => t.category === name) } : null;
 }
@@ -27,7 +27,7 @@ export default async function CategoryPage({ params }: PageProps<"/topics/[categ
   const answers = c.topics.reduce((n, t) => n + t.answers, 0);
   const truths = c.topics.filter((t) => t.status === "hard_truth").length;
   return (
-    <PageShell>
+    <PageShell wide>
       <SiteHeader navBase="/" shareHref="/share" />
       <nav aria-label="Breadcrumb" style={{ padding: "28px 0 0", fontSize: 17, color: "var(--fg3)", display: "flex", gap: 10 }}>
         <Link href="/topics">Topics</Link>

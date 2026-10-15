@@ -126,6 +126,12 @@ export async function getTopicStats(): Promise<Record<string, TopicStat>> {
 }
 
 /** Topics with their numbers, for lists and the feed. */
+/** The topic list with each topic's top answer and a few of the people who answered (for topic cards). */
+export async function getTopicListWithPeople(): Promise<TopicListItem[]> {
+  const [list, people] = await Promise.all([getTopicList(), getFeedPeople()]);
+  return list.map((t) => ({ ...t, top: people[t.slug]?.top ?? null, voices: people[t.slug]?.voices ?? [] }));
+}
+
 export async function getTopicList(): Promise<TopicListItem[]> {
   const [topics, stats] = await Promise.all([getTopics(), getTopicStats()]);
   return topics.map((t) => toListItem(t, stats[t.slug] ?? emptyStat(t.groups.length)));

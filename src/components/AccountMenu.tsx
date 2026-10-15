@@ -66,6 +66,8 @@ export function AccountMenu({ user }: { user: User }) {
           height: 44,
           borderRadius: "50%",
           border: "2px solid var(--accent)",
+          padding: 0,
+          overflow: "hidden",
           background: "rgb(255 122 77 / .15)",
           color: "var(--fg)",
           font: "inherit",
@@ -76,7 +78,7 @@ export function AccountMenu({ user }: { user: User }) {
       >
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- small photo from Supabase Storage
-          <img src={photo} alt="" width={40} height={40} style={{ width: 40, height: 40, borderRadius: "50%", objectFit: "cover" }} />
+          <img src={photo} alt="" width={40} height={40} style={{ display: "block", width: "100%", height: "100%", borderRadius: "50%", objectFit: "cover" }} />
         ) : (
           initials
         )}

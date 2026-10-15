@@ -5,17 +5,17 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { TopicBrowser } from "@/components/TopicBrowser";
 import { categoryHref, topicCategories } from "@/data/content";
-import { getTopicList } from "@/lib/data";
+import { getTopicListWithPeople } from "@/lib/data";
 import { HEADER_SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
 
 export const metadata: Metadata = { title: "All topics · Sunward" };
 
 /** Every topic, with filters, and the categories to browse. */
 export default async function TopicsPage() {
-  const topics = await getTopicList();
+  const topics = await getTopicListWithPeople();
   const categories = topicCategories(topics);
   return (
-    <PageShell>
+    <PageShell wide>
       <SiteHeader navBase="/" shareHref="/share" />
       <section aria-labelledby="topics-title" style={{ padding: "64px 0 100px" }}>
         <h1 id="topics-title" style={sectionH2}>

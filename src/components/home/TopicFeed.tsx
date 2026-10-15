@@ -268,7 +268,7 @@ function Magazine({ list, middle }: { list: TopicListItem[]; middle?: ReactNode 
 }
 
 /** A topic as a card in the grid: the question, the hard truth, the top answer and a short action row. */
-function TopicCard({ t, compact = false }: { t: TopicListItem; compact?: boolean }) {
+export function TopicCard({ t, compact = false }: { t: TopicListItem; compact?: boolean }) {
   const href = topicHref(t.slug);
   const act = activity(t);
   const a = t.top;

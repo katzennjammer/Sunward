@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties } from "react";
-import { TopicListRow } from "@/components/TopicListRow";
+import { TopicCard } from "@/components/home/TopicFeed";
 import { sortTopics, type FeedSort, type TopicListItem } from "@/data/topics/list";
 import { TRUTH_STATUS, type TruthStatus } from "@/data/topics/types";
 import { eyebrow } from "@/lib/styles";
@@ -101,15 +101,17 @@ export function TopicBrowser({ topics, fixedCategory }: { topics: TopicListItem[
           </button>
         ))}
       </div>
-      <p role="status" style={{ ...eyebrow, margin: "22px 0 4px" }}>
+      <p role="status" style={{ ...eyebrow, margin: "22px 0 0" }}>
         {list.length === topics.length ? `${topics.length} ${topics.length === 1 ? "topic" : "topics"}` : `${list.length} of ${topics.length} topics`}
       </p>
       {list.length === 0 ? (
         <p style={{ fontSize: 18, color: "var(--fg2)" }}>No topics match. Try fewer words or another filter.</p>
       ) : (
-        <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {list.map((t, i) => (
-            <TopicListRow key={t.slug} topic={t} index={i} />
+        <ol className="sw-mag-grid">
+          {list.map((t) => (
+            <li key={t.slug}>
+              <TopicCard t={t} />
+            </li>
           ))}
         </ol>
       )}
