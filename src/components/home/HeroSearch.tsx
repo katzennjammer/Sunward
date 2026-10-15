@@ -5,10 +5,9 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { CreateTopicDialog, CreateTopicLink } from "@/components/CreateTopic";
 import { useTopics } from "@/components/TopicsProvider";
-import { EXAMPLE_TOPIC_SLUGS, topicHref, type TopicSummary } from "@/data/content";
+import { topicHref, type TopicSummary } from "@/data/content";
 import { eyebrow } from "@/lib/styles";
 import { ArrowUpRight } from "@/components/icons";
-import { AnswerLink } from "@/components/AnswerLink";
 
 function matchTopics(topics: TopicSummary[], query: string): TopicSummary[] {
   const q = query.trim().toLowerCase();
@@ -17,14 +16,13 @@ function matchTopics(topics: TopicSummary[], query: string): TopicSummary[] {
   return topics.filter((t) => words.every((w) => t.title.toLowerCase().includes(w))).slice(0, 6);
 }
 
-/** Search form with live topic suggestions, plus the "Try:" chips. `stats` holds each topic's "1,000 answers · 75% agree" line. */
+/** Search form with live topic suggestions. `stats` holds each topic's "1,000 answers · 75% agree" line. */
 export function HeroSearch({ stats, center = false }: { stats: Record<string, string>; center?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [focus, setFocus] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const topics = useTopics();
-  const examples = EXAMPLE_TOPIC_SLUGS.map((s) => topics.find((t) => t.slug === s)).filter((t) => !!t);
   const formRef = useRef<HTMLFormElement>(null);
   const trimmed = q.trim();
   const matches = matchTopics(topics, q);
@@ -83,7 +81,8 @@ export function HeroSearch({ stats, center = false }: { stats: Record<string, st
           />
           <button
             type="submit"
-            className="hv-accent-bg"
+            aria-label="Search"
+            className="hv-accent-bg sw-search-btn"
             style={{
               flex: "none",
               display: "inline-flex",
@@ -100,7 +99,7 @@ export function HeroSearch({ stats, center = false }: { stats: Record<string, st
               cursor: "pointer",
             }}
           >
-            Search <ArrowUpRight />
+            <span className="sw-hide-phone">Search</span> <ArrowUpRight />
           </button>
         </div>
         {showSuggest && (
@@ -164,30 +163,6 @@ export function HeroSearch({ stats, center = false }: { stats: Record<string, st
         )}
       </form>
       {createOpen && <CreateTopicDialog query={q} onClose={() => setCreateOpen(false)} />}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: center ? "center" : undefined, gap: 8, marginTop: 16 }}>
-        <span style={{ fontSize: 15, color: "var(--fg3)" }}>Try:</span>
-        {examples.map((e) => (
-          <Link
-            key={e.slug}
-            href={topicHref(e.slug)}
-            className="sw-card"
-            style={{
-              fontSize: 15,
-              color: "var(--fg)",
-              borderRadius: 999,
-              padding: "6px 14px",
-            }}
-          >
-            {e.title}
-          </Link>
-        ))}
-      </div>
-      <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--fg3)" }}>
-        Know something others don&apos;t?{" "}
-        <AnswerLink href="/share" style={{ fontWeight: 700 }}>
-          Share your idea →
-        </AnswerLink>
-      </p>
     </>
   );
 }

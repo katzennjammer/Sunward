@@ -32,8 +32,6 @@ export function topicCategories(topics: TopicSummary[]): { name: string; count: 
   return [...new Set(topics.map((t) => t.category))].map((name) => ({ name, count: topics.filter((t) => t.category === name).length }));
 }
 
-/** "Try:" chips under the home search box, when these topics exist. */
-export const EXAMPLE_TOPIC_SLUGS = ["sleep", "coffee", "exams"];
 
 /** "I am a…" choices on the Share form and the account page. */
 export const ROLES = [

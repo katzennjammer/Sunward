@@ -1394,3 +1394,10 @@ html:has(.toi-home) {
     animation: none;
   }
 }
+
+/* Phones: the search button is just its arrow, so the whole question fits in the box. */
+@media (max-width: 639.98px) {
+  .sw-search-btn {
+    padding: 13px 16px !important;
+  }
+}

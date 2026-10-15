@@ -39,10 +39,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <span className="sw-hero2-sun" aria-hidden="true">
           <img src={IMG + "nasa-sdo-sun-disc.jpg"} alt="" />
         </span>
-        <h1 id="hero-title" className="sw-hero2-title">
-          Everyone knows something <span style={{ fontStyle: "italic" }}>~</span>
+        <h1 id="hero-title" className="sr-only">
+          Sunward: ask what you want to know
         </h1>
-        <p className="sw-hero2-sub">Ask what you want to know. Share what you know. Together we find the hard truth.</p>
         <HeroSearch stats={statLines} center />
       </div>
       <div className="sw-hero2-tower" aria-hidden="true">
