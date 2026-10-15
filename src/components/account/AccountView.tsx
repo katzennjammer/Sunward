@@ -154,6 +154,7 @@ function DeleteAccountCard() {
     }
     // The account is gone, so only clear this browser's sign-in, then start fresh.
     await supabase.auth.signOut({ scope: "local" });
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload clears every cached bit of the old account (chats, votes)
     window.location.assign("/");
   };
   return (
