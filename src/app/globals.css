@@ -1450,3 +1450,43 @@ html:has(.toi-home) {
     opacity: 1;
   }
 }
+
+/* A topic as a drawing: the tower and one person per side (components/art/TopicArt.tsx). */
+.sw-topic-art-wrap {
+  margin: 0 0 22px;
+  color: var(--fg);
+  border-bottom: 1px solid var(--line);
+}
+.sw-topic-art-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sw-topic-art-scroll::-webkit-scrollbar {
+  display: none;
+}
+.sw-topic-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+}
+@media (max-width: 759.98px) {
+  /* Big enough to read on phones; swipe sideways to see every side. */
+  .sw-topic-art {
+    width: 760px;
+    max-height: none;
+  }
+}
+.sw-topic-art-side {
+  cursor: pointer;
+  outline: none;
+}
+.sw-topic-art-side:hover path,
+.sw-topic-art-side:focus-visible path {
+  stroke-width: 2.8;
+}
+.sw-topic-art-side:focus-visible rect:first-of-type {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}

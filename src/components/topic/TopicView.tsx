@@ -30,6 +30,7 @@ import { SideSummariesContext, type SideSummary } from "./side-summaries";
 import { WhereYouStand, parseStand, standKey } from "./WhereYouStand";
 import { WhoSaysWhat, roleOf } from "./WhoSaysWhat";
 import { AnswerLink } from "@/components/AnswerLink";
+import { TopicArt } from "@/components/art/TopicArt";
 
 type View = "prism" | "brain" | "maze";
 const VIEWS: [View, string][] = [
@@ -346,6 +347,14 @@ export function TopicView({
           <button type="button" aria-expanded={threeD} onClick={() => setThreeD((v) => !v)} className="sw-card" style={{ ...shareBtn, font: "inherit", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
             {threeD ? "Show as a list" : "See it in 3D"}
           </button>
+        </div>
+        <div className="sw-topic-art-wrap">
+          <TopicArt
+            slug={topic.slug}
+            sides={topic.groups.map((g, i) => ({ name: g.name, count: shownStats.perGroup[i]?.count ?? 0 }))}
+            selected={sel.kind === "group" ? sel.g : null}
+            onPick={showSide}
+          />
         </div>
 
         {!threeD ? (
