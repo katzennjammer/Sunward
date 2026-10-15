@@ -54,7 +54,7 @@ export default function PrivacyPage() {
         </Part>
         <Part title="Where it is kept">
           Accounts and answers are stored with Supabase, our database provider. The site is hosted on Vercel. We don&apos;t sell your data,
-          show ads, or use tracking cookies; the only cookies keep you signed in. The fonts load from Google Fonts. To show “What other sources say”, what you type in search (and each topic&apos;s question) is also sent, without your name or account, to Wikipedia and to PubMed (the US National Library of Medicine). Your light or dark choice is kept in your own browser.
+          show ads, or use tracking cookies; the only cookies keep you signed in. The fonts load from Google Fonts. To show “What other sources say”, what you type in search (and each topic&apos;s question) is also sent, without your name or account, to Wikipedia and to PubMed (the US National Library of Medicine). Each topic&apos;s question, and a search when you press “Get an AI overview”, is also sent to our AI provider (Alibaba Cloud Model Studio) to search the web and sum up what it finds. Your light or dark choice is kept in your own browser.
         </Part>
         <Part title="Removing your data">
           You can edit or delete any answer and clear your search history yourself. To delete your account and everything you shared, email{" "}

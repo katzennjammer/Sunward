@@ -8,6 +8,8 @@ import { CompactFooter } from "@/components/SiteFooter";
 import { RecordSearch } from "@/components/RecordSearch";
 import { ExternalResults, ExternalResultsLoading } from "@/components/search/ExternalResults";
 import { TopicListRow } from "@/components/TopicListRow";
+import { WebOverviewButton } from "@/components/web/WebOverviewButton";
+import { webSearchConfigured } from "@/lib/ai-web";
 import { searchTopics } from "@/data/topics/search";
 import { getTopicStats, getTopics } from "@/lib/data";
 import { toListItem } from "@/data/topics/list";
@@ -121,6 +123,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           </ol>
         )}
 
+        {q && webSearchConfigured && <WebOverviewButton key={`ai-${q}`} query={q} />}
         {q && (
           <Suspense key={q} fallback={<ExternalResultsLoading />}>
             <ExternalResults query={q} health={!!(hits[0] && bySlug.get(hits[0].slug)?.health)} />

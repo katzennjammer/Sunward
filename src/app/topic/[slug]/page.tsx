@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { ExternalResults, ExternalResultsLoading } from "@/components/search/ExternalResults";
 import { HealthNote } from "@/components/topic/HealthNote";
+import { WebOverviewSection } from "@/components/web/WebOverviewSection";
 import { TopicView } from "@/components/topic/TopicView";
 import { categoryHref } from "@/data/content";
 import { plain } from "@/data/topics/stats";
@@ -69,7 +70,10 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
         <div style={{ marginTop: 28 }}>
           <TopicView topic={topic} initialAnswers={answers} initialTruth={truth} summaries={summaries} />
         </div>
-        {/* Wikipedia (and research reviews for health topics): never counted as Sunward answers. */}
+        {/* Outside the site: the AI overview of the web (when switched on), then Wikipedia and research reviews. Never counted as Sunward answers. */}
+        <Suspense fallback={null}>
+          <WebOverviewSection question={topic.title} health={topic.health} />
+        </Suspense>
         <Suspense fallback={<ExternalResultsLoading />}>
           <ExternalResults query={topic.title} health={topic.health} />
         </Suspense>

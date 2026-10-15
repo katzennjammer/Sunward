@@ -1,9 +1,18 @@
 # Connecting an AI service (summaries of each side)
 
-Editors can ask an AI to summarise what the people on each side of a topic
-said (Admin → Topics → ✦ AI summaries). The editor checks and edits every
-summary before saving; the topic page labels them "AI summary of N answers".
-Nothing else on the site uses AI, and answers are never written by AI.
+The AI service does two things:
+
+1. **Summaries of each side:** editors ask it to summarise what the people on
+   each side of a topic said (Admin → Topics → ✦ AI summaries). The topic page
+   labels them "AI summary of N answers".
+2. **AI overview from the web (optional, `AI_WEB_SEARCH=on`):** it searches the
+   web and sums up what outside sources say, with a numbered link to every
+   source. It shows on every topic page, and on the search page behind a
+   "Get an AI overview" button for signed-in members (up to 20 a day each).
+   It's always labelled as AI and never counted as a Sunward answer; if the
+   service returns no sources, nothing is shown.
+
+Answers are never written by AI.
 
 ## Which service
 Sunward works with any service that offers the common "OpenAI-compatible"
@@ -27,6 +36,9 @@ then redeploy:
 | `AI_BASE_URL` | the service's OpenAI-compatible address, ending in `/v1` (or what its docs say, e.g. `.../compatible-mode/v1`) |
 | `AI_API_KEY` | the secret key from the service |
 | `AI_MODEL` | the model name from the service (e.g. a Qwen model) |
+| `AI_WEB_SEARCH` | `on` to switch on the AI overview from the web (Alibaba Cloud only; leave empty to keep it off) |
+| `AI_WEB_SEARCH_MODEL` | optional: a different model for web search (must be one Alibaba lists as supporting web search in your region) |
+| `AI_WEB_SEARCH_URL` | optional: only if your Alibaba address isn't the usual `.../compatible-mode/v1` one |
 
 These are **secret**: never start them with `NEXT_PUBLIC_`, and never put them
 in the code. Only the server uses them, and only when an editor presses the
@@ -38,3 +50,21 @@ answers per side are sent), so it costs very little.
 ## Database
 Run `supabase/migrations/20261016000000_summaries.sql` in Supabase's SQL
 Editor once (see SUPABASE_SETUP.md).
+
+## The AI overview from the web (Alibaba Cloud Model Studio)
+Use the **Singapore** region: Alibaba documents web search for Singapore,
+and new accounts get a free quota there. Set `AI_BASE_URL` to the API Host
+from the key dialog plus `/compatible-mode/v1`, for example
+`https://YOUR-WORKSPACE.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`.
+The site works out the web-search address from it.
+
+Cost: Alibaba charges per web search (about US$10 per 1,000 searches in
+Singapore, plus the model's normal token price). Each question is searched
+at most once a day: topic pages cost about one search per topic per day, and
+search-page overviews only run when a signed-in member presses the button.
+To keep testing free, turn on "Free Quota Only" in Model Studio.
+
+Check the model: Alibaba's list of models that support web search changes
+(see their "web search" help page). If the overview never appears, check the
+Vercel logs for "web overview failed" and try another model in
+`AI_WEB_SEARCH_MODEL`.
