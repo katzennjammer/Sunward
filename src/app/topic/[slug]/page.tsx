@@ -50,7 +50,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
       >
         <Link href="/topics">Topics</Link>
         <span aria-hidden="true">/</span>
-        <Link href={categoryHref(topic.category)} style={{ color: "var(--fg3)" }}>
+        <Link href={categoryHref(topic.category)}>
           {topic.category}
         </Link>
         <span aria-hidden="true">/</span>
