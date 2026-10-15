@@ -7,6 +7,7 @@ import { topicStatLine, type TopicListItem } from "@/data/topics/list";
 import { HEADER_SERIF, container, eyebrow, sectionH2, tilde } from "@/lib/styles";
 import { CountryNudge, ForYouFeed, Greeting } from "./ForYou";
 import { HeroSearch } from "./HeroSearch";
+import { HomeRail } from "./HomeRail";
 import { TopicFeed, type FeedTab } from "./TopicFeed";
 
 type Props = {
@@ -24,7 +25,8 @@ type Props = {
 /**
  * Home, kept as simple as a search page. Visitors get the landing hero, then
  * what people are answering. Signed in: a small sun, a greeting and the big
- * question box, then one column of topics (For you, All topics, Following).
+ * question box, then the topics (For you, All topics, Following). On wide
+ * screens, categories sit on the left and a short column on the right.
  * Messages, notifications and your profile live in the header.
  */
 export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, initialCat }: Props) {
@@ -51,31 +53,36 @@ export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, ini
       ) : (
         hero
       )}
-      <div style={container}>
+      <div style={{ ...container, maxWidth: 1440 }}>
         <section id="feed" aria-labelledby={signedIn ? "feed-tabs-title" : "feed-title"} className="sw-home-feed">
-          {signedIn ? (
-            <>
-              <h2 id="feed-tabs-title" className="sr-only">
-                Topics
-              </h2>
-              <CountryNudge />
-            </>
-          ) : (
-            <div style={{ marginBottom: 14 }}>
-              <p style={{ ...eyebrow, margin: "0 0 6px" }}>Right now</p>
-              <h2 id="feed-title" style={{ ...sectionH2, fontFamily: HEADER_SERIF, fontSize: "clamp(32px,3vw,44px)" }}>
-                What people are answering <span style={tilde}>~</span>
-              </h2>
-            </div>
-          )}
           <TopicFeed
             key={`${signedIn ? "me" : "all"}-${initialTab ?? ""}-${initialCat ?? ""}`}
             topics={topics}
             forYou={signedIn ? <ForYouFeed topics={topics} /> : undefined}
             initialTab={initialTab}
             initialCat={initialCat}
+            aside={<HomeRail topics={topics} signedIn={signedIn} />}
+            heading={
+              signedIn ? (
+                <>
+                  <h2 id="feed-tabs-title" className="sr-only">
+                    Topics
+                  </h2>
+                  <CountryNudge />
+                </>
+              ) : (
+                <div style={{ marginBottom: 14 }}>
+                  <p style={{ ...eyebrow, margin: "0 0 6px" }}>Right now</p>
+                  <h2 id="feed-title" style={{ ...sectionH2, fontFamily: HEADER_SERIF, fontSize: "clamp(32px,3vw,44px)" }}>
+                    What people are answering <span style={tilde}>~</span>
+                  </h2>
+                </div>
+              )
+            }
           />
         </section>
+      </div>
+      <div style={container}>
         {footer}
       </div>
     </>

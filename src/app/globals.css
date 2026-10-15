@@ -495,12 +495,158 @@ html:has(.toi-home) {
   object-fit: cover;
   transform: scale(1.14);
 }
-/* One column of topics, at a comfortable reading width. */
+/* The topics: one column at a reading width; on wide screens, categories on the left and a short column on the right. */
 .sw-home-feed {
-  max-width: 780px;
-  margin: 0 auto;
   padding: 32px 0 72px;
   scroll-margin-top: 20px;
+}
+.sw-feed-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 780px);
+  justify-content: center;
+  gap: 36px;
+}
+.sw-feed-left,
+.sw-feed-right {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .sw-feed-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .sw-feed-right {
+    display: block;
+  }
+}
+@media (min-width: 1240px) {
+  .sw-feed-layout {
+    grid-template-columns: 200px minmax(0, 1fr) 300px;
+  }
+  .sw-feed-left {
+    display: block;
+  }
+  /* The left list does the same job as the category menu. */
+  .sw-feed-catpick {
+    display: none !important;
+  }
+}
+.sw-feed-left,
+.sw-rail {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+}
+.sw-feed-right {
+  align-self: stretch;
+}
+.sw-rail-h {
+  margin: 6px 0 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg3);
+}
+.sw-feed-left ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.sw-feed-left button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--fg2);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.sw-feed-left button:hover {
+  background: rgb(var(--fg-rgb) / 0.06);
+  color: var(--fg);
+}
+.sw-feed-left button.is-on {
+  background: rgb(var(--fg-rgb) / 0.08);
+  color: var(--fg);
+  font-weight: 700;
+}
+.sw-rail-n {
+  color: var(--fg3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.sw-rail-more {
+  display: inline-block;
+  margin: 12px 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sw-rail {
+  display: grid;
+  gap: 14px;
+}
+.sw-rail-box {
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.sw-rail-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.sw-rail-cta {
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 18px;
+  cursor: pointer;
+}
+.sw-rail-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+}
+.sw-rail-list li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.sw-rail-list li:first-child {
+  border-top: 0;
+}
+.sw-rail-list a {
+  color: var(--fg);
+  font-weight: 600;
+}
+.sw-rail-num {
+  flex: none;
+  width: 16px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.sw-rail-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--fg3);
 }
 .sw-post {
   display: block;

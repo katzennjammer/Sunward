@@ -49,7 +49,23 @@ const menu: CSSProperties = {
  * and a category menu, like Reddit's and Facebook's. Signed-in people get
  * "For you" (passed in as `forYou`) first.
  */
-export function TopicFeed({ topics, forYou, initialTab, initialCat }: { topics: TopicListItem[]; forYou?: ReactNode; initialTab?: FeedTab; initialCat?: string | null }) {
+export function TopicFeed({
+  topics,
+  forYou,
+  initialTab,
+  initialCat,
+  heading,
+  aside,
+}: {
+  topics: TopicListItem[];
+  forYou?: ReactNode;
+  initialTab?: FeedTab;
+  initialCat?: string | null;
+  /** Above the tabs, in the middle column. */
+  heading?: ReactNode;
+  /** The right-hand column on wide screens. */
+  aside?: ReactNode;
+}) {
   const { user, openSignin } = usePrefs();
   const follows = useFollows();
   const views = forYou ? VIEWS : VIEWS.filter((v) => v.id !== "foryou");
@@ -61,6 +77,7 @@ export function TopicFeed({ topics, forYou, initialTab, initialCat }: { topics: 
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const categories = useMemo(() => [...new Set(topics.map((t) => t.category))], [topics]);
+  const counts = useMemo(() => topics.reduce<Record<string, number>>((m, t) => ((m[t.category] = (m[t.category] ?? 0) + 1), m), {}), [topics]);
   const list = useMemo(() => {
     let l = cat ? topics.filter((t) => t.category === cat) : topics;
     if (view === "following") l = l.filter((t) => follows.topics.has(t.slug));
@@ -92,8 +109,41 @@ export function TopicFeed({ topics, forYou, initialTab, initialCat }: { topics: 
     tabRefs.current[next]?.focus();
   };
 
+  // From the left-hand list: filter in place (For you has no categories, so switch to All topics).
+  const pickCat = (c: string | null) => {
+    const v = view === "foryou" ? "all" : view;
+    setView(v);
+    setCat(c);
+    setLimit(PAGE);
+    remember(v, sort, c);
+    document.getElementById("feed")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <div>
+    <div className="sw-feed-layout">
+      {categories.length > 1 && (
+        <nav className="sw-feed-left" aria-label="Categories">
+          <p className="sw-rail-h">Categories</p>
+          <ul>
+            {[null, ...categories].map((c) => {
+              const on = view !== "foryou" && cat === c;
+              return (
+                <li key={c ?? "all"}>
+                  <button type="button" aria-current={on ? "true" : undefined} className={on ? "is-on" : undefined} onClick={() => pickCat(c)}>
+                    <span>{c ?? "All categories"}</span>
+                    <span className="sw-rail-n">{c ? counts[c] : topics.length}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <Link href="/topics" className="sw-rail-more">
+            Browse every topic →
+          </Link>
+        </nav>
+      )}
+      <div className="sw-feed-main">
+      {heading}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: "8px 16px", borderBottom: "1px solid rgb(var(--fg-rgb) / .14)" }}>
         <div role="tablist" aria-label="Feed" onKeyDown={onKey} style={{ display: "flex", gap: 22 }}>
           {views.map((v, i) => {
@@ -153,7 +203,7 @@ export function TopicFeed({ topics, forYou, initialTab, initialCat }: { topics: 
               </select>
             </label>
             {categories.length > 1 && (
-              <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--fg3)" }}>
+              <label className="sw-feed-catpick" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--fg3)" }}>
                 <span className="sr-only">Category</span>
                 <select
                   value={cat ?? ""}
@@ -212,6 +262,8 @@ export function TopicFeed({ topics, forYou, initialTab, initialCat }: { topics: 
           </button>
         )}
       </div>
+      </div>
+      {aside && <aside className="sw-feed-right">{aside}</aside>}
     </div>
   );
 }
