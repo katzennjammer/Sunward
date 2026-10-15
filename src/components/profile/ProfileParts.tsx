@@ -26,6 +26,8 @@ export type ProfilePerson = {
   city: string | null;
   languages: string | null;
   showConnections: boolean;
+  /** An example profile: no Message button. */
+  demo?: boolean;
 };
 
 const bigBtn: CSSProperties = { fontSize: 16, padding: "10px 18px" };
@@ -80,7 +82,7 @@ export function ProfileActions({ person }: { person: ProfilePerson }) {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 10 }}>
       <FollowButton person={person.id} name={person.name} style={bigBtn} />
-      <MessageButton person={{ id: person.id, name: person.name, role: person.role, country: person.country }} style={{ ...bigBtn, border: 0 }} />
+      {!person.demo && <MessageButton person={{ id: person.id, name: person.name, role: person.role, country: person.country }} style={{ ...bigBtn, border: 0 }} />}
       <MoreMenu person={person} />
     </div>
   );

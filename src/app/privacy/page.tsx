@@ -53,6 +53,10 @@ export default function PrivacyPage() {
           Questions people ask (to turn them into topics), and reported answers, replies and messages with the reason given, so they can
           remove what breaks the rules.
         </Part>
+        <Part title="Example profiles">
+          Some profiles are examples written by the Sunward team to show how the site works. Their profile page says so, they are not
+          counted when deciding a hard truth, and they can&apos;t be messaged. We will remove them as more people join.
+        </Part>
         <Part title="Where it is kept">
           Accounts, answers and profile photos are stored with Supabase, our database provider. Photos are cropped and shrunk on your device before upload, which also drops the camera&apos;s location data. The site is hosted on Vercel. We don&apos;t sell your data,
           show ads, or use tracking cookies; the only cookies keep you signed in. The fonts load from Google Fonts. To show “What other sources say”, what you type in search (and each topic&apos;s question) is also sent, without your name or account, to Wikipedia and to PubMed (the US National Library of Medicine). Each topic&apos;s question, and a search when you press “Get an AI overview”, is also sent to our AI provider (Alibaba Cloud Model Studio) to search the web and sum up what it finds. Your light or dark choice is kept in your own browser.

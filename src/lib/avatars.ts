@@ -49,8 +49,8 @@ function flush() {
       });
 }
 
-/** The public address of a stored photo. */
-export const avatarUrl = (path: string) => `${SUPABASE_URL}/storage/v1/object/public/avatars/${path}`;
+/** The public address of a stored photo (example profiles use drawn faces shipped with the site). */
+export const avatarUrl = (path: string) => (path.startsWith("demo/") ? `/assets/avatars/${path}` : `${SUPABASE_URL}/storage/v1/object/public/avatars/${path}`);
 
 /** The photo for a person, or null (no photo, or not loaded yet). */
 export function useAvatar(id?: string | null): string | null {

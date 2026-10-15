@@ -39,7 +39,7 @@ export async function startConversation(other: string): Promise<{ id: number } |
   if (!supabase) return { error: "Messages aren't connected yet." };
   const { data, error } = await supabase.rpc("start_conversation", { p_other: other });
   if (error) {
-    if (error.code === "42501") return { error: error.message.includes("lot of chats") ? error.message : "You can't message this person." };
+    if (error.code === "42501") return { error: /lot of chats|example profile/.test(error.message) ? error.message : "You can't message this person." };
     if (error.code === "PGRST202" || error.code === "42883") return { error: "Messages aren't switched on yet (the messages migration hasn't been run)." };
     return { error: "Couldn't open the chat. Please try again." };
   }

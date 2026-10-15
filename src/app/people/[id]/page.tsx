@@ -109,6 +109,7 @@ function Intro({ person, p, stats }: { person: Profile; p: ProfilePerson; stats:
         Intro
       </h2>
       {person.bio && <p style={{ margin: "0 0 14px", fontSize: 16, lineHeight: 1.5, textAlign: "center", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{person.bio}</p>}
+      {person.is_demo && <p style={{ margin: "0 0 14px", fontSize: 13, lineHeight: 1.45, textAlign: "center", color: "var(--fg3)" }}>An example profile from the Sunward team, to show how the site works.</p>}
       <IntroEditButton person={p} focus="bio">
         {person.bio ? "Edit bio" : "Add bio"}
       </IntroEditButton>
@@ -233,6 +234,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
     city: person.city,
     languages: person.languages,
     showConnections: person.show_connections,
+    demo: person.is_demo,
   };
   const hidden = !person.show_connections;
 

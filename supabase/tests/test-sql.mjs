@@ -307,6 +307,18 @@ await throws(as(db, null, (t) => t.query(`insert into storage.objects (bucket_id
 ok((await as(db, B, (t) => t.query(`delete from storage.objects where name = $1 returning id`, [pic]))).rows.length === 0, "can't delete someone else's photo");
 ok((await as(db, A, (t) => t.query(`delete from storage.objects where name = $1 returning id`, [pic]))).rows.length === 1, "delete your own photo");
 
+// Example profiles: left out of hard-truth numbers, no chats, nobody can make themselves one
+const D = "d0000000-0000-4000-8000-000000000001";
+await db.query(`insert into auth.users (id, email, raw_user_meta_data) values ($1, 'demo01@sunward.invalid', '{"display_name":"Ka Yan"}')`, [D]);
+await db.query(`update public.profiles set is_demo = true, avatar_path = 'demo/01.svg' where id = $1`, [D]);
+const coffeeBefore = (await db.query(`select people from public.truth_numbers('coffee')`)).rows[0].people;
+await db.query(`insert into public.answers (topic_slug, topic_title, user_id, side, viewpoint, explanation) values ('coffee', 'Is coffee bad for me?', $1, 0, 'Two cups before noon', 'I have two cups in the morning and none after.')`, [D]);
+ok((await db.query(`select people from public.truth_numbers('coffee')`)).rows[0].people === coffeeBefore, "example answers don't count toward the hard truth");
+ok((await as(db, null, (t) => t.query(`select count(*)::int n from public.topic_answers('coffee') where user_id = $1`, [D]))).rows[0].n === 1, "example answers still show on the topic");
+await throws(as(db, C, (t) => t.query(`select public.start_conversation($1)`, [D])), "nobody can start a chat with an example profile");
+await throws(as(db, C, (t) => t.query(`update public.profiles set is_demo = true where id = $1`, [C])), "people can't mark themselves as an example");
+await throws(as(db, C, (t) => t.query(`update public.profiles set avatar_path = 'demo/01.svg' where id = $1`, [C])), "only example profiles use the drawn faces");
+
 // Delete my account: everything of theirs goes, nobody else's
 await throws(as(db, null, (t) => t.query(`select public.delete_my_account()`)), "signed-out can't delete an account");
 const people = (await db.query(`select count(*)::int n from public.profiles`)).rows[0].n;

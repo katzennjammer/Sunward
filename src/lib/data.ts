@@ -231,19 +231,22 @@ export type Profile = {
   city: string | null;
   languages: string | null;
   show_connections: boolean;
+  /** An example profile (see supabase/demo/). */
+  is_demo: boolean;
 };
 
 export async function getProfile(id: string): Promise<Profile | null> {
   const client = await live();
   if (!client || !/^[0-9a-f-]{36}$/i.test(id)) return null;
   const read = (cols: string) => client.from("profiles").select(cols).eq("id", id).maybeSingle();
-  let { data, error } = await read("id, display_name, role, created_at, country, bio, cover, city, languages, show_connections");
-  // Older databases: without the connections, profile (bio, cover) or countries migrations.
+  let { data, error } = await read("id, display_name, role, created_at, country, bio, cover, city, languages, show_connections, is_demo");
+  // Older databases: without the example profiles, connections, profile (bio, cover) or countries migrations.
+  if (error) ({ data, error } = await read("id, display_name, role, created_at, country, bio, cover, city, languages, show_connections"));
   if (error) ({ data, error } = await read("id, display_name, role, created_at, country, bio, cover"));
   if (error) ({ data, error } = await read("id, display_name, role, created_at, country"));
   if (error) ({ data } = await read("id, display_name, role, created_at"));
   const row = data as Partial<Profile> | null;
-  return row ? ({ country: null, bio: null, cover: null, city: null, languages: null, show_connections: true, ...row } as Profile) : null;
+  return row ? ({ country: null, bio: null, cover: null, city: null, languages: null, show_connections: true, is_demo: false, ...row } as Profile) : null;
 }
 
 export type PersonStats = { followers: number; following: number };
