@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { answerStats, rolePlural, sideCovers, type AnswerStats } from "@/data/topics/stats";
 import { MIN_ANSWERS, TRUTH_STATUS, truthFromCounts, type Answer, type TopicData, type TopicTruth } from "@/data/topics/types";
@@ -30,6 +29,7 @@ import { TruthVote } from "./TruthVote";
 import { SideSummariesContext, type SideSummary } from "./side-summaries";
 import { WhereYouStand, parseStand, standKey } from "./WhereYouStand";
 import { WhoSaysWhat, roleOf } from "./WhoSaysWhat";
+import { AnswerLink } from "@/components/AnswerLink";
 
 type View = "prism" | "brain" | "maze";
 const VIEWS: [View, string][] = [
@@ -291,13 +291,13 @@ export function TopicView({
           )}
         </div>
         {myAnswer ? (
-          <Link href={shareHref} className="sw-card" style={shareBtn}>
+          <AnswerLink href={shareHref} className="sw-card" style={shareBtn}>
             Edit your answer
-          </Link>
+          </AnswerLink>
         ) : (
-          <Link href={shareHref} className="hv-accent-bg" style={{ ...shareBtn, color: "var(--on-accent)", background: "var(--accent)" }}>
+          <AnswerLink href={shareHref} className="hv-accent-bg" style={{ ...shareBtn, color: "var(--on-accent)", background: "var(--accent)" }}>
             Add your answer →
-          </Link>
+          </AnswerLink>
         )}
       </div>
 
@@ -456,9 +456,9 @@ function Locked({ view, count, shareHref, answered }: { view: View; count: numbe
           : "Each answer becomes a dot in its side's cloud. No one has answered yet."}
       </p>
       {!answered && (
-        <Link href={shareHref} className="hv-accent-bg" style={{ ...shareBtn, color: "var(--on-accent)", background: "var(--accent)" }}>
+        <AnswerLink href={shareHref} className="hv-accent-bg" style={{ ...shareBtn, color: "var(--on-accent)", background: "var(--accent)" }}>
           Add your answer →
-        </Link>
+        </AnswerLink>
       )}
     </div>
   );
@@ -620,9 +620,9 @@ function HardTruthCard({
             Show the hard truth in 3D
           </button>
         ) : (
-          <Link href={shareHref} style={{ ...invBtn, display: "inline-block", textDecoration: "none" }}>
+          <AnswerLink href={shareHref} style={{ ...invBtn, display: "inline-block", textDecoration: "none" }}>
             Add your answer →
-          </Link>
+          </AnswerLink>
         )}
         <TruthVote slug={topic.slug} onChange={onTruth} />
       </div>

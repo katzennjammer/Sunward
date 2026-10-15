@@ -8,6 +8,7 @@ import { countryName } from "@/data/countries";
 import { Avatar } from "@/components/explore/panels";
 import { HEADER_SERIF, eyebrow } from "@/lib/styles";
 import { AnswerButtons } from "./AnswerButtons";
+import { AnswerLink } from "@/components/AnswerLink";
 
 type Sort = "top" | "new";
 const PAGE = 20;
@@ -80,9 +81,9 @@ export function AnswersList({ topic, answers, shareHref, answered }: { topic: To
             Every hard truth starts with one answer. Say what you know from your own life or work, and why.
           </p>
           {!answered && (
-            <Link href={shareHref} style={{ display: "inline-block", marginTop: 14, fontWeight: 700, fontSize: 17 }}>
+            <AnswerLink href={shareHref} style={{ display: "inline-block", marginTop: 14, fontWeight: 700, fontSize: 17 }}>
               Be the first to answer →
-            </Link>
+            </AnswerLink>
           )}
         </div>
       ) : (

@@ -8,6 +8,7 @@ import { useTopics } from "@/components/TopicsProvider";
 import { EXAMPLE_TOPIC_SLUGS, topicHref, type TopicSummary } from "@/data/content";
 import { eyebrow } from "@/lib/styles";
 import { ArrowUpRight } from "@/components/icons";
+import { AnswerLink } from "@/components/AnswerLink";
 
 function matchTopics(topics: TopicSummary[], query: string): TopicSummary[] {
   const q = query.trim().toLowerCase();
@@ -183,9 +184,9 @@ export function HeroSearch({ stats, center = false }: { stats: Record<string, st
       </div>
       <p style={{ margin: "14px 0 0", fontSize: 15, color: "var(--fg3)" }}>
         Know something others don&apos;t?{" "}
-        <Link href="/share" style={{ fontWeight: 700 }}>
+        <AnswerLink href="/share" style={{ fontWeight: 700 }}>
           Share your idea →
-        </Link>
+        </AnswerLink>
       </p>
     </>
   );

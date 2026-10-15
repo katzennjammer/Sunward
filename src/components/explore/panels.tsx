@@ -11,6 +11,7 @@ import { HEADER_SERIF, eyebrow } from "@/lib/styles";
 import { SAVED_SOURCES_KEY, useSavedSet } from "@/lib/useSavedSet";
 import { useSideSummary } from "@/components/topic/side-summaries";
 import { ClaimBadge, Evidence } from "./claims";
+import { AnswerLink } from "@/components/AnswerLink";
 
 /* Shared pieces for the topic views (hexagonal prism, Brain Form, 3D maze): styles, the details panel and toggles. */
 
@@ -517,9 +518,9 @@ export function GroupPanel({
       {list.length === 0 && (
         <p style={{ margin: 0, fontSize: 16, color: "var(--fg2)" }}>
           No one has answered on this side yet.{" "}
-          <Link href={`/share?t=${topic.slug}&side=${g}`} style={{ fontWeight: 700 }}>
+          <AnswerLink href={`/share?t=${topic.slug}&side=${g}`} style={{ fontWeight: 700 }}>
             Be the first →
-          </Link>
+          </AnswerLink>
         </p>
       )}
       <ul

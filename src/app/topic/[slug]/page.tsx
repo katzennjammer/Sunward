@@ -15,6 +15,7 @@ import { plain } from "@/data/topics/stats";
 import { timeAgo } from "@/data/topics/list";
 import { getSideSummaries, getTopic, getTopicAnswers, getTopicTruth, getTopicUpdates } from "@/lib/data";
 import { SERIF, borderTop18, eyebrow, tilde } from "@/lib/styles";
+import { AnswerLink } from "@/components/AnswerLink";
 
 export async function generateMetadata({ params }: PageProps<"/topic/[slug]">): Promise<Metadata> {
   const topic = await getTopic((await params).slug);
@@ -140,7 +141,7 @@ function ShareCta({ href }: { href: string }) {
         <p style={{ margin: 0, fontSize: 21, color: "var(--fg2)" }}>
           Your experience counts as much as anyone&apos;s. Add your side and explain why you think so.
         </p>
-        <Link
+        <AnswerLink
           href={href}
           className="hv-accent-btn"
           style={{
@@ -155,7 +156,7 @@ function ShareCta({ href }: { href: string }) {
           }}
         >
           Share your viewpoint →
-        </Link>
+        </AnswerLink>
       </div>
     </section>
   );

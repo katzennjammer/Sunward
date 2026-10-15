@@ -2,13 +2,13 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { SideSummariesContext } from "@/components/topic/side-summaries";
-import Link from "next/link";
 import { type AnswerStats, type SideCover } from "@/data/topics/stats";
 import { countryName } from "@/data/countries";
 import type { TopicData } from "@/data/topics/types";
 import { ClaimBadge } from "@/components/explore/claims";
 import { accentBtn, fmt, linkBtn, pillBtn, useReducedMotion } from "@/components/explore/panels";
 import { SERIF } from "@/lib/styles";
+import { AnswerLink } from "@/components/AnswerLink";
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 const STEP_DEG = 60; // six faces
@@ -206,9 +206,9 @@ export function HexPrism({
                   ) : (
                     <p style={{ margin: 0, fontSize: 16, color: "var(--fg2)" }}>
                       No one has answered on this side yet.{" "}
-                      <Link href={`/share?t=${topic.slug}&side=${i}`} style={{ fontWeight: 700 }}>
+                      <AnswerLink href={`/share?t=${topic.slug}&side=${i}`} style={{ fontWeight: 700 }}>
                         Be the first →
-                      </Link>
+                      </AnswerLink>
                     </p>
                   )}
                 </div>

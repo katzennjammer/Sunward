@@ -14,6 +14,7 @@ import { PersonLink } from "@/components/PersonLink";
 import { Avatar } from "@/components/explore/panels";
 import { FeedVote, MoreAnswers, PostShare, TopAnswer } from "./PostParts";
 import { PaintingDot } from "./PaintingDot";
+import { AnswerLink } from "@/components/AnswerLink";
 
 export type FeedTab = FeedSort | "following" | "foryou";
 type View = "foryou" | "all" | "following";
@@ -312,9 +313,9 @@ function TopicCard({ t, compact = false }: { t: TopicListItem; compact?: boolean
           </svg>
           {fmt(t.answers)}
         </Link>
-        <Link href={`/share?t=${t.slug}`} className="hv-accent-bg" style={{ ...actionPill, marginLeft: "auto", color: "var(--on-accent)", background: "var(--accent)", padding: "6px 14px" }}>
+        <AnswerLink href={`/share?t=${t.slug}`} className="hv-accent-bg" style={{ ...actionPill, marginLeft: "auto", color: "var(--on-accent)", background: "var(--accent)", padding: "6px 14px" }}>
           Answer
-        </Link>
+        </AnswerLink>
       </div>
     </article>
   );
@@ -422,9 +423,9 @@ function TopicPost({ t, lead = false }: { t: TopicListItem; lead?: boolean }) {
           </Link>
           <PostShare t={t} style={actionPill} />
           <FollowTopicButton slug={t.slug} title={t.title} compact />
-          <Link href={`/share?t=${t.slug}`} className="hv-accent-bg" style={{ ...actionPill, marginLeft: "auto", color: "var(--on-accent)", background: "var(--accent)", padding: "7px 16px" }}>
+          <AnswerLink href={`/share?t=${t.slug}`} className="hv-accent-bg" style={{ ...actionPill, marginLeft: "auto", color: "var(--on-accent)", background: "var(--accent)", padding: "7px 16px" }}>
             Answer
-          </Link>
+          </AnswerLink>
         </div>
       </div>
     </article>

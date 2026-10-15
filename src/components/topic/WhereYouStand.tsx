@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import Link from "next/link";
 import { closestGroup, type AnswerStats } from "@/data/topics/stats";
 import { MIN_ANSWERS, type TopicData } from "@/data/topics/types";
 import { ClaimBadge } from "@/components/explore/claims";
@@ -10,6 +9,7 @@ import { HEADER_SERIF, eyebrow } from "@/lib/styles";
 import { useStored } from "@/lib/useStored";
 import { usePrefs } from "@/components/PrefsProvider";
 import { getSupabase } from "@/lib/supabase/client";
+import { AnswerLink } from "@/components/AnswerLink";
 
 /** What the visitor chose: their group, and whether key 0 matters to them (null = skipped). */
 export type Stand = { g: number; key0: boolean | null };
@@ -166,9 +166,9 @@ export function WhereYouStand({
             See your side →
           </button>
           {!answered && (
-            <Link href={`/share?t=${topic.slug}&side=${stand.g}`} style={{ fontWeight: 700, fontSize: 17 }}>
+            <AnswerLink href={`/share?t=${topic.slug}&side=${stand.g}`} style={{ fontWeight: 700, fontSize: 17 }}>
               Add your answer
-            </Link>
+            </AnswerLink>
           )}
           <button
             type="button"

@@ -13,6 +13,7 @@ import { categoryHref, topicCategories } from "@/data/content";
 import { useTopics } from "./TopicsProvider";
 import { HEADER_SERIF } from "@/lib/styles";
 import { ArrowUpRight } from "./icons";
+import { AnswerLink } from "@/components/AnswerLink";
 
 type Props = {
   /** Prefix for the in-page nav anchors: "" on Home, "/" elsewhere. */
@@ -348,9 +349,9 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
               {shareHref && (
                 <div style={{ margin: "10px 14px 4px", paddingTop: 12, borderTop: "1px solid rgb(var(--fg-rgb) / .15)" }}>
                   <p style={{ margin: "0 0 8px", fontSize: 14, color: "var(--fg3)" }}>Know something from your own life or work?</p>
-                  <Link href={shareHref} onClick={close} style={{ fontSize: 16, fontWeight: 700 }}>
+                  <AnswerLink href={shareHref} onClick={close} style={{ fontSize: 16, fontWeight: 700 }}>
                     Share a viewpoint →
-                  </Link>
+                  </AnswerLink>
                 </div>
               )}
             </div>
