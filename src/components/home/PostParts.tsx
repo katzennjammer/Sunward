@@ -157,37 +157,6 @@ export function FeedVote({ t, row = false }: { t: TopicListItem; row?: boolean }
   );
 }
 
-/**
- * The sides as a Reddit-style poll: each side's share of the answers as a
- * bar, with the number written out. The top three by answers, or the first
- * three before anyone answers.
- */
-export function SidePoll({ t }: { t: TopicListItem }) {
-  const total = t.perSide.reduce((a, b) => a + b, 0);
-  const order = t.sideNames.map((name, i) => ({ name, n: t.perSide[i] ?? 0, i }));
-  if (total) order.sort((a, b) => b.n - a.n || a.i - b.i);
-  const top = order.slice(0, 3);
-  const rest = t.sideNames.length - top.length;
-  return (
-    <div className="sw-poll" aria-label={`${t.groups} sides${total ? `, ${fmt(total)} answers` : ""}`} role="group">
-      {top.map((s) => {
-        const share = total ? Math.round((s.n / total) * 100) : 0;
-        return (
-          <div key={s.name} className="sw-poll-row" title={total ? `${s.name}: ${fmt(s.n)} of ${fmt(total)} answers (${share}%)` : s.name}>
-            <span className="sw-poll-fill" aria-hidden="true" style={{ width: `${share}%` }} />
-            <span className="sw-poll-name">{s.name}</span>
-            <span className="sw-poll-num">{total ? `${share}%` : ""}</span>
-          </div>
-        );
-      })}
-      <p className="sw-poll-foot">
-        {total ? `${fmt(total)} ${total === 1 ? "answer" : "answers"}` : "No answers yet"}
-        {rest > 0 ? ` · ${rest} more ${rest === 1 ? "side" : "sides"}` : ""}
-      </p>
-    </div>
-  );
-}
-
 /** Share a topic: the phone's share sheet, or copy the link. */
 export function PostShare({ t, style }: { t: TopicListItem; style: CSSProperties }) {
   const [copied, setCopied] = useState(false);
@@ -239,25 +208,3 @@ export function TopAnswer({ t }: { t: TopicListItem }) {
   );
 }
 
-/** "Priya, Chen and 34 others answered", with their faces (each opens a profile card). */
-export function Voices({ t }: { t: TopicListItem }) {
-  const v = t.voices ?? [];
-  if (!v.length) return null;
-  const named = v.slice(0, 2).map((p) => p.name);
-  const others = t.answers - named.length;
-  return (
-    <p style={{ margin: "10px 0 0", display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "var(--fg3)" }}>
-      <span className="sw-avatar-stack">
-        {v.map((p) => (
-          <PersonLink key={p.id} person={p} style={{ display: "block", borderRadius: "50%" }}>
-            <Avatar name={p.name} size={24} />
-            <span className="sr-only">{p.name}</span>
-          </PersonLink>
-        ))}
-      </span>
-      <span>
-        {others > 0 ? `${named.join(", ")} and ${fmt(others)} ${others === 1 ? "other" : "others"} answered` : `${named.join(" and ")} answered`}
-      </span>
-    </p>
-  );
-}

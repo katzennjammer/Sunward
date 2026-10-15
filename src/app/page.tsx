@@ -6,7 +6,7 @@ import { HeroSearch } from "@/components/home/HeroSearch";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import type { FeedTab } from "@/components/home/TopicFeed";
 import { HomeSwitch } from "@/components/home/HomeSwitch";
-import { sortTopics, toListItem, topicStatLine } from "@/data/topics/list";
+import { toListItem, topicStatLine } from "@/data/topics/list";
 import { getFeedPeople, getTopicStats, getTopics } from "@/lib/data";
 import { SERIF, borderTop18, container } from "@/lib/styles";
 
@@ -26,10 +26,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const initialTab = TABS.find((t) => t === sort);
   const initialCat = one(params.cat) ?? null;
   const list = topics.map((t) => ({ ...toListItem(t, stats[t.slug]), top: people[t.slug]?.top ?? null, voices: people[t.slug]?.voices ?? [] }));
-  const hot = sortTopics(list, "hot");
   const statLines = Object.fromEntries(list.map((t) => [t.slug, topicStatLine(t)]));
-  // The featured topic (the hottest), for the signed-in dashboard.
-  const towerItem = hot[0];
 
   // Hero (signed-out visitors): as simple as a search page. The sun (the truth) at the top, the question box in the
   // middle, and Bruegel's tower (everyone's knowledge, built together) rising toward it from below.
@@ -81,7 +78,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         hero={hero}
         footer={footer}
         topics={list}
-        tower={towerItem ?? null}
         signedInHint={signedInHint}
         initialTab={initialTab}
         initialCat={initialCat}

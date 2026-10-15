@@ -468,67 +468,39 @@ html:has(.toi-home) {
   }
 }
 
-/* ---------------------------------------------------------------- Home feed (Reddit-style) */
-/* Three columns on wide screens: left (join card or navigation), the feed, right (topics, you, links). */
-.sw-3col {
-  display: grid;
-  grid-template-columns: 250px minmax(0, 1fr) 320px;
-  gap: 22px;
-  align-items: start;
+/* ---------------------------------------------------------------- Home */
+/* Signed in: a small sun, the greeting and the question box, centred like the landing page. */
+.sw-home-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: clamp(28px, 6vh, 56px) !important;
+  padding-bottom: 8px !important;
 }
-.sw-3col-left,
-.sw-3col-right {
-  position: sticky;
-  top: 20px;
-  display: grid;
-  gap: 12px;
-  max-height: calc(100vh - 40px);
-  overflow-y: auto;
-  /* Taller than the screen: scroll on their own, with a thin bar so it's clear there's more. */
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--fg-rgb) / 0.25) transparent;
-  padding-right: 2px;
-}
-/* Cards may never be wider than their column (long topic titles get "…" instead). */
-.sw-3col-left,
-.sw-3col-right {
-  grid-template-columns: minmax(0, 1fr);
-}
-.sw-3col-left > *,
-.sw-3col-right > * {
-  min-width: 0;
-}
-/* Shown only where the left column is hidden (and the other way round). */
-.sw-wide-only {
+.sw-home-sun {
   display: block;
+  width: 64px;
+  aspect-ratio: 1;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 26px 4px rgba(255, 110, 40, 0.45),
+    0 0 70px 20px rgba(255, 90, 30, 0.14);
 }
-.sw-narrow-only {
-  display: none;
+.sw-home-sun img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.14);
 }
-@media (max-width: 1279.98px) {
-  .sw-3col {
-    grid-template-columns: minmax(0, 1fr) 320px;
-  }
-  .sw-3col-left {
-    display: none;
-  }
-  .sw-wide-only {
-    display: none;
-  }
-  .sw-narrow-only {
-    display: block;
-  }
-}
-@media (max-width: 999.98px) {
-  .sw-3col {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .sw-3col-right {
-    position: static;
-    max-height: none;
-    overflow: visible;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  }
+/* One column of topics, at a comfortable reading width. */
+.sw-home-feed {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 32px 0 72px;
+  scroll-margin-top: 20px;
 }
 .sw-post {
   display: block;
@@ -963,61 +935,6 @@ html:has(.toi-home) {
   border-left: 3px solid var(--accent);
   display: grid;
 }
-.sw-poll {
-  margin-top: 12px;
-  display: grid;
-  gap: 5px;
-  max-width: 560px;
-}
-.sw-poll-row {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: var(--bar-track);
-  overflow: hidden;
-  font-size: 14px;
-}
-.sw-poll-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--bar);
-  opacity: 0.22;
-  border-radius: 0 4px 4px 0;
-}
-.sw-poll-fill::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--bar);
-  border-radius: 0 4px 4px 0;
-}
-.sw-poll-row > span:not(.sw-poll-fill) {
-  position: relative;
-}
-.sw-poll-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--fg);
-}
-.sw-poll-num {
-  flex: none;
-  font-weight: 700;
-  color: var(--fg2);
-  font-variant-numeric: tabular-nums;
-}
-.sw-poll-foot {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--fg3);
-}
 .sw-rpost-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1104,15 +1021,6 @@ html:has(.toi-home) {
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--sunk);
-}
-.sw-avatar-stack {
-  display: inline-flex;
-}
-.sw-avatar-stack > .sw-person-link + .sw-person-link {
-  margin-left: -8px;
-}
-.sw-avatar-stack .sw-person-link > a {
-  box-shadow: 0 0 0 2px var(--card);
 }
 .sw-person-link {
   position: relative;
