@@ -197,7 +197,7 @@ const ANSWERS = {
     [0, "Short sessions with breaks", "25 minutes of study, 5 minutes break. I get more done."],
   ],
   friends: [
-    [0, "Join a weekly club", "I joined a Sunday hiking group. Seeing the same faces every week turned them into friends."],
+    [0, "Join a weekly club", "I joined a Sunday hiking group. Seeing the same faces every week, we became friends."],
     [1, "Ask first, people are shy too", "I invited a colleague for lunch. Now she is my best friend in Hong Kong."],
     [2, "Ask questions and listen", "People like being listened to. I ask about their family and their home town."],
     [3, "Say hello to neighbours", "I started greeting my neighbours in the lift. Now we share food at festivals."],
@@ -217,7 +217,7 @@ const ANSWERS = {
   tomatoes: [
     [0, "Sunniest spot you have", "My rooftop tomatoes in full sun did great. The ones in shade gave almost nothing."],
     [1, "Water deeply, not a little every day", "Deep watering twice a week stopped my tomatoes from cracking."],
-    [2, "Good soil and compost", "I mix kitchen compost into the soil. Much bigger plants this year."],
+    [2, "Good soil and compost", "I mix kitchen compost in with the soil. Much bigger plants this year."],
     [3, "Tie them to a stick", "Without support the stems broke in the typhoon. Now I tie them every week."],
     [4, "Buy strong seedlings", "Strong seedlings from the farm shop grew much better than my seeds."],
     [5, "Remove spotted leaves early", "I pick off yellow and spotted leaves early. It stops the disease spreading."],
