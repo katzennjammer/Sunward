@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { ChatProvider } from "@/components/chat/ChatProvider";
 import { InlineScript } from "@/components/InlineScript";
 import { PrefsProvider } from "@/components/PrefsProvider";
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <ChatProvider>{children}</ChatProvider>
           </PrefsProvider>
         </TopicsProvider>
+        <Analytics />
       </body>
     </html>
   );
