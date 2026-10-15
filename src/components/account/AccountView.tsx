@@ -102,6 +102,7 @@ export function AccountView() {
           ["#questions", "Questions"],
           ["#history", "Search history"],
           ["#profile", "Profile"],
+          ["#delete", "Delete account"],
         ].map(([href, text]) => (
           <a key={href} href={href} className="sw-card" style={{ flex: "none", fontSize: 15, color: "var(--fg)", borderRadius: 999, padding: "7px 14px" }}>
             {text}
@@ -119,12 +120,86 @@ export function AccountView() {
         <button type="button" style={ghost} onClick={() => signOut()}>
           Sign out
         </button>
-        <span style={{ fontSize: 15, color: "var(--fg3)" }}>
-          To delete your account and everything you shared, email{" "}
-          <a href={`mailto:${CONTACT_EMAIL}?subject=Delete%20my%20Sunward%20account`}>{CONTACT_EMAIL}</a>.
-        </span>
       </div>
+      <DeleteAccountCard />
     </section>
+  );
+}
+
+/**
+ * Delete the account and everything in it (answers, replies, votes, messages,
+ * follows, history), straight away. Typing DELETE stops it happening by accident.
+ */
+function DeleteAccountCard() {
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const go = async (e: FormEvent) => {
+    e.preventDefault();
+    const supabase = getSupabase();
+    if (!supabase || typed.trim().toUpperCase() !== "DELETE") return;
+    setBusy(true);
+    setMsg("");
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) {
+      setBusy(false);
+      // The database update isn't on this site yet: fall back to asking by email.
+      setMsg(
+        error.code === "PGRST202" || /delete_my_account/.test(error.message)
+          ? `This isn't switched on yet. Email ${CONTACT_EMAIL} and we will delete it within 30 days.`
+          : `Couldn't delete it: ${error.message}`,
+      );
+      return;
+    }
+    // The account is gone, so only clear this browser's sign-in, then start fresh.
+    await supabase.auth.signOut({ scope: "local" });
+    window.location.assign("/");
+  };
+  return (
+    <div id="delete" className="sw-card" style={{ ...card, display: "flex", flexDirection: "column", gap: 14 }}>
+      <h2 style={h2}>Delete your account</h2>
+      <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5, color: "var(--fg2)" }}>
+        This deletes your account and everything you shared: answers, replies, votes, messages, who you follow and your search history. It happens straight away and can&apos;t be undone.
+      </p>
+      {!open ? (
+        <button type="button" style={{ ...ghost, color: "var(--error-text)", borderColor: "var(--error-text)" }} onClick={() => setOpen(true)}>
+          Delete my account…
+        </button>
+      ) : (
+        <form onSubmit={go} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <label style={label}>
+            Type DELETE to confirm
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} style={input} />
+          </label>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <button
+              type="submit"
+              disabled={busy || typed.trim().toUpperCase() !== "DELETE"}
+              style={{ ...button, background: "var(--error-text)", color: "var(--bg)", opacity: busy || typed.trim().toUpperCase() !== "DELETE" ? 0.5 : 1 }}
+            >
+              {busy ? "Deleting…" : "Delete everything"}
+            </button>
+            <button
+              type="button"
+              style={ghost}
+              onClick={() => {
+                setOpen(false);
+                setTyped("");
+                setMsg("");
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+      {msg && (
+        <p role="alert" style={{ margin: 0, fontSize: 16, color: "var(--error-text)" }}>
+          {msg}
+        </p>
+      )}
+    </div>
   );
 }
 

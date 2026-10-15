@@ -11,7 +11,7 @@ About 15 minutes.
    Sunward doesn't need it).
 
 ## 2. Create the tables
-In the project, open **SQL Editor → New query** and run these ten files,
+In the project, open **SQL Editor → New query** and run these eleven files,
 in this order (paste the whole file, click **Run**, wait for "Success"):
 
 1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
@@ -35,7 +35,11 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
 9. `supabase/migrations/20261020000000_feed_people.sql`: the top answer and
    the people who answered each topic, for the feed. Editor-safe copy:
    `supabase/editor/feed_people.sql`.
-10. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
+10. `supabase/migrations/20261021000000_safety.sql`: privacy fixes (nobody can
+   check who blocked whom; only editors see that a message was reported;
+   profiles leave out answers on unpublished topics) and the "Delete your
+   account" button. Editor-safe copy: `supabase/editor/safety.sql`.
+11. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
    topics that are new in the file and leaves the ones you have alone.
 
 Make sure nothing is highlighted in the editor when you click **Run** (with
@@ -131,6 +135,10 @@ testing. Before launch, add your own SMTP (e.g. Resend) under
 3. Share a viewpoint on a topic → it appears under **From real people** on
    that topic and in **Your account → Your answers**.
 4. Try **Continue with Google** and **Forgot password?**.
+
+**For developers:** `npm run test:db` runs every migration in a throwaway
+in-memory Postgres and checks the security rules (who can read, edit and
+delete what). Run it after changing any SQL file.
 
 ## What's stored where
 | Table | Who can read | Who can write |

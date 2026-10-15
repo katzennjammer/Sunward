@@ -57,7 +57,8 @@ export default function PrivacyPage() {
           show ads, or use tracking cookies; the only cookies keep you signed in. The fonts load from Google Fonts. To show “What other sources say”, what you type in search (and each topic&apos;s question) is also sent, without your name or account, to Wikipedia and to PubMed (the US National Library of Medicine). Each topic&apos;s question, and a search when you press “Get an AI overview”, is also sent to our AI provider (Alibaba Cloud Model Studio) to search the web and sum up what it finds. Your light or dark choice is kept in your own browser.
         </Part>
         <Part title="Removing your data">
-          You can edit or delete any answer and clear your search history yourself. To delete your account and everything you shared, email{" "}
+          You can edit or delete any answer and clear your search history yourself. To delete your account and everything you shared, use
+          &quot;Delete your account&quot; at the bottom of your account page: it happens straight away. If you can&apos;t sign in, email{" "}
           <a href={`mailto:${EMAIL}?subject=Delete%20my%20Sunward%20account`}>{EMAIL}</a> and we will do it within 30 days.
         </Part>
       </article>
