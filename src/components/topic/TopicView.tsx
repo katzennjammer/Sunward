@@ -80,7 +80,7 @@ export function TopicView({
   const [reported, setReported] = useState<ReadonlySet<number>>(new Set());
   const [view, setView] = useState<View>("prism");
   // The 3D views (and "who says what") only open when someone asks for them: the page stays simple.
-  const [threeD, setThreeD] = useState(false);
+  const [threeD, setThreeD] = useState(true);
   const [showTruth, setShowTruth] = useState(false);
   const [sel, setSel] = useState<Selection>({ kind: "none" });
   const [listLimit, setListLimit] = useState(100);
@@ -344,7 +344,7 @@ export function TopicView({
             Every side
           </h2>
           <button type="button" aria-expanded={threeD} onClick={() => setThreeD((v) => !v)} className="sw-card" style={{ ...shareBtn, font: "inherit", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
-            {threeD ? "Hide the 3D views" : "See it in 3D"}
+            {threeD ? "Show as a list" : "See it in 3D"}
           </button>
         </div>
 
