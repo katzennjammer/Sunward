@@ -343,7 +343,7 @@ export function PeopleYouMayKnow({ owner }: { owner: string }) {
             <button
               type="button"
               onClick={() => follows.togglePerson(p.id, p.display_name)}
-              style={{ width: "100%", font: "inherit", fontSize: 14, fontWeight: 700, color: follows.people.has(p.id) ? "var(--fg)" : "var(--accent-text)", background: follows.people.has(p.id) ? "rgb(var(--fg-rgb) / .08)" : "rgb(255 122 77 / .14)", border: 0, borderRadius: 10, padding: "8px 0", cursor: "pointer" }}
+              style={{ width: "100%", font: "inherit", fontSize: 14, fontWeight: 700, color: follows.people.has(p.id) ? "var(--fg)" : "var(--accent-text)", background: follows.people.has(p.id) ? "rgb(var(--fg-rgb) / .08)" : "rgb(var(--accent-rgb) / .14)", border: 0, borderRadius: 10, padding: "8px 0", cursor: "pointer" }}
             >
               {follows.people.has(p.id) ? "Following ✓" : "+ Follow"}
             </button>

@@ -144,7 +144,7 @@ function Part({ contribution }: { contribution: Contribution }) {
       {badges.length > 0 && (
         <ul aria-label="Badges" style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
           {badges.map((b) => (
-            <li key={b.name} title={b.why} style={{ fontSize: 14, fontWeight: 600, padding: "5px 12px", borderRadius: 999, background: "rgb(255 122 77 / .14)", color: "var(--accent-text)" }}>
+            <li key={b.name} title={b.why} style={{ fontSize: 14, fontWeight: 600, padding: "5px 12px", borderRadius: 999, background: "rgb(var(--accent-rgb) / .14)", color: "var(--accent-text)" }}>
               {`☀ ${b.name}`}
             </li>
           ))}

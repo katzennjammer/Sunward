@@ -1,17 +1,25 @@
 import type { CSSProperties } from "react";
 import { CLAIM_LABELS, TRUTH_STATUS, type ClaimKind, type TopicSource, type TruthStatus } from "@/data/topics/types";
 
-/** Badge colours per claim label, as drawn on the 3D faces. */
+/** Badge colours per claim label, as drawn on the 3D faces (black and white, like the rest of the site). */
 export const CLAIM_COLORS: Record<ClaimKind, { bg: string; fg: string }> = {
-  "hard-truth": { bg: "#e0392b", fg: "#fff6ef" },
-  popular: { bg: "#f3eee2", fg: "#17231c" },
-  disputed: { bg: "#f2b134", fg: "#17231c" },
+  "hard-truth": { bg: "#17231c", fg: "#f6f1e6" },
+  popular: { bg: "#f6f1e6", fg: "#17231c" },
+  disputed: { bg: "#cfc9bc", fg: "#17231c" },
 };
 
-/** Page (HTML) badge colours; "Popular belief" swaps with the theme so it never blends into the page. */
-const CLAIM_CSS: Record<ClaimKind, { bg: string; fg: string }> = {
-  ...CLAIM_COLORS,
-  popular: { bg: "var(--fg)", fg: "var(--bg)" },
+/**
+ * Page (HTML) badges, told apart by line, not colour: solid ink for backed by
+ * evidence, an outline for popular belief, a hatched outline for disputed.
+ */
+const CLAIM_CSS: Record<ClaimKind, CSSProperties> = {
+  "hard-truth": { color: "var(--badge-paper)", background: "var(--badge-ink)", border: "1.5px solid var(--badge-ink)" },
+  popular: { color: "var(--badge-ink)", background: "transparent", border: "1.5px solid var(--badge-ink)" },
+  disputed: {
+    color: "var(--badge-ink)",
+    background: "repeating-linear-gradient(135deg, color-mix(in srgb, var(--badge-ink) 18%, transparent) 0 2px, transparent 2px 6px)",
+    border: "1.5px solid var(--badge-ink)",
+  },
 };
 
 export function ClaimBadge({ kind, style }: { kind: ClaimKind; style?: CSSProperties }) {
@@ -27,10 +35,9 @@ export function ClaimBadge({ kind, style }: { kind: ClaimKind; style?: CSSProper
         textTransform: "uppercase",
         lineHeight: 1.2,
         whiteSpace: "nowrap",
-        color: c.fg,
-        background: c.bg,
+        ...c,
         borderRadius: 999,
-        padding: "5px 11px",
+        padding: "4px 10px",
         ...style,
       }}
     >
@@ -69,11 +76,12 @@ export function TruthBadge({ status, style }: { status: TruthStatus; style?: CSS
         textTransform: "uppercase",
         lineHeight: 1.2,
         whiteSpace: "nowrap",
-        color: c ? c.fg : "currentColor",
-        background: c ? c.bg : "transparent",
-        border: c ? 0 : "1px dashed currentColor",
+        color: "currentColor",
+        background: "transparent",
+        border: "1px dashed currentColor",
+        ...c,
         borderRadius: 999,
-        padding: c ? "5px 11px" : "4px 10px",
+        padding: "4px 10px",
         opacity: c ? 1 : 0.8,
         ...style,
       }}

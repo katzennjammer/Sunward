@@ -505,6 +505,7 @@ function HardTruthCard({
   return (
     <div
       id="hard-truth"
+      className="sw-inverse"
       role="region"
       aria-labelledby="ht-label"
       style={{
@@ -567,7 +568,7 @@ function HardTruthCard({
               aria-valuetext={`${pct}% of ${fmt(t.people)} people back it`}
               style={{ position: "relative", marginTop: 12, height: 14, borderRadius: 999, background: "rgb(var(--inv-fg-rgb) / .14)", overflow: "hidden" }}
             >
-              <div style={{ width: `${pct}%`, height: "100%", background: "#e0392b", borderRadius: 999 }} />
+              <div style={{ width: `${pct}%`, height: "100%", background: "var(--inv-fg)", borderRadius: 999 }} />
               {/* Where it becomes a hard truth */}
               <span aria-hidden="true" style={{ position: "absolute", top: 0, bottom: 0, left: "90%", width: 2, background: "var(--inv-fg)" }} />
             </div>

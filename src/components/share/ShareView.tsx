@@ -294,7 +294,7 @@ export function ShareView({
                             textAlign: "left",
                             font: "inherit",
                             color: "var(--fg)",
-                            background: on ? "rgb(255 122 77 / .14)" : undefined,
+                            background: on ? "rgb(var(--accent-rgb) / .14)" : undefined,
                             border: on ? "1px solid var(--accent)" : 0,
                             borderRadius: 16,
                             padding: "12px 14px",
@@ -455,7 +455,7 @@ export function ShareView({
               margin: "0 auto 40px",
               borderRadius: "50%",
               overflow: "hidden",
-              border: "1px solid rgb(255 122 77 / .6)",
+              border: "1px solid rgb(var(--accent-rgb) / .6)",
               padding: 8,
             }}
           >

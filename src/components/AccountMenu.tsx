@@ -68,7 +68,7 @@ export function AccountMenu({ user }: { user: User }) {
           border: "2px solid var(--accent)",
           padding: 0,
           overflow: "hidden",
-          background: "rgb(255 122 77 / .15)",
+          background: "rgb(var(--accent-rgb) / .15)",
           color: "var(--fg)",
           font: "inherit",
           fontWeight: 700,

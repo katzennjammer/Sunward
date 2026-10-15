@@ -23,17 +23,18 @@
   --fg2: #e6e2da;
   --fg3: #bdb9b1;
   --fg4: #a9a59d;
-  --accent: #ff7a4d; /* fills, borders, marks: the sun */
-  --accent-hover: #ff9670;
-  --accent-text: #ff8a5f; /* orange text: headings, links, numbers */
-  --accent-text-hover: #ffab8a;
-  --on-accent: #111;
+  --accent: #f7f4ee; /* fills, borders, marks: one ink colour (black and white line style) */
+  --accent-rgb: 247 244 238;
+  --accent-hover: #ffffff;
+  --accent-text: #f7f4ee; /* links and numbers: ink, underlined where they are links */
+  --accent-text-hover: #ffffff;
+  --on-accent: #121110;
   --surface: #1c1b19; /* menus, dialogs, image placeholders */
   --card: #191816; /* cards on the page */
   --line: rgb(247 244 238 / 0.12); /* hairline borders */
   --line-strong: rgb(247 244 238 / 0.26);
   --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.45); /* menus and dialogs only */
-  --bar: #ff7a4d; /* single-series bars (3:1 against cards) */
+  --bar: #f7f4ee; /* single-series bars */
   --bar-track: rgb(247 244 238 / 0.06);
   --sunk: rgba(255, 255, 255, 0.03); /* recessed panels */
   --stage: #0d0c0b; /* 3D stage background */
@@ -41,16 +42,16 @@
   --inv-fg: #141414;
   --inv-fg-rgb: 20 20 20;
   --inv-muted: #46423b;
-  --inv-accent: #a33a12;
+  --inv-accent: #141414;
   --field-bg: #0e0d0c; /* search box, inputs, suggestion list */
   --field-fg: #f7f4ee;
   --field-hover: #1f1f1f;
   --warn: #f2b134;
-  --key0: #ff9d8a;
+  --key0: #f7f4ee;
   --error-text: #ffa27f;
   --control-bg: rgba(10, 10, 10, 0.78); /* buttons floating over the 3D stage */
   --maze-line: #cfcac0; /* legend swatches, match ExploreScene's palettes */
-  --maze-hover: #ffd166;
+  --maze-hover: #ffffff;
   --glass-panel: var(--surface); /* menus and dialogs (solid; the name is kept for older styles) */
   --bg-image: none;
 }
@@ -62,17 +63,18 @@
   --fg2: #2c3a31;
   --fg3: #4d5a50;
   --fg4: #5c665d;
-  --accent: #ff7a4d;
-  --accent-hover: #ff9670;
-  --accent-text: #b4431a;
-  --accent-text-hover: #8c3211;
-  --on-accent: #17231c;
+  --accent: #17231c;
+  --accent-rgb: 23 35 28;
+  --accent-hover: #34433a;
+  --accent-text: #17231c;
+  --accent-text-hover: #000000;
+  --on-accent: #f6f1e6;
   --surface: #fffdf8;
   --card: #fffdf8;
   --line: rgb(23 35 28 / 0.13);
   --line-strong: rgb(23 35 28 / 0.28);
   --shadow-pop: 0 10px 30px rgba(23, 35, 28, 0.14);
-  --bar: #d9541f;
+  --bar: #17231c;
   --bar-track: rgb(23 35 28 / 0.05);
   --sunk: rgba(23, 35, 28, 0.035);
   --stage: #ebe4d4;
@@ -80,18 +82,34 @@
   --inv-fg: #f3eee2;
   --inv-fg-rgb: 243 238 226;
   --inv-muted: #c9cdbf;
-  --inv-accent: #ff9b73;
+  --inv-accent: #f3eee2;
   --field-bg: #fffdf8;
   --field-fg: #17231c;
   --field-hover: #efe8d8;
   --warn: #8a5a00;
-  --key0: #b8402b;
+  --key0: #17231c;
   --error-text: #b23d12;
   --control-bg: rgba(255, 253, 248, 0.9);
   --maze-line: #3f5a4a;
-  --maze-hover: #d98e00;
+  --maze-hover: #17231c;
   --glass-panel: var(--surface);
   --bg-image: none;
+}
+
+/* The landing hero keeps its own look: the orange of the sun photo. */
+.sw-force-dark {
+  --accent: #ff7a4d;
+  --accent-rgb: 255 122 77;
+  --accent-hover: #ff9670;
+  --accent-text: #ff8a5f;
+  --accent-text-hover: #ffab8a;
+  --on-accent: #111;
+}
+
+/* Badge ink: the page's, unless inside .sw-inverse (below). */
+:root {
+  --badge-ink: var(--fg);
+  --badge-paper: var(--bg);
 }
 
 /* Equivalent of the design runtime's full-page CSS (support.js FULL_PAGE_CSS) */
@@ -124,9 +142,17 @@ body {
 a {
   color: var(--accent-text);
   text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 a:hover {
   color: var(--accent-text-hover);
+  text-decoration-line: underline;
+}
+/* Badges and bars inside the dark "hard truth" card use its ink, not the page's. */
+.sw-inverse {
+  --badge-ink: var(--inv-fg);
+  --badge-paper: var(--inv-bg);
 }
 * {
   box-sizing: border-box;

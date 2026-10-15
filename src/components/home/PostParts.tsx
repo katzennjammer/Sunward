@@ -66,8 +66,8 @@ const arrow = (on: boolean, up: boolean): CSSProperties => ({
   border: 0,
   borderRadius: 8,
   cursor: "pointer",
-  color: on ? (up ? "var(--accent-text)" : "#5b7cc4") : "var(--fg3)",
-  background: on ? (up ? "rgb(255 122 77 / .14)" : "rgb(91 124 196 / .14)") : "transparent",
+  color: on ? "var(--fg)" : "var(--fg3)",
+  background: on ? (up ? "rgb(var(--accent-rgb) / .14)" : "rgb(var(--fg-rgb) / .08)") : "transparent",
 });
 
 function Arrow({ up }: { up: boolean }) {
@@ -141,7 +141,7 @@ export function FeedVote({ t, row = false }: { t: TopicListItem; row?: boolean }
       <button type="button" aria-pressed={vote === true} aria-label={vote === true ? "You agree with this hard truth. Take it back" : "I agree with this hard truth"} title="I agree" disabled={busy} onClick={agree} style={arrow(vote === true, true)}>
         <Arrow up />
       </button>
-      <span title={counts.people ? `${fmt(counts.backing)} of ${fmt(counts.people)} people back it (${pct}%)` : "No one has weighed in yet"} style={{ fontSize: 14, fontWeight: 700, lineHeight: 1, color: vote === true ? "var(--accent-text)" : vote === false ? "#5b7cc4" : "var(--fg)", minWidth: 18, textAlign: "center" }}>
+      <span title={counts.people ? `${fmt(counts.backing)} of ${fmt(counts.people)} people back it (${pct}%)` : "No one has weighed in yet"} style={{ fontSize: 14, fontWeight: 700, lineHeight: 1, color: "var(--fg)", minWidth: 18, textAlign: "center" }}>
         {fmt(counts.backing)}
         <span className="sr-only"> people back this hard truth</span>
       </span>

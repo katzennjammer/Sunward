@@ -165,7 +165,7 @@ function Row({
           textAlign: "left",
           font: "inherit",
           color: "var(--fg)",
-          background: on ? "rgb(255 122 77 / .12)" : "transparent",
+          background: on ? "rgb(var(--accent-rgb) / .12)" : "transparent",
           border: `1px solid ${on ? "var(--accent)" : "rgb(var(--fg-rgb) / .14)"}`,
           borderRadius: 14,
           padding: "10px 14px",
@@ -177,7 +177,7 @@ function Row({
         </span>
         <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ flex: 1, height: 8, borderRadius: 999, background: "rgb(var(--fg-rgb) / .12)", overflow: "hidden" }}>
-            <span style={{ display: "block", width: `${agree}%`, height: "100%", background: "#e0392b", opacity: few ? 0.55 : 1 }} />
+            <span style={{ display: "block", width: `${agree}%`, height: "100%", background: "var(--bar)", opacity: few ? 0.55 : 1 }} />
           </span>
           <span style={{ width: 92, fontSize: 14, color: "var(--fg2)", whiteSpace: "nowrap" }}>{agree}% agree</span>
         </span>

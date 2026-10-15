@@ -149,7 +149,7 @@ export function BrainForm({
     ctx.clearRect(0, 0, size.w, size.h);
     const css = getComputedStyle(c);
     const fgRgb = css.getPropertyValue("--fg-rgb").trim().split(/\s+/).join(",");
-    const key0Color = css.getPropertyValue("--accent").trim() || "#ff7a4d";
+    const key0Color = css.getPropertyValue("--accent").trim() || "#17231c";
     for (const cl of clouds) {
       for (let k = 0; k < cl.idx.length; k++) {
         ctx.fillStyle = answers[cl.idx[k]].key0 ? key0Color : `rgba(${fgRgb},.42)`;
@@ -304,7 +304,7 @@ export function BrainForm({
             alignItems: "center",
             justifyContent: "center",
             textAlign: "center",
-            boxShadow: "0 0 0 8px rgb(255 122 77 / .15),0 0 0 16px rgb(255 122 77 / .07)",
+            boxShadow: "0 0 0 8px rgb(var(--accent-rgb) / .15),0 0 0 16px rgb(var(--accent-rgb) / .07)",
             pointerEvents: "none",
           }}
         >

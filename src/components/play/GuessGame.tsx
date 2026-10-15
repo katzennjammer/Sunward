@@ -184,7 +184,7 @@ function Round({
                   cursor: done ? "default" : "pointer",
                   borderRadius: 12,
                   padding: "14px 18px",
-                  background: done && isTrue ? "rgb(255 122 77 / .14)" : isPick ? "rgb(var(--fg-rgb) / .08)" : "transparent",
+                  background: done && isTrue ? "rgb(var(--accent-rgb) / .14)" : isPick ? "rgb(var(--fg-rgb) / .08)" : "transparent",
                   border: `1px solid ${done && isTrue ? "var(--accent)" : isPick ? "rgb(var(--fg-rgb) / .6)" : "rgb(var(--fg-rgb) / .22)"}`,
                 }}
               >

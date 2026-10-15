@@ -15,7 +15,7 @@ const chip = (on: boolean): CSSProperties => ({
   fontSize: 14,
   fontWeight: 600,
   color: on ? "var(--accent-text)" : "var(--fg)",
-  background: on ? "rgb(255 122 77 / .16)" : "rgb(var(--fg-rgb) / .07)",
+  background: on ? "rgb(var(--accent-rgb) / .16)" : "rgb(var(--fg-rgb) / .07)",
   border: 0,
   borderRadius: 999,
   padding: "6px 12px",

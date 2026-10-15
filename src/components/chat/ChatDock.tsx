@@ -179,7 +179,7 @@ export function ChatDock() {
                   <Avatar name={name} id={conv?.other_id ?? w.person.id} size={48} />
                 </button>
                 {unread > 0 && (
-                  <span aria-hidden="true" style={{ position: "absolute", top: -3, right: -3, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, background: "#e0392b", color: "#fff", fontSize: 11, fontWeight: 700, lineHeight: "18px", textAlign: "center" }}>
+                  <span aria-hidden="true" style={{ position: "absolute", top: -3, right: -3, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, background: "var(--fg)", color: "var(--bg)", fontSize: 11, fontWeight: 700, lineHeight: "18px", textAlign: "center" }}>
                     {unread > 9 ? "9+" : unread}
                   </span>
                 )}

@@ -154,7 +154,7 @@ export function HexPrism({
                   backfaceVisibility: "hidden",
                   WebkitBackfaceVisibility: "hidden",
                   background: "var(--surface)",
-                  border: "1px solid rgb(255 122 77 / .5)",
+                  border: "1px solid rgb(var(--accent-rgb) / .5)",
                   borderRadius: 14,
                   padding: w < 300 ? 20 : 26,
                   display: "flex",
