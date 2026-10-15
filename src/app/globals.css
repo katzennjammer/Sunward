@@ -13,13 +13,6 @@
   --font-serif: "Instrument Serif";
 }
 
-/*
- * Colour tokens. Dark is the original design; light mode is chosen with
- * <html data-theme="light"> (see ThemeScript / ThemeToggle). Components use
- * these variables instead of hex values so both themes stay in sync.
- *   --fg-rgb / --inv-fg-rgb are channel lists for translucent lines:
- *   rgb(var(--fg-rgb) / .18)
- */
 /* .sw-force-dark: sections that stay dark (cinematic) in light mode too, e.g. the home hero. */
 :root,
 .sw-force-dark {
@@ -61,8 +54,7 @@
   --glass-panel: var(--surface); /* menus and dialogs (solid; the name is kept for older styles) */
   --bg-image: none;
 }
-:root[data-theme="light"],
-:root[data-theme="light"] .sw-hero {
+:root[data-theme="light"] {
   color-scheme: light;
   --bg: #f6f1e6;
   --fg: #17231c;
@@ -178,31 +170,6 @@ textarea::placeholder {
 .sw-card-strong:is(a, button):hover {
   border-color: var(--line-strong);
   background: var(--surface);
-}
-
-/* On load: the hero simply fades in (BlurText and data-blur-in keep their names). */
-@keyframes sw-blur-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.sw-blur-word {
-  display: inline-block;
-  animation: sw-blur-in 0.4s ease-out both;
-  animation-delay: 0s !important;
-}
-[data-blur-in] {
-  animation: sw-blur-in 0.4s ease-out both;
-  animation-delay: 0s !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sw-blur-word,
-  [data-blur-in] {
-    animation: none;
-  }
 }
 
 /* Smooth anchor scrolling existed only on the Home page */
@@ -488,204 +455,8 @@ html:has(.toi-home) {
 .sw-force-dark {
   color: var(--fg);
   background: #000;
-  /* Colour the hero's edges fade into (black at night, paper by day). */
-  --hero-shade-rgb: 0 0 0;
 }
-/*
- * Light mode: the hero turns to paper. The painting is printed onto it
- * (multiply), the sun is a line drawing, and the buttons are ink.
- */
-:root[data-theme="light"] .sw-hero.sw-force-dark {
-  background: var(--bg);
-  --hero-shade-rgb: 246 241 230;
-  --accent: #1d1b17;
-  --accent-hover: #000;
-  --on-accent: #f6f1e6;
-}
-:root[data-theme="light"] .sw-hero .hv-accent-bg:hover {
-  background: #000 !important;
-}
-:root[data-theme="light"] .sw-hero-bg img {
-  mix-blend-mode: multiply;
-  opacity: 0.06 !important;
-}
-:root[data-theme="light"] .sw-tower-art img {
-  mix-blend-mode: multiply;
-  filter: sepia(0.22) saturate(0.85) contrast(1.05);
-}
-
-/*
- * Home hero: full screen. On wide screens the 3D tower fills the whole hero
- * behind the text (the tower stands on the right); below 1000px it sits in the
- * flow between the text and the bottom bar.
- */
-.sw-hero {
-  position: relative;
-  overflow: hidden;
-  min-height: 100svh;
-}
-.sw-hero-inner {
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-}
-.sw-hero .sw-header {
-  z-index: 30;
-}
-.sw-hero-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-/* One screen tall, so the whole tower is in view on load even when the hero text runs longer. */
-.sw-hero-scene {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 100svh;
-  max-height: 100%;
-  z-index: 1;
-}
-/*
- * The tower painting. JS places it between the text and the labels; this is
- * the first paint (and no-JS) position. It fades into the black at its edges
- * and leans a little toward the pointer.
- */
-.sw-tower-art {
-  position: absolute;
-  right: 300px;
-  bottom: 2%;
-  height: 72%;
-  aspect-ratio: 1400 / 1310;
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-  will-change: transform;
-}
-.sw-tower-art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(0.92) contrast(1.06) saturate(1.05);
-  /* Fade the sky and ground into the black on every side, keeping the whole tower (top included) clear. */
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 24%, #000 78%, transparent),
-    linear-gradient(to bottom, transparent, #000 6%, #000 78%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, #000 24%, #000 78%, transparent),
-    linear-gradient(to bottom, transparent, #000 6%, #000 78%, transparent);
-  mask-composite: intersect;
-}
-.sw-tower-art svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.sw-tower-band {
-  cursor: pointer;
-}
-/* Tower labels: plain text at the end of each line (no pill), legible over the painting's sky. */
-.sw-ray-plain {
-  padding: 4px 2px;
-  border-radius: 6px;
-  text-shadow: 0 1px 2px #000, 0 0 12px rgba(0, 0, 0, 0.9);
-}
-.sw-ray-label.sw-ray-plain:hover,
-.sw-ray-label.sw-ray-plain:focus-visible,
-.sw-ray-label.sw-ray-plain[data-on] {
-  background: none;
-}
-.sw-ray-plain[data-on] .sw-ray-name {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgb(var(--fg-rgb) / 0.7);
-}
-/* Side labels and their lines fade in when the visitor points at the tower. */
-.sw-tower-callout,
-.sw-tower-label,
-.sw-tower-hint {
-  transition: opacity 0.3s ease;
-}
-.sw-tower-label[data-hidden] {
-  opacity: 0;
-  pointer-events: none;
-}
-.sw-tower-label[data-hidden]:focus-within {
-  opacity: 1;
-}
-.sw-tower-hint {
-  position: absolute;
-  top: 100%;
-  left: 4px;
-  margin: 8px 0 0;
-  font-size: 13px;
-  white-space: nowrap;
-  color: var(--fg3);
-}
-.sw-tower-hint[data-hidden] {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sw-tower-callout,
-  .sw-tower-label,
-  .sw-tower-hint {
-    transition: none;
-  }
-}
-.sw-tower-lines {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  overflow: visible;
-}
-.sw-hero-main,
-.sw-hero-bottom {
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
-}
-.sw-hero-main > *,
-.sw-hero-bottom > * {
-  pointer-events: auto;
-}
-.sw-hero-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: 590px;
-  padding: 48px 0 32px;
-}
-.sw-hero-rays {
-  display: none;
-}
-@media (max-width: 999.98px) {
-  .sw-hero-scene {
-    position: relative;
-    inset: auto;
-    height: auto;
-    max-height: none;
-    margin: 8px 0 12px;
-  }
-  .sw-tower-art {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    width: 100%;
-    height: auto;
-  }
-  .sw-hero-main {
-    flex: none;
-    padding-bottom: 8px;
-  }
-  .sw-hero-rays {
-    display: grid;
-  }
-}
-
-/* "How it works": three glass cards over the sun. */
+/* About page, "How it works": three cards over the sun. */
 .sw-how-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -694,36 +465,6 @@ html:has(.toi-home) {
 @media (max-width: 899.98px) {
   .sw-how-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Tier labels on the hero tower (and the list under it on phones). */
-.sw-ray-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 10px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--fg) !important;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-.sw-ray-label:hover,
-.sw-ray-label:focus-visible,
-.sw-ray-label[data-on] {
-  background: rgb(var(--fg-rgb) / 0.1);
-  transform: translateX(4px);
-}
-.sw-ray-pct {
-  color: var(--fg3);
-  font-variant-numeric: tabular-nums;
-}
-@media (prefers-reduced-motion: reduce) {
-  .sw-ray-label {
-    transition: none;
   }
 }
 
@@ -906,10 +647,7 @@ html:has(.toi-home) {
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
-/* On paper the labels need no glow behind them. */
-:root[data-theme="light"] .sw-hero .sw-ray-plain {
-  text-shadow: none;
-}
+
 .sw-feed-tab:hover {
   color: var(--fg) !important;
 }
@@ -1409,4 +1147,115 @@ html:has(.toi-home) {
   right: 0;
   top: -10px;
   height: 10px;
+}
+
+/*
+ * Landing page (signed out): as simple as a search page, on a night sky in
+ * both themes. The sun (the truth) at the top, the question box in the
+ * middle, and Bruegel's tower (what people build together) rising toward
+ * it from below, fading into the dark.
+ */
+.sw-hero2 {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse 70% 55% at 50% 12%, #2a1408 0%, #0c0807 55%, #000 100%);
+}
+.sw-hero2-main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: clamp(40px, 7vh, 72px);
+}
+.sw-hero2-sun {
+  display: block;
+  width: clamp(92px, 10vw, 140px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 40px 6px rgba(255, 110, 40, 0.5),
+    0 0 120px 40px rgba(255, 90, 30, 0.18);
+  animation: sw-sun-glow 7s ease-in-out infinite;
+}
+.sw-hero2-sun img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The photo has black space round the disc: crop it to the sun itself. */
+  transform: scale(1.14);
+}
+@keyframes sw-sun-glow {
+  50% {
+    box-shadow:
+      0 0 52px 10px rgba(255, 120, 45, 0.6),
+      0 0 150px 56px rgba(255, 90, 30, 0.22);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-hero2-sun {
+    animation: none;
+  }
+}
+.sw-hero2-title {
+  margin: clamp(22px, 4vh, 36px) 0 0;
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  font-size: clamp(44px, 6vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+.sw-hero2-sub {
+  margin: 14px 0 0;
+  max-width: 560px;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--fg2);
+}
+.sw-hero2-tower {
+  position: relative;
+  z-index: 1;
+  width: min(820px, 92%);
+  margin: 4px auto 0;
+  aspect-ratio: 900 / 842;
+  max-height: 62vh;
+}
+.sw-hero2-tower img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  filter: brightness(0.9) saturate(1.05);
+  /* Melt the painting's sky, sides and ground into the night. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 2%, #000 26%, #000 74%, transparent 98%),
+    linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 2%, #000 26%, #000 74%, transparent 98%),
+    linear-gradient(to bottom, transparent 0%, #000 30%, #000 72%, transparent 100%);
+  mask-composite: intersect;
+}
+.sw-hero2-credit {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  z-index: 2;
+  margin: 0;
+  font-size: 11px;
+  color: rgb(247 244 238 / 0.45);
+}
+@media (max-width: 639.98px) {
+  .sw-hero2-sub {
+    font-size: 16px;
+  }
+  .sw-hero2-tower {
+    width: 100%;
+    max-height: 48vh;
+  }
 }

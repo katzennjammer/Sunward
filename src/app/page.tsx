@@ -1,17 +1,11 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import type { CSSProperties } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ArrowUpRight } from "@/components/icons";
-import { BlurText } from "@/components/home/BlurText";
-import { HeroTower, type Level } from "@/components/home/HeroTower";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
 import type { FeedTab } from "@/components/home/TopicFeed";
 import { HomeSwitch } from "@/components/home/HomeSwitch";
-import { topicHref } from "@/data/content";
-import { MIN_ANSWERS, TRUTH_STATUS } from "@/data/topics/types";
 import { sortTopics, toListItem, topicStatLine } from "@/data/topics/list";
 import { getFeedPeople, getTopicStats, getTopics } from "@/lib/data";
 import { SERIF, borderTop18, container } from "@/lib/styles";
@@ -19,20 +13,7 @@ import { SERIF, borderTop18, container } from "@/lib/styles";
 /* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
 
 const IMG = "/assets/images/";
-const fmt = (n: number) => n.toLocaleString("en-US");
 
-const heroBadge: CSSProperties = {
-  alignSelf: "flex-start",
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 6,
-  fontSize: 15,
-  color: "var(--fg2)",
-  textDecoration: "underline",
-  textDecorationColor: "rgb(var(--fg-rgb) / .35)",
-  textUnderlineOffset: 4,
-};
-const statCard: CSSProperties = { display: "flex", flexDirection: "column", paddingLeft: 14, borderLeft: "2px solid var(--accent)" };
 
 const TABS: FeedTab[] = ["foryou", "hot", "new", "top", "reliable", "disputed", "following"];
 
@@ -47,108 +28,30 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const list = topics.map((t) => ({ ...toListItem(t, stats[t.slug]), top: people[t.slug]?.top ?? null, voices: people[t.slug]?.voices ?? [] }));
   const hot = sortTopics(list, "hot");
   const statLines = Object.fromEntries(list.map((t) => [t.slug, topicStatLine(t)]));
-  const totalAnswers = list.reduce((n, t) => n + t.answers, 0);
-  const heroStats = [
-    { value: fmt(list.length), label: list.length === 1 ? "Topic open for answers" : "Topics open for answers" },
-    {
-      value: fmt(totalAnswers || list.reduce((n, t) => n + t.groups, 0)),
-      label: totalAnswers ? "Answers from real people" : "Sides of those questions mapped",
-    },
-  ];
-
-  // The hero tower: the hottest topic, one tier per side, with its hard truth at the summit.
+  // The featured topic (the hottest), for the signed-in dashboard.
   const towerItem = hot[0];
-  const tower = towerItem ? topics.find((t) => t.slug === towerItem.slug)! : null;
-  const levels: Level[] = tower
-    ? [
-        ...tower.groups.map((g, i) => {
-          const n = towerItem.perSide[i] ?? 0;
-          return {
-            label: g.name,
-            value: towerItem.enough ? `${Math.round((n / towerItem.answers) * 100)}%` : n ? `${fmt(n)} ${n === 1 ? "answer" : "answers"}` : "No answers yet",
-            // Biggest side at the bottom; before any answers, keep the topic's own order.
-            weight: n || -i / 100,
-            href: topicHref(tower.slug, i),
-          };
-        }),
-        {
-          label: `${towerItem.status === "draft" ? "Draft hard truth" : TRUTH_STATUS[towerItem.status].label}: “${tower.key0.word}”`,
-          value: towerItem.agreePct !== null ? `${towerItem.agreePct}% back it` : `${towerItem.people}/${MIN_ANSWERS} people`,
-          weight: 0,
-          href: `${topicHref(tower.slug)}#hard-truth`,
-          truth: true,
-        },
-      ]
-    : [];
-  const asked = hot.slice(0, 5);
 
-  // Hero (signed-out visitors): full screen and always dark, with the 3D tower behind (wide screens) or below (phones) the text.
+  // Hero (signed-out visitors): as simple as a search page. The sun (the truth) at the top, the question box in the
+  // middle, and Bruegel's tower (everyone's knowledge, built together) rising toward it from below.
   const hero = (
-    <section aria-labelledby="hero-title" className="sw-hero sw-force-dark">
-      <div className="sw-hero-bg" aria-hidden="true">
-        <img
-          src={IMG + "pieter-bruegel-de-oude-de-val-van-icarus.jpg"}
-          alt=""
-          style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "60% 55%", display: "block", opacity: 0.14, filter: "blur(3px) saturate(1.1)", transform: "scale(1.06)" }}
-        />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,rgb(var(--hero-shade-rgb)) 0%,rgb(var(--hero-shade-rgb) / .82) 34%,rgb(var(--hero-shade-rgb) / .35) 70%,rgb(var(--hero-shade-rgb) / .6) 100%)" }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgb(var(--hero-shade-rgb) / .55) 0%,transparent 22%,transparent 72%,rgb(var(--hero-shade-rgb)) 100%)" }} />
-      </div>
-
-      <div className="sw-hero-inner" style={container}>
+    <section aria-labelledby="hero-title" className="sw-hero2 sw-force-dark">
+      <div style={container}>
         <SiteHeader shareHref="/share" search={false} />
-
-        <div className="sw-hero-main">
-          <Link href="/play" data-blur-in="" className="hv-color" style={heroBadge}>
-            Today&apos;s game: spot the hard truth
-            <ArrowUpRight size={14} />
-          </Link>
-          <BlurText
-            id="hero-title"
-            text="Everyone knows something ~"
-            style={{
-              margin: "22px 0 0",
-              fontFamily: SERIF,
-              fontWeight: 400,
-              fontSize: "clamp(54px,6.4vw,92px)",
-              lineHeight: 0.9,
-              letterSpacing: "-.035em",
-              color: "var(--fg)",
-            }}
-          />
-          <p data-blur-in="" style={{ margin: "18px 0 0", maxWidth: 540, fontSize: 18, fontWeight: 300, lineHeight: 1.45, color: "var(--fg)", animationDelay: "800ms" }}>
-            When you want to know something, ask Sunward. When you know something, say it here. Icarus flew toward the sun
-            alone, and fell; here everyone reaches for the truth together, and every new idea is weighed by its reasons, not
-            by who said it.
-          </p>
-          <div data-blur-in="" style={{ animationDelay: "1100ms" }}>
-            <HeroSearch stats={statLines} />
-          </div>
-          <dl data-blur-in="" style={{ display: "flex", flexWrap: "wrap", gap: "14px 32px", margin: "30px 0 0" }}>
-            {heroStats.map((s) => (
-              <div key={s.label} style={statCard}>
-                <dt style={{ order: 2, marginTop: 4, fontSize: 14, lineHeight: 1.3, color: "var(--fg2)" }}>{s.label}</dt>
-                <dd style={{ order: 1, margin: 0, fontFamily: SERIF, fontSize: 40, letterSpacing: "-1px", lineHeight: 1 }}>{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        {tower && <HeroTower levels={levels} topicTitle={tower.title} />}
-
-        <div className="sw-hero-bottom" data-blur-in="" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 12, padding: "24px 0 32px", animationDelay: "1400ms" }}>
-          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--fg3)" }}>People are asking</p>
-          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "4px clamp(20px,3vw,36px)", maxWidth: 640 }}>
-            {asked.map((t) => (
-              <li key={t.slug}>
-                <Link href={topicHref(t.slug)} className="hv-color" style={{ fontFamily: SERIF, fontSize: "clamp(20px,1.9vw,26px)", letterSpacing: "-.02em", color: "var(--fg)" }}>
-                  {t.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
+      <div className="sw-hero2-main" style={container}>
+        <span className="sw-hero2-sun" aria-hidden="true">
+          <img src={IMG + "nasa-sdo-sun-disc.jpg"} alt="" />
+        </span>
+        <h1 id="hero-title" className="sw-hero2-title">
+          Everyone knows something <span style={{ fontStyle: "italic" }}>~</span>
+        </h1>
+        <p className="sw-hero2-sub">Ask what you want to know. Share what you know. Together we find the hard truth.</p>
+        <HeroSearch stats={statLines} center />
+      </div>
+      <div className="sw-hero2-tower" aria-hidden="true">
+        <img src={IMG + "pieter-bruegel-little-tower-of-babel-rotterdam-900.jpg"} alt="" />
+      </div>
+      <p className="sw-hero2-credit">Sun: NASA/SDO · Tower: Pieter Bruegel the Elder, c. 1563</p>
     </section>
   );
   const footer = (

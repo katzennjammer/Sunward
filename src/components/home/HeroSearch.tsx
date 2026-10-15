@@ -17,7 +17,7 @@ function matchTopics(topics: TopicSummary[], query: string): TopicSummary[] {
 }
 
 /** Search form with live topic suggestions, plus the "Try:" chips. `stats` holds each topic's "1,000 answers · 75% agree" line. */
-export function HeroSearch({ stats }: { stats: Record<string, string> }) {
+export function HeroSearch({ stats, center = false }: { stats: Record<string, string>; center?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [focus, setFocus] = useState(false);
@@ -47,9 +47,9 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
           if (!trimmed) return;
           router.push(`/search?q=${encodeURIComponent(trimmed)}`);
         }}
-        style={{ position: "relative", marginTop: 32, maxWidth: 620 }}
+        style={{ position: "relative", marginTop: center ? 28 : 32, maxWidth: center ? 640 : 620, width: "100%", marginInline: center ? "auto" : undefined, textAlign: "left" }}
       >
-        <label htmlFor="q" style={{ ...eyebrow, fontSize: 13, display: "block", marginBottom: 10 }}>
+        <label htmlFor="q" className={center ? "sr-only" : undefined} style={{ ...eyebrow, fontSize: 13, display: "block", marginBottom: 10 }}>
           Ask Sunward
         </label>
         <div
@@ -163,7 +163,7 @@ export function HeroSearch({ stats }: { stats: Record<string, string> }) {
         )}
       </form>
       {createOpen && <CreateTopicDialog query={q} onClose={() => setCreateOpen(false)} />}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 16 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: center ? "center" : undefined, gap: 8, marginTop: 16 }}>
         <span style={{ fontSize: 15, color: "var(--fg3)" }}>Try:</span>
         {examples.map((e) => (
           <Link
