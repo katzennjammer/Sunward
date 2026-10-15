@@ -22,11 +22,13 @@ Get-Content supabase/editor/messages.sql -Raw | Set-Clipboard
 | 3 | `supabase/editor/connections.sql` | followers / following lists, city, languages |
 | 4 | `supabase/editor/feed_people.sql` | the top answer and people under each post in the feed |
 | 5 | `supabase/editor/safety.sql` | privacy fixes and the "Delete your account" button |
+| 6 | `supabase/editor/photos.sql` | profile photos |
 
 Already ran some? Skip them. Every file is safe to run again if unsure.
 
 **Check:** in **Table Editor** you should see `conversations`, `messages`
-and `blocks`; in **Database → Functions**, `delete_my_account`.
+and `blocks`; in **Database → Functions**, `delete_my_account`; in
+**Storage**, a bucket called `avatars`.
 
 ## 2. Set the AI keys on Vercel (optional)
 Vercel → the project → **Settings → Environment Variables** (Production).
@@ -51,7 +53,8 @@ click **Redeploy** so it picks up the new variables.
 1. Signed out: the home page shows the sun, the search box and posts.
 2. Sign in: the header has the chat icon; open someone's profile from a post
    and press **Message**.
-3. Your profile: **Edit profile**, change the cover, save.
+3. Your profile: **Edit profile**, change the cover, save. Press the camera
+   on your picture, choose a photo, save: it shows in the header too.
 4. A topic page: the hard truth first, then every side; **See it in 3D** works.
 5. With the AI keys: search a question and press **Get an AI overview**;
    the answer lists its sources.

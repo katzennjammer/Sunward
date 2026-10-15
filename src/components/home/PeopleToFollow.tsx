@@ -28,7 +28,7 @@ export function PeopleToFollow({ topics }: { topics: TopicListItem[] }) {
         {people.map((p) => (
           <li key={p.id}>
             <PersonLink person={p} style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, color: "var(--fg)" }}>
-              <Avatar name={p.name} size={36} />
+              <Avatar name={p.name} id={p.id} size={36} />
               <span style={{ display: "grid", minWidth: 0 }}>
                 <span style={{ fontWeight: 700, fontSize: 15 }}>{p.name}</span>
                 <span style={{ fontSize: 13, color: "var(--fg3)" }}>{[p.role, countryName(p.country)].filter(Boolean).join(" · ") || "Member"}</span>

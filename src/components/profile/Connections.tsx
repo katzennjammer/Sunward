@@ -6,6 +6,7 @@ import { usePrefs } from "@/components/PrefsProvider";
 import { Avatar, FollowButton } from "@/components/explore/panels";
 import { countryName } from "@/data/countries";
 import { getSupabase } from "@/lib/supabase/client";
+import { useAvatar } from "@/lib/avatars";
 
 type Person = { id: string; display_name: string; role: string | null; country: string | null; followed_at: string };
 
@@ -55,7 +56,7 @@ export function Connections({ owner, ownerName, which, hidden }: { owner: string
         {shown.map((p) => (
           <li key={p.id} className="sw-person-card">
             <Link href={`/people/${p.id}`} style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0, flex: 1, color: "var(--fg)" }}>
-              <Avatar name={p.display_name} size={60} />
+              <Avatar name={p.display_name} id={p.id} size={60} />
               <span style={{ display: "grid", minWidth: 0 }}>
                 <strong style={{ fontSize: 16, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.display_name}</strong>
                 <span style={{ fontSize: 13, color: "var(--fg3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -121,14 +122,27 @@ export function ConnectionsPreview({ owner, which, total, hidden }: { owner: str
         {list.map((p) => (
           <li key={p.id}>
             <Link href={`/people/${p.id}`} style={{ display: "grid", gap: 6, color: "var(--fg)" }}>
-              <span className="sw-tile-avatar" aria-hidden="true">
-                {p.display_name.slice(0, 1).toUpperCase()}
-              </span>
+              <Tile id={p.id} name={p.display_name} />
               <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.25, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.display_name}</span>
             </Link>
           </li>
         ))}
       </ul>
     </section>
+  );
+}
+
+/** A square tile: the person's photo, or their first letter. */
+function Tile({ id, name }: { id: string; name: string }) {
+  const photo = useAvatar(id);
+  return (
+    <span className="sw-tile-avatar" aria-hidden="true" style={photo ? { overflow: "hidden" } : undefined}>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- small photo from Supabase Storage
+        <img src={photo} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      ) : (
+        name.slice(0, 1).toUpperCase()
+      )}
+    </span>
   );
 }

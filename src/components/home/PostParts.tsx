@@ -194,7 +194,7 @@ export function TopAnswer({ t }: { t: TopicListItem }) {
     <div className="sw-rpost-top">
       <p style={{ margin: 0, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 8px", fontSize: 13, color: "var(--fg3)" }}>
         <PersonLink person={a} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 14, color: "var(--fg)" }}>
-          <Avatar name={a.name} size={26} />
+          <Avatar name={a.name} id={a.id} size={26} />
           {a.name}
         </PersonLink>
         {sub && <span>{sub}</span>}
@@ -217,7 +217,7 @@ export function MoreAnswers({ t }: { t: TopicListItem }) {
       {more.map((a) => (
         <li key={a.answerId}>
           <PersonLink person={a} style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 14, color: "var(--fg)" }}>
-            <Avatar name={a.name} size={22} />
+            <Avatar name={a.name} id={a.id} size={22} />
             {a.name}
           </PersonLink>
           <span className="sw-clamp-1" style={{ fontSize: 15, color: "var(--fg2)" }}>{`“${a.viewpoint}”`}</span>

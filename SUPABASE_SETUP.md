@@ -11,7 +11,7 @@ About 15 minutes.
    Sunward doesn't need it).
 
 ## 2. Create the tables
-In the project, open **SQL Editor → New query** and run these eleven files,
+In the project, open **SQL Editor → New query** and run these twelve files,
 in this order (paste the whole file, click **Run**, wait for "Success"):
 
 1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
@@ -39,7 +39,10 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
    check who blocked whom; only editors see that a message was reported;
    profiles leave out answers on unpublished topics) and the "Delete your
    account" button. Editor-safe copy: `supabase/editor/safety.sql`.
-11. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
+11. `supabase/migrations/20261022000000_photos.sql`: profile photos (a public
+   "avatars" storage folder; each person can only add or remove their own).
+   Editor-safe copy: `supabase/editor/photos.sql`.
+12. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
    topics that are new in the file and leaves the ones you have alone.
 
 Make sure nothing is highlighted in the editor when you click **Run** (with

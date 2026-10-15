@@ -14,6 +14,7 @@ import { countryName } from "@/data/countries";
 import { getSupabase } from "@/lib/supabase/client";
 import { HEADER_SERIF } from "@/lib/styles";
 import { useFollows } from "@/lib/follows";
+import { PhotoButton } from "./PhotoPicker";
 
 export type ProfilePerson = {
   id: string;
@@ -331,7 +332,7 @@ export function PeopleYouMayKnow({ owner }: { owner: string }) {
               ×
             </button>
             <Link href={`/people/${p.id}`} style={{ display: "grid", gap: 6, justifyItems: "center", color: "var(--fg)" }}>
-              <Avatar name={p.display_name} size={72} />
+              <Avatar name={p.display_name} id={p.id} size={72} />
               <strong style={{ fontSize: 15, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.display_name}</strong>
             </Link>
             <span style={{ fontSize: 13, color: "var(--fg3)", minHeight: 18 }}>
@@ -357,6 +358,12 @@ function PencilIcon() {
       <path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z" />
     </svg>
   );
+}
+
+/** The big photo on a profile; on your own, with a camera button to change it. */
+export function ProfilePhoto({ person, size }: { person: ProfilePerson; size: number }) {
+  const me = useIsMe(person.id);
+  return me ? <PhotoButton userId={person.id} name={person.name} size={size} /> : <Avatar name={person.name} id={person.id} size={size} />;
 }
 
 /** "Edit cover" on your own cover. */

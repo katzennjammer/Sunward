@@ -115,7 +115,7 @@ export function ChatTitle({ person, size = 36, children }: { person: ChatPerson;
   const sub = [person.role, countryName(person.country ?? null)].filter(Boolean).join(" · ");
   return (
     <Link href={`/people/${person.id}`} style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1, color: "var(--fg)", borderRadius: 10 }}>
-      <Avatar name={person.name} size={size} />
+      <Avatar name={person.name} id={person.id} size={size} />
       <span style={{ display: "grid", minWidth: 0 }}>
         <strong style={{ fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{person.name}</strong>
         {(sub || children) && <span style={{ fontSize: 12, color: "var(--fg3)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{children ?? sub}</span>}
@@ -176,7 +176,7 @@ export function ChatDock() {
                   onClick={() => chat.toggleMinimize(w.id)}
                   style={{ display: "block", padding: 0, border: 0, borderRadius: "50%", background: "none", cursor: "pointer", boxShadow: "0 6px 18px rgba(0,0,0,.3)" }}
                 >
-                  <Avatar name={name} size={48} />
+                  <Avatar name={name} id={conv?.other_id ?? w.person.id} size={48} />
                 </button>
                 {unread > 0 && (
                   <span aria-hidden="true" style={{ position: "absolute", top: -3, right: -3, minWidth: 18, height: 18, padding: "0 5px", borderRadius: 999, background: "#e0392b", color: "#fff", fontSize: 11, fontWeight: 700, lineHeight: "18px", textAlign: "center" }}>

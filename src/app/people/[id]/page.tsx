@@ -9,7 +9,7 @@ import { CompactFooter } from "@/components/SiteFooter";
 import { ClaimBadge } from "@/components/explore/claims";
 import { Avatar } from "@/components/explore/panels";
 import { Connections, ConnectionsPreview } from "@/components/profile/Connections";
-import { EditCoverButton, IntroEditButton, PeopleYouMayKnow, ProfileActions, type ProfilePerson } from "@/components/profile/ProfileParts";
+import { EditCoverButton, IntroEditButton, PeopleYouMayKnow, ProfileActions, ProfilePhoto, type ProfilePerson } from "@/components/profile/ProfileParts";
 import { coverFor } from "@/data/covers";
 import { countryName } from "@/data/countries";
 import { timeAgo } from "@/data/topics/list";
@@ -172,7 +172,7 @@ function Answers({ person, answers, bySlug }: { person: Profile; answers: Person
             return (
               <li key={a.id} className="sw-card sw-stretch-card" style={card}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                  <Avatar name={person.display_name} size={40} />
+                  <Avatar name={person.display_name} id={person.id} size={40} />
                   <p style={{ margin: 0, fontSize: 14, color: "var(--fg3)", lineHeight: 1.35 }}>
                     <strong style={{ fontSize: 15, color: "var(--fg)" }}>{person.display_name}</strong> answered{" "}
                     <Link href={`/topic/${a.topic_slug}`} style={{ fontWeight: 600 }}>
@@ -249,7 +249,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
         </div>
         <div className="sw-profile-id">
           <span className="sw-profile-avatar">
-            <Avatar name={person.display_name} size={168} />
+            <ProfilePhoto person={p} size={168} />
           </span>
           <div style={{ minWidth: 0, flex: 1 }}>
             <h1 id="person-name" style={{ margin: 0, fontSize: "clamp(30px,3.4vw,40px)", fontWeight: 700, lineHeight: 1.1, overflowWrap: "anywhere" }}>

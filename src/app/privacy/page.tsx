@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         </p>
 
         <Part title="What everyone can see">
-          Your first name, the role you chose (for example “Teacher”), your country and bio if you add them, your answers and replies, how
+          Your first name, your profile photo if you add one, the role you chose (for example “Teacher”), your country and bio if you add them, your answers and replies, how
           many people agree with them, the numbers on your profile page, and who follows you and who you follow (you can hide those two lists
           in Edit profile; the numbers still show). Your email address is never shown to anyone.
         </Part>
@@ -53,11 +53,11 @@ export default function PrivacyPage() {
           remove what breaks the rules.
         </Part>
         <Part title="Where it is kept">
-          Accounts and answers are stored with Supabase, our database provider. The site is hosted on Vercel. We don&apos;t sell your data,
+          Accounts, answers and profile photos are stored with Supabase, our database provider. Photos are cropped and shrunk on your device before upload, which also drops the camera&apos;s location data. The site is hosted on Vercel. We don&apos;t sell your data,
           show ads, or use tracking cookies; the only cookies keep you signed in. The fonts load from Google Fonts. To show “What other sources say”, what you type in search (and each topic&apos;s question) is also sent, without your name or account, to Wikipedia and to PubMed (the US National Library of Medicine). Each topic&apos;s question, and a search when you press “Get an AI overview”, is also sent to our AI provider (Alibaba Cloud Model Studio) to search the web and sum up what it finds. Your light or dark choice is kept in your own browser.
         </Part>
         <Part title="Removing your data">
-          You can edit or delete any answer and clear your search history yourself. To delete your account and everything you shared, use
+          You can edit or delete any answer, remove your photo and clear your search history yourself. To delete your account and everything you shared, use
           &quot;Delete your account&quot; at the bottom of your account page: it happens straight away. If you can&apos;t sign in, email{" "}
           <a href={`mailto:${EMAIL}?subject=Delete%20my%20Sunward%20account`}>{EMAIL}</a> and we will do it within 30 days.
         </Part>

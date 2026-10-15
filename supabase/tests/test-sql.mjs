@@ -274,6 +274,19 @@ ok((await as(db, null, (t) => t.query(`select count(*)::int n from public.person
 await db.query(`update public.topics set status = 'published' where slug = 'sleep'`);
 ok((await as(db, null, (t) => t.query(`select count(*)::int n from public.person_answers($1) where topic_slug = 'sleep'`, [A]))).rows[0].n === 1, "profile shows answers on published topics");
 
+// Profile photos: only your own, only in your own folder
+const pic = `${A}/1792000000000.webp`;
+await as(db, A, (t) => t.query(`update public.profiles set avatar_path = $2 where id = $1`, [A, pic]));
+ok((await db.query(`select avatar_path from public.profiles where id = $1`, [A])).rows[0].avatar_path === pic, "set your own photo");
+await throws(as(db, A, (t) => t.query(`update public.profiles set avatar_path = $2 where id = $1`, [A, `${B}/1792000000000.webp`])), "photo path must be in your own folder");
+await throws(as(db, A, (t) => t.query(`update public.profiles set avatar_path = 'https://evil.test/x.webp' where id = $1`, [A])), "photo path can't be a web address");
+ok((await db.query(`select public, allowed_mime_types from storage.buckets where id = 'avatars'`)).rows[0]?.public === true, "avatars bucket is public");
+await as(db, A, (t) => t.query(`insert into storage.objects (bucket_id, name) values ('avatars', $1)`, [pic]));
+await throws(as(db, A, (t) => t.query(`insert into storage.objects (bucket_id, name) values ('avatars', $1)`, [`${B}/1.webp`])), "can't upload into someone else's folder");
+await throws(as(db, null, (t) => t.query(`insert into storage.objects (bucket_id, name) values ('avatars', 'x/1.webp')`)), "signed-out can't upload");
+ok((await as(db, B, (t) => t.query(`delete from storage.objects where name = $1 returning id`, [pic]))).rows.length === 0, "can't delete someone else's photo");
+ok((await as(db, A, (t) => t.query(`delete from storage.objects where name = $1 returning id`, [pic]))).rows.length === 1, "delete your own photo");
+
 // Delete my account: everything of theirs goes, nobody else's
 await throws(as(db, null, (t) => t.query(`select public.delete_my_account()`)), "signed-out can't delete an account");
 const people = (await db.query(`select count(*)::int n from public.profiles`)).rows[0].n;

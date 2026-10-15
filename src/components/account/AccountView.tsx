@@ -14,6 +14,7 @@ import { useContribution, useSearchHistory } from "@/lib/me";
 import { getSupabase } from "@/lib/supabase/client";
 import { HEADER_SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { PhotoButton } from "@/components/profile/PhotoPicker";
 
 type MyAnswer = { id: number; topic_slug: string; topic_title: string; viewpoint: string; explanation: string; source: string | null; updated_at: string };
 
@@ -131,6 +132,7 @@ export function AccountView() {
  * follows, history), straight away. Typing DELETE stops it happening by accident.
  */
 function DeleteAccountCard() {
+  const { user } = usePrefs();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -138,9 +140,12 @@ function DeleteAccountCard() {
   const go = async (e: FormEvent) => {
     e.preventDefault();
     const supabase = getSupabase();
-    if (!supabase || typed.trim().toUpperCase() !== "DELETE") return;
+    if (!supabase || !user || typed.trim().toUpperCase() !== "DELETE") return;
     setBusy(true);
     setMsg("");
+    // Photos live in file storage, not the database: remove them first, while still signed in.
+    const { data: files } = await supabase.storage.from("avatars").list(user.id);
+    if (files?.length) await supabase.storage.from("avatars").remove(files.map((f) => `${user.id}/${f.name}`));
     const { error } = await supabase.rpc("delete_my_account");
     if (error) {
       setBusy(false);
@@ -242,6 +247,10 @@ function ProfileCard({ name, role, country, userId, onSaved }: { name: string; r
   return (
     <form id="profile" onSubmit={save} className="sw-card" style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
       <h2 style={h2}>How others see you</h2>
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <PhotoButton userId={userId} name={name} size={88} label="Add or change your photo" />
+        <span style={{ fontSize: 16, color: "var(--fg2)" }}>Your photo shows next to your answers, messages and on your profile.</span>
+      </div>
       <label style={label}>
         First name
         <input required maxLength={40} value={n} onChange={(e) => setN(e.target.value)} style={input} />

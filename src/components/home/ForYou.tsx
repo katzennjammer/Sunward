@@ -133,7 +133,7 @@ export function ForYouFeed({ topics }: { topics: TopicListItem[] }) {
                     <span aria-hidden="true" style={{ width: 36 }} />
                   )
                 ) : (
-                  <Avatar name={it.actor_name ?? "?"} size={36} />
+                  <Avatar name={it.actor_name ?? "?"} id={it.actor_id} size={36} />
                 )}
                 <span style={{ minWidth: 0, flex: 1 }}>
                   <span style={{ display: "block", fontSize: 13, color: "var(--fg3)" }} suppressHydrationWarning>

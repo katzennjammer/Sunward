@@ -12,6 +12,7 @@ import { SAVED_SOURCES_KEY, useSavedSet } from "@/lib/useSavedSet";
 import { useSideSummary } from "@/components/topic/side-summaries";
 import { ClaimBadge, Evidence } from "./claims";
 import { AnswerLink } from "@/components/AnswerLink";
+import { useAvatar } from "@/lib/avatars";
 
 /* Shared pieces for the topic views (hexagonal prism, Brain Form, 3D maze): styles, the details panel and toggles. */
 
@@ -119,23 +120,15 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
+/** A person's photo, or their initials when they have none. Pass `id` to show their photo. */
+export function Avatar({ name, size = 44, id }: { name: string; size?: number; id?: string | null }) {
+  const photo = useAvatar(id);
+  const box: CSSProperties = { flex: "none", display: "inline-grid", placeItems: "center", width: size, height: size, borderRadius: "50%" };
+  if (photo)
+    // eslint-disable-next-line @next/next/no-img-element -- small photo from Supabase Storage
+    return <img src={photo} alt="" aria-hidden="true" width={size} height={size} loading="lazy" style={{ ...box, objectFit: "cover", background: "var(--sunk)" }} />;
   return (
-    <span
-      aria-hidden="true"
-      style={{
-        flex: "none",
-        display: "inline-grid",
-        placeItems: "center",
-        width: size,
-        height: size,
-        borderRadius: "50%",
-        background: "var(--accent)",
-        color: "var(--on-accent)",
-        fontWeight: 700,
-        fontSize: size * 0.38,
-      }}
-    >
+    <span aria-hidden="true" style={{ ...box, background: "var(--accent)", color: "var(--on-accent)", fontWeight: 700, fontSize: size * 0.38 }}>
       {initials(name)}
     </span>
   );
@@ -189,7 +182,7 @@ function AuthorCard({ answer }: { answer: Answer }) {
         background: "var(--surface)",
       }}
     >
-      <Avatar name={answer.name} />
+      <Avatar name={answer.name} id={answer.person} />
       <div style={{ flex: "1 1 140px", minWidth: 0 }}>
         <div style={{ fontWeight: 700, fontSize: 17 }}>{answer.name}</div>
         <div style={{ fontSize: 15, color: "var(--fg3)" }}>{answer.role ?? "Shares their view"}</div>

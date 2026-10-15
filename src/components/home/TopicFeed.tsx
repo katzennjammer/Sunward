@@ -299,7 +299,7 @@ function TopicCard({ t, compact = false }: { t: TopicListItem; compact?: boolean
       {!compact && a && (
         <p className="sw-mcard-answer">
           <PersonLink person={a} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 700, color: "var(--fg)" }}>
-            <Avatar name={a.name} size={22} />
+            <Avatar name={a.name} id={a.id} size={22} />
             {a.name}
           </PersonLink>
           <span className="sw-clamp-2" style={{ marginTop: 4, color: "var(--fg2)" }}>{`“${a.viewpoint}”`}</span>

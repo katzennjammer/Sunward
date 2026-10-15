@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePrefs, type User } from "./PrefsProvider";
 import { useIsAdmin } from "@/lib/me";
+import { useAvatar } from "@/lib/avatars";
 
 const menuItem: React.CSSProperties = {
   display: "block",
@@ -24,6 +25,7 @@ export function AccountMenu({ user }: { user: User }) {
   const { signOut } = usePrefs();
   const [open, setOpen] = useState(false);
   const admin = useIsAdmin(user.id);
+  const photo = useAvatar(user.id);
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
   const initials = user.name
@@ -72,7 +74,12 @@ export function AccountMenu({ user }: { user: User }) {
           cursor: "pointer",
         }}
       >
-        {initials}
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- small photo from Supabase Storage
+          <img src={photo} alt="" width={40} height={40} style={{ width: 40, height: 40, borderRadius: "50%", objectFit: "cover" }} />
+        ) : (
+          initials
+        )}
       </button>
       {open && (
         <div

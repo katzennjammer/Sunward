@@ -91,7 +91,7 @@ export function AnswersList({ topic, answers, shareHref, answered }: { topic: To
           {sorted.slice(0, limit).map((a) => (
             <li key={a.id} id={`answer-${a.id}`} style={{ scrollMarginTop: 20, display: "flex", gap: 14, padding: "18px 0", borderTop: "1px solid rgb(var(--fg-rgb) / .14)" }}>
               <Link href={`/people/${a.person}`} aria-label={`${a.name}'s profile`} style={{ flex: "none" }}>
-                <Avatar name={a.name} size={40} />
+                <Avatar name={a.name} id={a.person} size={40} />
               </Link>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <p style={{ margin: 0, fontSize: 14, color: "var(--fg3)", display: "flex", flexWrap: "wrap", gap: "2px 8px" }}>

@@ -71,7 +71,7 @@ export function PersonLink({ person, children, style, className }: { person: Fee
         <span className="sw-hovercard" role="dialog" aria-label={`${person.name}'s profile card`}>
           <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <Link href={`/people/${person.id}`} aria-hidden="true" tabIndex={-1}>
-              <Avatar name={person.name} size={56} />
+              <Avatar name={person.name} id={person.id} size={56} />
             </Link>
             <span style={{ display: "grid", minWidth: 0 }}>
               <Link href={`/people/${person.id}`} style={{ fontSize: 17, fontWeight: 700, color: "var(--fg)" }}>

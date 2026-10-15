@@ -206,7 +206,7 @@ function ReplyItem({ r, mine, onReply, onChanged }: { r: Reply; mine: boolean; o
   return (
     <li id={`reply-${r.id}`} style={{ display: "flex", gap: 10 }}>
       <Link href={`/people/${r.user_id}`} aria-label={`${r.name}'s profile`} style={{ flex: "none" }}>
-        <Avatar name={r.name} size={30} />
+        <Avatar name={r.name} id={r.user_id} size={30} />
       </Link>
       <div style={{ minWidth: 0, flex: 1 }}>
         <p style={{ margin: 0, fontSize: 13, color: "var(--fg3)", display: "flex", flexWrap: "wrap", gap: "2px 8px" }}>

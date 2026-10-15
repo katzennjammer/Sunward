@@ -96,7 +96,7 @@ export function NewMessage({ onDone }: { onDone: () => void }) {
                 }}
                 style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left", font: "inherit", color: "var(--fg)", background: "none", border: 0, borderRadius: 12, padding: "8px 10px", cursor: "pointer" }}
               >
-                <Avatar name={p.display_name} size={36} />
+                <Avatar name={p.display_name} id={p.id} size={36} />
                 <span style={{ display: "grid", minWidth: 0 }}>
                   <strong style={{ fontSize: 15 }}>{p.display_name}</strong>
                   <span style={{ fontSize: 13, color: "var(--fg3)" }}>{[p.role, countryName(p.country)].filter(Boolean).join(" · ") || "Sunward member"}</span>
@@ -181,7 +181,7 @@ export function ChatList({ onPick, selected, big }: { onPick: (c: Conv) => void;
                     cursor: "pointer",
                   }}
                 >
-                  <Avatar name={c.other_name} size={big ? 52 : 48} />
+                  <Avatar name={c.other_name} id={c.other_id} size={big ? 52 : 48} />
                   <span style={{ display: "grid", minWidth: 0, flex: 1 }}>
                     <span style={{ fontSize: 15, fontWeight: unread ? 700 : 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.other_name}</span>
                     <span style={{ display: "flex", gap: 6, fontSize: 13, color: unread ? "var(--fg)" : "var(--fg3)", fontWeight: unread ? 700 : 400, minWidth: 0 }}>

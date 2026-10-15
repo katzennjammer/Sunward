@@ -206,7 +206,7 @@ export function Thread({ id, person, conv, active, big }: { id: number; person: 
       >
         <div style={{ textAlign: "center", padding: "10px 0 16px" }}>
           <span style={{ display: "inline-block" }}>
-            <Avatar name={person.name} size={big ? 72 : 56} />
+            <Avatar name={person.name} id={person.id} size={big ? 72 : 56} />
           </span>
           <p style={{ margin: "8px 0 0", fontWeight: 700, fontSize: big ? 19 : 16 }}>{person.name}</p>
           <p style={{ ...note, marginTop: 2 }}>{conv?.waiting ? `Your messages go to ${person.name}'s message requests.` : "Messages are private to the two of you."}</p>
@@ -229,7 +229,7 @@ export function Thread({ id, person, conv, active, big }: { id: number; person: 
                 </p>
               )}
               <div className="sw-msg" style={{ display: "flex", alignItems: "flex-end", gap: 6, flexDirection: mine ? "row-reverse" : "row", marginTop: prev && prev.sender !== m.sender && !gap ? 8 : 0 }}>
-                {!mine && <span style={{ width: 28, flex: "none" }}>{lastOfRun && <Avatar name={person.name} size={28} />}</span>}
+                {!mine && <span style={{ width: 28, flex: "none" }}>{lastOfRun && <Avatar name={person.name} id={person.id} size={28} />}</span>}
                 <p
                   title={dayTime(m.created_at)}
                   style={{
