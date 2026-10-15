@@ -8,7 +8,7 @@ import { usePrefs } from "@/components/PrefsProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { ClaimBadge } from "@/components/explore/claims";
-import { ROLES, topicHref } from "@/data/content";
+import { topicHref } from "@/data/content";
 import { CountrySelect } from "@/components/CountrySelect";
 import { closestGroup } from "@/data/topics/stats";
 import type { TopicGroup } from "@/data/topics/types";
@@ -31,13 +31,6 @@ const input = (border: string): CSSProperties => ({
   padding: "16px 18px",
 });
 const intro: CSSProperties = { margin: "24px 0 0", maxWidth: 580, fontSize: 21, color: "var(--fg2)" };
-const tipNum: CSSProperties = { fontFamily: SERIF, fontSize: 28, lineHeight: 1.1, color: "var(--accent-text)" };
-const tipRow: CSSProperties = {
-  display: "flex",
-  gap: 18,
-  padding: "18px 0",
-  borderBottom: "1px solid rgb(var(--fg-rgb) / .18)",
-};
 
 const DRAFT_KEY = "sunward-share-draft";
 
@@ -88,6 +81,11 @@ export function ShareView({
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
+  // "I am a…" comes from the person's profile (Your account), not asked again here.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow the signed-in profile
+    if (user?.role) setRole((r) => r ?? user.role);
+  }, [user]);
   useEffect(() => {
     try {
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ topic, side, view, exp, src, role, country }));
@@ -197,8 +195,8 @@ export function ShareView({
       cta: "Sign in and share",
       intro: (
         <p style={{ margin: "16px 0 0", fontSize: 18, color: "var(--fg2)" }}>
-          Your viewpoint is ready. Sign in so readers know a real person shared it. We only show your first name and the
-          “I am a…” label, never your email.
+          Your viewpoint is ready. Sign in so readers know a real person shared it. We only show your first name, never your
+          email.
         </p>
       ),
       onSignedIn: () => void save(),
@@ -379,39 +377,6 @@ export function ShareView({
                   style={input("transparent")}
                 />
               </div>
-              <fieldset
-                style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 14 }}
-              >
-                <legend style={{ padding: 0, marginBottom: 14, fontSize: 19, fontWeight: 700 }}>
-                  I am a… <span style={{ fontWeight: 400, color: "var(--fg3)" }}>(optional)</span>
-                </legend>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                  {ROLES.map((r) => {
-                    const on = role === r;
-                    return (
-                      <button
-                        key={r}
-                        type="button"
-                        onClick={() => setRole(on ? null : r)}
-                        aria-pressed={on}
-                        style={{
-                          font: "inherit",
-                          fontSize: 18,
-                          borderRadius: 999,
-                          padding: "11px 20px",
-                          cursor: "pointer",
-                          border: `1px solid ${on ? "var(--accent)" : "rgb(var(--fg-rgb) / .4)"}`,
-                          background: on ? "var(--accent)" : "transparent",
-                          color: on ? "var(--on-accent)" : "var(--fg)",
-                          fontWeight: on ? 700 : 400,
-                        }}
-                      >
-                        {r}
-                      </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <label htmlFor="sv-country" style={{ fontSize: 19, fontWeight: 700 }}>
                   Where are you from? <span style={{ fontWeight: 400, color: "var(--fg3)" }}>(optional)</span>
@@ -456,7 +421,7 @@ export function ShareView({
             </form>
           </div>
 
-          <aside aria-label="Tips" style={{ display: "flex", flexDirection: "column", gap: 36, paddingTop: 12 }}>
+          <aside aria-label="Painting" style={{ display: "flex", flexDirection: "column", gap: 36, paddingTop: 12 }}>
             <div style={{ maxWidth: 420, width: "100%", alignSelf: "center" }}>
               <div
                 style={{
@@ -475,23 +440,6 @@ export function ShareView({
               <p style={{ margin: "12px 0 0", fontSize: 15, color: "var(--fg3)" }}>
                 Jean-François Millet, The Angelus, 1857–59
               </p>
-            </div>
-            <div>
-              <p style={{ ...eyebrow, margin: "0 0 8px" }}>A good viewpoint</p>
-              <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                <li style={tipRow}>
-                  <span style={tipNum}>01</span>
-                  <span style={{ fontSize: 19 }}>Gives one clear answer to the question.</span>
-                </li>
-                <li style={tipRow}>
-                  <span style={tipNum}>02</span>
-                  <span style={{ fontSize: 19 }}>Says how you know it: what you saw, did or read.</span>
-                </li>
-                <li style={{ display: "flex", gap: 18, padding: "18px 0" }}>
-                  <span style={tipNum}>03</span>
-                  <span style={{ fontSize: 19 }}>Is kind to the other sides, even when you disagree.</span>
-                </li>
-              </ol>
             </div>
           </aside>
         </section>
