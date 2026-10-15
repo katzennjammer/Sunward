@@ -19,9 +19,9 @@ import { AnswerLink } from "@/components/AnswerLink";
 export type FeedTab = FeedSort | "following" | "foryou";
 type View = "foryou" | "all" | "following";
 const VIEWS: { id: View; label: string }[] = [
-  { id: "foryou", label: "For you" },
   { id: "all", label: "All topics" },
   { id: "following", label: "Following" },
+  { id: "foryou", label: "For you" },
 ];
 const SORTS: { id: FeedSort; label: string }[] = [
   { id: "hot", label: "Hot" },
@@ -48,9 +48,9 @@ const menu: CSSProperties = {
 };
 
 /**
- * The home feed: For you (signed in), All topics or Following, with a sort
- * and a category menu, like Reddit's and Facebook's. Signed-in people get
- * "For you" (passed in as `forYou`) first.
+ * The home feed: All topics, Following, and (signed in) For you, the latest
+ * activity on what you follow (passed in as `forYou`), with a sort and
+ * category chips.
  */
 export function TopicFeed({
   topics,
@@ -72,7 +72,8 @@ export function TopicFeed({
   const { user, openSignin } = usePrefs();
   const follows = useFollows();
   const views = forYou ? VIEWS : VIEWS.filter((v) => v.id !== "foryou");
-  const startView: View = initialTab === "following" ? "following" : initialTab === "foryou" || (!initialTab && forYou) ? (forYou ? "foryou" : "all") : "all";
+  // Everyone starts on All topics (the front page); For you is the last tab.
+  const startView: View = initialTab === "following" ? "following" : initialTab === "foryou" && forYou ? "foryou" : "all";
   const [view, setView] = useState<View>(startView);
   const [sort, setSort] = useState<FeedSort>(SORTS.some((x) => x.id === initialTab) ? (initialTab as FeedSort) : "hot");
   const [cat, setCat] = useState<string | null>(initialCat ?? null);
