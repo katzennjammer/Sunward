@@ -4,7 +4,6 @@
  * src/lib/data.ts.
  */
 
-const IMG = "/assets/images/";
 
 /** A topic in menus and pickers. */
 export type TopicSummary = {
@@ -47,13 +46,7 @@ export const ROLES = [
   "Other",
 ];
 
-export type Contributor = { label: string; img: string; pos: string };
+export type Contributor = { label: "Student" | "Grandmother" | "Farmer" | "Fisherman" | "Professor" };
 
-/** "Who shares their knowledge" on the About page (paintings, not real people). */
-export const CONTRIBUTORS: Contributor[] = [
-  { label: "Student", img: IMG + "johannes-vermeer-the-lacemaker-c-1669-1671.jpg", pos: "48% 22%" },
-  { label: "Grandmother", img: IMG + "whistlers-mother-high-res.jpg", pos: "62% 30%" },
-  { label: "Farmer", img: IMG + "jean-francois-millet-the-sower-google-art-project.jpg", pos: "50% 22%" },
-  { label: "Fisherman", img: IMG + "winslow-homer-the-herring-net.jpg", pos: "52% 40%" },
-  { label: "Professor", img: IMG + "johannes-vermeer-the-geographer-google-art-project.jpg", pos: "52% 30%" },
-];
+/** "Who shares their knowledge" on the About page (drawn people, see components/art/scenes.ts). */
+export const CONTRIBUTORS: Contributor[] = [{ label: "Student" }, { label: "Grandmother" }, { label: "Farmer" }, { label: "Fisherman" }, { label: "Professor" }];

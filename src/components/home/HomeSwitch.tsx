@@ -6,6 +6,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { topicStatLine, type TopicListItem } from "@/data/topics/list";
 import { HEADER_SERIF, container, eyebrow, sectionH2, tilde } from "@/lib/styles";
 import { CountryNudge, ForYouFeed, Greeting } from "./ForYou";
+import { Drawing } from "@/components/art/Drawing";
+import { sunScene } from "@/components/art/scenes";
 import { HeroSearch } from "./HeroSearch";
 import { PeopleToFollow } from "./PeopleToFollow";
 import { TopicFeed, type FeedTab } from "./TopicFeed";
@@ -46,8 +48,7 @@ export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, ini
           </div>
           <section className="sw-home-top" style={container} aria-labelledby="hello-title">
             <span className="sw-home-sun" aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element -- small local photo */}
-              <img src="/assets/images/nasa-sdo-sun-disc.jpg" alt="" />
+              <Drawing {...sunScene()} animate />
             </span>
             <Greeting center />
             <HeroSearch stats={stats} center />

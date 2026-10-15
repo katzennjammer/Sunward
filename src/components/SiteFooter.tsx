@@ -69,7 +69,7 @@ export function SiteFooter() {
         <span>
           © 2026 Sunward · <a href="/about">About</a> · <a href="/privacy">Privacy</a>
         </span>
-        <span>Paintings: public domain, via Wikimedia Commons</span>
+        <span>Drawings: Sunward. Home page sun and tower: public domain, via Wikimedia Commons</span>
       </div>
     </footer>
   );
