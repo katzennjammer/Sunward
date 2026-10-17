@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePrefs } from "@/components/PrefsProvider";
 import type { WebOverview } from "@/lib/ai-web";
 import { WebOverviewView } from "./WebOverviewView";
+import { Drawing } from "@/components/art/Drawing";
+import { webScene } from "@/components/art/scenes";
 
 /**
  * On the search page, at the top: "What does the web say?" (signed in, so bots can't run up the bill).
@@ -45,9 +47,11 @@ export function WebOverviewButton({ query, ready, autoStart = false }: { query: 
 
   return (
     <div className={`sw-ai-card${ready ? "" : " is-soon"}`}>
+      <span className="sw-ai-art" aria-hidden="true">
+        <Drawing {...webScene()} />
+      </span>
       <p style={{ margin: 0, flex: "1 1 280px", fontSize: 15, color: "var(--fg2)" }}>
         <strong style={{ color: "var(--fg)" }}>
-          <span aria-hidden="true">✦ </span>
           What does the web say?
         </strong>{" "}
         {ready ? "AI searches reliable sources and sums them up, with links." : "Soon an AI overview of reliable sources, with links, will show here."}

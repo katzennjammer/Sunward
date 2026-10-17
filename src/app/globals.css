@@ -605,6 +605,16 @@ html:has(.toi-home) {
   align-items: center;
   gap: 10px 16px;
 }
+.sw-ai-art {
+  flex: none;
+  display: block;
+  width: 44px;
+  height: 44px;
+  color: var(--fg);
+}
+.sw-ai-card.is-soon .sw-ai-art {
+  opacity: 0.45;
+}
 .sw-ai-card.is-soon,
 .sw-inshort.is-soon {
   border-style: dashed;
@@ -871,6 +881,14 @@ html:has(.toi-home) {
   width: 300px;
   aspect-ratio: 360 / 220;
   color: var(--fg);
+}
+.sw-ix-head-art.is-look {
+  width: 340px;
+  aspect-ratio: 500 / 280;
+}
+.sw-ix-head-art.is-sources {
+  width: 220px;
+  aspect-ratio: 220 / 120;
 }
 .sw-ix-head-art.is-cat {
   width: 220px;
