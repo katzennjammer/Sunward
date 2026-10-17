@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CLAIM_LABELS, TRUTH_STATUS, type ClaimKind, type TruthStatus } from "@/data/topics/types";
 import { ClaimBadge, TruthBadge } from "@/components/explore/claims";
 import { accentBtn, linkBtn, pillBtn } from "@/components/explore/panels";
 import { useStored } from "@/lib/useStored";
 import { HEADER_SERIF, SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
 import { Drawing } from "@/components/art/Drawing";
-import { thinkScene } from "@/components/art/scenes";
+import { Pen, type PersonOpts } from "@/components/art/pen";
 
 export type GameClaim = { name: string; summary: string; claim: ClaimKind; note: string };
 export type GameTopic = {
@@ -47,13 +47,6 @@ function optionsFor(t: GameTopic, seed: string): GameClaim[] {
 
 /** Topics that can be played: at least one claim backed by evidence and one confusion. */
 export const playable = (t: GameTopic) => t.claims.some((c) => c.claim === "hard-truth") && t.claims.some((c) => c.claim !== "hard-truth");
-
-const card: CSSProperties = {
-  marginTop: 32,
-  padding: "clamp(22px,4vw,40px)",
-  borderRadius: 16,
-  maxWidth: 860,
-};
 
 /**
  * "Spot the hard truth": one confusing question a day. People hear all of
@@ -101,21 +94,14 @@ export function GuessGame({ topics }: { topics: GameTopic[] }) {
   }
 
   return (
-    <section aria-labelledby="game-title" style={{ padding: "56px 0 100px" }}>
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
-        <div>
-          <p style={{ ...eyebrow, margin: "0 0 14px" }}>{practice ? "Practice round" : `Daily game · #${number}`}</p>
-          <h1 id="game-title" style={sectionH2}>
-            Spot the hard truth <span style={tilde}>~</span>
-          </h1>
-          <p style={{ margin: "18px 0 0", maxWidth: 680, fontSize: 19, color: "var(--fg2)" }}>
-            People hear all of these. Only one of them is backed by the evidence. Which is it?
-          </p>
-        </div>
-        <div className="sw-hide-phone" style={{ flex: "none", width: 200, aspectRatio: "360/300", color: "var(--fg)" }}>
-          <Drawing {...thinkScene()} animate />
-        </div>
-      </div>
+    <section aria-labelledby="game-title" style={{ padding: "48px 0 100px" }}>
+      <header className="sw-game-head">
+        <p style={{ ...eyebrow, margin: 0 }}>{practice ? "Practice round" : `Daily game · #${number}`}</p>
+        <h1 id="game-title" className="sw-game-title">
+          Spot the hard truth <span style={tilde}>~</span>
+        </h1>
+        <p className="sw-game-lede">Four people, four things you&apos;ve heard. Only one is backed by the evidence. Who&apos;s right?</p>
+      </header>
       <Round
         key={`${day}-${practice}`}
         topic={topic}
@@ -128,6 +114,24 @@ export function GuessGame({ topics }: { topics: GameTopic[] }) {
       />
     </section>
   );
+}
+
+/** How each of the four speakers looks (the order changes with the topic). */
+const LOOKS: PersonOpts[] = [{ hat: "cap" }, { glasses: true }, { hat: "bun" }, { hat: "brim" }, { holds: "book" }, { glasses: true, hat: "bun" }];
+
+/** A speaker under their bubble; after the reveal the one telling the truth cheers under a little sun. */
+function Speaker({ look, cheer }: { look: PersonOpts; cheer: boolean }) {
+  const p = new Pen();
+  p.person(40, 112, { s: 2, dir: 0, ...look, arms: cheer ? "both" : look.arms });
+  if (cheer) p.sun(40, 18, 7, 10, 1.6);
+  return <Drawing pen={p} width={80} height={116} className="sw-say-person" />;
+}
+
+/** A small drawn sun for the result line. */
+function SunMark() {
+  const p = new Pen();
+  p.sun(20, 20, 7, 12, 2);
+  return <Drawing pen={p} width={40} height={40} style={{ display: "inline-block", width: 34, height: 34, verticalAlign: "-4px" }} />;
 }
 
 function Round({
@@ -152,6 +156,7 @@ function Round({
   const done = picked !== null;
   const right = done && options.find((o) => o.name === picked)?.claim === "hard-truth";
   const pct = topic.people ? Math.round((topic.backing / topic.people) * 100) : 0;
+  const lookAt = hash(topic.slug);
 
   const pick = (name: string) => {
     if (done) return;
@@ -171,60 +176,49 @@ function Round({
   };
 
   return (
-    <div className="sw-card" style={card}>
-      <p style={{ margin: 0, fontSize: 14, color: "var(--fg3)" }}>Today&apos;s question</p>
-      <h2 style={{ margin: "6px 0 0", fontFamily: HEADER_SERIF, fontWeight: 400, fontSize: "clamp(30px,3.6vw,44px)", lineHeight: 1.05 }}>{topic.title}</h2>
-      <ul style={{ listStyle: "none", margin: "22px 0 0", padding: 0, display: "grid", gap: 10 }} aria-label="What people say">
-        {options.map((o) => {
+    <div style={{ marginTop: 36 }}>
+      <p style={{ margin: 0, fontSize: 14, color: "var(--fg3)", textAlign: "center" }}>Today&apos;s question</p>
+      <h2 className="sw-game-q">{topic.title}</h2>
+      <ul className={`sw-say${done ? " is-done" : ""}`} aria-label="What people say">
+        {options.map((o, i) => {
           const isPick = picked === o.name;
           const isTrue = o.claim === "hard-truth";
           return (
-            <li key={o.name}>
-              <button
-                type="button"
-                onClick={() => pick(o.name)}
-                disabled={done}
-                aria-pressed={isPick}
-                style={{
-                  width: "100%",
-                  textAlign: "left",
-                  font: "inherit",
-                  color: "var(--fg)",
-                  cursor: done ? "default" : "pointer",
-                  borderRadius: 12,
-                  padding: "14px 18px",
-                  background: done && isTrue ? "rgb(var(--accent-rgb) / .14)" : isPick ? "rgb(var(--fg-rgb) / .08)" : "transparent",
-                  border: `1px solid ${done && isTrue ? "var(--accent)" : isPick ? "rgb(var(--fg-rgb) / .6)" : "rgb(var(--fg-rgb) / .22)"}`,
-                }}
-              >
-                <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 10px" }}>
-                  <span style={{ fontSize: 18, fontWeight: 600 }}>{`“${o.summary}”`}</span>
-                  {isPick && <span style={{ fontSize: 13, color: "var(--fg3)" }}>Your pick</span>}
-                </span>
+            <li key={o.name} className={`sw-say-item${done ? (isTrue ? " is-true" : " is-out") : ""}${isPick ? " is-pick" : ""}`}>
+              <button type="button" className={`sw-say-bubble${done && isTrue ? " sw-inverse" : ""}`} onClick={() => pick(o.name)} disabled={done} aria-pressed={isPick}>
+                {isPick && <span className="sw-say-tag">Your pick</span>}
+                <span className="sw-say-text">{`“${o.summary}”`}</span>
                 {done && (
-                  <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8, fontSize: 15, color: "var(--fg2)" }}>
+                  <span className="sw-say-note">
                     <ClaimBadge kind={o.claim} style={{ fontSize: 11, padding: "3px 9px" }} />
                     {o.note}
                   </span>
                 )}
               </button>
+              <Speaker look={LOOKS[(lookAt + i) % LOOKS.length]} cheer={done && isTrue} />
             </li>
           );
         })}
       </ul>
 
       {done && (
-        <div role="status" style={{ marginTop: 26, paddingTop: 22, borderTop: "1px solid rgb(var(--fg-rgb) / .16)" }}>
-          <p style={{ margin: 0, fontFamily: SERIF, fontSize: 30, lineHeight: 1.1 }}>
-            {right ? "☀ You spotted it." : `Not quite: ${CLAIM_LABELS[options.find((o) => o.name === picked)!.claim].label.toLowerCase()}.`}
+        <div role="status" className="sw-game-result">
+          <p style={{ margin: 0, fontFamily: SERIF, fontSize: "clamp(30px,3.4vw,42px)", lineHeight: 1.1 }}>
+            {right ? (
+              <>
+                <SunMark /> You spotted it.
+              </>
+            ) : (
+              `Not quite: that one is ${CLAIM_LABELS[options.find((o) => o.name === picked)!.claim].label.toLowerCase()}.`
+            )}
           </p>
-          <p style={{ margin: "16px 0 0", fontSize: 13, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--accent-text)" }}>The hard truth</p>
-          <p style={{ margin: "6px 0 0", fontFamily: HEADER_SERIF, fontSize: "clamp(22px,2.4vw,30px)", lineHeight: 1.25 }}>{`“${topic.hardTruth}”`}</p>
-          <p style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, margin: "12px 0 0", fontSize: 15, color: "var(--fg2)" }}>
+          <p style={{ margin: "22px 0 0", fontSize: 13, fontWeight: 700, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--fg3)" }}>The hard truth</p>
+          <p style={{ margin: "8px auto 0", maxWidth: 760, fontFamily: HEADER_SERIF, fontSize: "clamp(22px,2.4vw,30px)", lineHeight: 1.25 }}>{`“${topic.hardTruth}”`}</p>
+          <p style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 10, margin: "14px 0 0", fontSize: 15, color: "var(--fg2)" }}>
             <TruthBadge status={topic.status} style={{ fontSize: 11, padding: "3px 9px" }} />
             {topic.status === "draft" ? `Still collecting answers: ${topic.people} so far.` : `${pct}% of ${topic.people.toLocaleString("en-US")} people back it. ${TRUTH_STATUS[topic.status].explain}`}
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginTop: 20 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 12, marginTop: 24 }}>
             <Link href={`/topic/${topic.slug}`} style={{ ...accentBtn, textDecoration: "none" }}>
               See every side →
             </Link>

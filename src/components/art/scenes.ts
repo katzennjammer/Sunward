@@ -161,15 +161,16 @@ export const shareScene = () =>
     const W = 600;
     const H = 800;
     p.sun(440, 96, 40, 14);
-    const ramps = p.tower(430, 560, 230, 110, 5, 2, false);
+    const ramps = p.tower(430, 676, 300, 116, 5, 2, false);
     [[1, 0.5], [2, 0.3], [3, 0.6], [4, 0.5]].forEach(([r, t], i) => {
       const pt = Pen.onRamp(ramps[r], t);
-      p.person(pt.x, pt.y, { s: 0.55 - r * 0.04, dir: 1, arms: i === 3 ? "one" : "down" });
+      p.person(pt.x, pt.y, { s: 0.85 - r * 0.07, dir: 1, arms: i === 3 ? "one" : "down" });
     });
-    p.line("M0 700 Q300 640 600 700");
-    p.line("M120 760 Q200 700 260 640 Q320 590 340 565", 1.8, 0.6, "2 8");
-    p.person(150, 730, { s: 1.6, dir: 1, pose: "walk" });
-    p.bubble(60, 560, [70, 54, 38], 70);
+    p.line("M0 690 Q300 650 600 690");
+    // Footsteps along the ground from the walker to the tower door.
+    p.line("M182 684 Q300 694 404 686", 1.8, 0.6, "2 9");
+    p.person(150, 675, { s: 1.6, dir: 1, pose: "walk" });
+    p.bubble(60, 520, [70, 54, 38], 70);
     return { pen: p, width: W, height: H, label: "Line drawing: someone with something to say walking toward the tower and the sun" };
   });
 
@@ -308,18 +309,6 @@ export const chatsScene = () =>
     p.bubble(118, 52, [44, 30], 22);
     p.line("M220 96 H286 Q296 96 296 106 V122 Q296 132 286 132 H262 L256 142 L252 132 H220 Q210 132 210 122 V106 Q210 96 220 96 Z", 1.8, 1, "4 6");
     return { pen: p, width: 400, height: 260, label: "Line drawing: two people starting a chat" };
-  });
-
-/** Daily game: someone thinking it over. */
-export const thinkScene = () =>
-  once("think", () => {
-    const p = new Pen();
-    p.ground(0, 360, 280, 4);
-    p.person(110, 278, { s: 2, dir: 1, arms: "one" });
-    p.circle(158, 168, 4, 1.6).circle(176, 146, 7, 1.6);
-    p.circle(236, 92, 50, 2);
-    p.ask(236, 92, 2.6);
-    return { pen: p, width: 360, height: 300, label: "Line drawing: someone thinking, with a question mark" };
   });
 
 /* --------------------------------------------------------------- landing page */

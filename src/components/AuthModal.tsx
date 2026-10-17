@@ -109,7 +109,7 @@ export function AuthModal({
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { display_name: name.trim() }, emailRedirectTo: callback(here()) },
+          options: { data: { display_name: name.trim() }, emailRedirectTo: callback(options.next ?? here()) },
         });
         if (error) throw error;
         // With email confirmation on (Supabase's default), there's no session until they click the link.
@@ -130,7 +130,7 @@ export function AuthModal({
   const google = async () => {
     if (!supabase) return;
     setError("");
-    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback(here()) } });
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback(options.next ?? here()) } });
     if (error) setError(explain(error.message));
   };
 
