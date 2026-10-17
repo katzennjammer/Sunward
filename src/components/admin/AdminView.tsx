@@ -281,11 +281,11 @@ function Topics({ onEdit }: { onEdit: (t: TopicRow | null) => void }) {
         .map((x) => ({ topic_slug: t.slug, side: x.side, summary: x.summary.trim().slice(0, 600), answers_used: x.answers, model: json.model ?? null, updated_at: new Date().toISOString() }));
       if (rows.length) {
         const { error } = await supabase.from("side_summaries").upsert(rows, { onConflict: "topic_slug,side" });
-        if (error) return setBulk(error.message);
+        if (error) return setBulk(summaryError(error.message));
         saved += rows.length;
       }
     }
-    setBulk(saved ? `Done: ${saved} side summaries written and showing. Sides with no answers yet are skipped.` : "No side has answers yet, so there was nothing to summarise.");
+    setBulk(saved ? `Done: ${saved} summaries (each topic's “In short” and its sides) written and showing. Sides with no answers yet are skipped.` : "No side has answers yet, so there was nothing to summarise.");
   };
 
   if (!list) return <p style={{ color: "var(--fg3)" }}>{msg || "Loading…"}</p>;
@@ -338,6 +338,12 @@ function Topics({ onEdit }: { onEdit: (t: TopicRow | null) => void }) {
 
 type Draft = { side: number; summary: string; answers: number; saved: boolean };
 
+/** Side -1 is the whole topic's "In short"; it comes first. */
+const IN_SHORT = -1;
+const bySide = (a: Draft, b: Draft) => a.side - b.side;
+const summaryError = (m: string) =>
+  /side_summaries_side_check/.test(m) ? "Run the In short SQL (supabase/editor/in_short.sql) in Supabase first, then try again." : m;
+
 /**
  * AI summaries of each side: the AI drafts them from the answers, the editor
  * reads and fixes them, then saves. Saved ones show on the topic page,
@@ -361,7 +367,7 @@ function Summaries({ topic }: { topic: TopicRow }) {
           return;
         }
         const rows = (data ?? []) as { side: number; summary: string; answers_used: number; model: string | null }[];
-        setDrafts(rows.map((r) => ({ side: r.side, summary: r.summary, answers: r.answers_used, saved: true })));
+        setDrafts(rows.map((r) => ({ side: r.side, summary: r.summary, answers: r.answers_used, saved: true })).sort(bySide));
         setModel(rows[0]?.model ?? null);
       });
   }, [topic.slug]);
@@ -375,7 +381,7 @@ function Summaries({ topic }: { topic: TopicRow }) {
     if (!res.ok || !json.summaries) return setMsg(json.error ?? "Couldn't write summaries. Please try again.");
     if (!json.summaries.length) return setMsg("No side has answers yet, so there's nothing to summarise.");
     setModel(json.model ?? null);
-    setDrafts(json.summaries.map((s) => ({ ...s, saved: false })));
+    setDrafts(json.summaries.map((s) => ({ ...s, saved: false })).sort(bySide));
   };
 
   const save = async () => {
@@ -387,7 +393,7 @@ function Summaries({ topic }: { topic: TopicRow }) {
       .map((d) => ({ topic_slug: topic.slug, side: d.side, summary: d.summary.trim(), answers_used: d.answers, model, updated_at: new Date().toISOString() }));
     const { error } = await getSupabase()!.from("side_summaries").upsert(rows, { onConflict: "topic_slug,side" });
     setBusy(false);
-    if (error) return setMsg(error.message);
+    if (error) return setMsg(summaryError(error.message));
     setDrafts(drafts.map((d) => ({ ...d, saved: true })));
     setMsg("Saved. They show on the topic page now.");
   };
@@ -400,15 +406,16 @@ function Summaries({ topic }: { topic: TopicRow }) {
   return (
     <div className="sw-card" style={{ ...card, flexBasis: "100%", marginTop: 8, display: "grid", gap: 12 }}>
       <p style={{ ...note, margin: 0 }}>
-        The AI reads each side&apos;s answers (up to 40, most agreed first) and writes one or two sentences. Check every one before saving:
-        they show on the topic page as “AI summary of N answers”.
+        The AI reads each side&apos;s answers (up to 40, most agreed first) and writes one or two sentences per side, plus a short
+        “In short” for the whole topic. Check every one before saving: they show on the topic page as AI summaries, with how many answers
+        they cover.
       </p>
       {drafts === null ? (
         <p style={note}>Loading…</p>
       ) : (
         drafts.map((d) => (
           <label key={d.side} style={label}>
-            {`Side ${d.side + 1}: ${topic.content.sides[d.side]?.name ?? ""} · ${d.answers} answers${d.saved ? "" : " · not saved"}`}
+            {`${d.side === IN_SHORT ? "In short: the whole topic" : `Side ${d.side + 1}: ${topic.content.sides[d.side]?.name ?? ""}`} · ${d.answers} answers${d.saved ? "" : " · not saved"}`}
             <textarea
               rows={2}
               maxLength={600}

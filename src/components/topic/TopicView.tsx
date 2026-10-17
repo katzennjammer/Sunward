@@ -27,6 +27,7 @@ import { AnswersList } from "./AnswersList";
 import { ShareTruth } from "./ShareTruth";
 import { TruthVote } from "./TruthVote";
 import { SideSummariesContext, type SideSummary } from "./side-summaries";
+import { InShort } from "./InShort";
 import { WhereYouStand, parseStand, standKey } from "./WhereYouStand";
 import { WhoSaysWhat, roleOf } from "./WhoSaysWhat";
 import { AnswerLink } from "@/components/AnswerLink";
@@ -67,12 +68,15 @@ export function TopicView({
   initialAnswers,
   initialTruth,
   summaries,
+  inShort,
 }: {
   topic: TopicData;
   initialAnswers: Answer[];
   initialTruth: TopicTruth;
   /** AI summaries of each side's answers (index = side). */
   summaries: (SideSummary | null)[];
+  /** The AI summary of the whole topic, if an editor has saved one. */
+  inShort: SideSummary | null;
 }) {
   const { user, openSignin } = usePrefs();
   const [answers, setAnswers] = useState(initialAnswers);
@@ -328,6 +332,8 @@ export function TopicView({
         </p>
       )}
 
+
+      <InShort summary={inShort} />
 
       {/* "Where do you stand?": one line that opens, instead of a big block at the top. */}
       <details className="sw-card sw-fold" style={{ marginTop: 20 }}>

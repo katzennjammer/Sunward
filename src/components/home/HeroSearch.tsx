@@ -16,8 +16,11 @@ function matchTopics(topics: TopicSummary[], query: string): TopicSummary[] {
   return topics.filter((t) => words.every((w) => t.title.toLowerCase().includes(w))).slice(0, 6);
 }
 
-/** Search form with live topic suggestions. `stats` holds each topic's "1,000 answers · 75% agree" line. */
-export function HeroSearch({ stats, center = false }: { stats: Record<string, string>; center?: boolean }) {
+/**
+ * Search form with live topic suggestions. `stats` holds each topic's "1,000 answers · 75% agree" line.
+ * `aiWeb`: the AI web overview is switched on; until then its row says "coming soon".
+ */
+export function HeroSearch({ stats, center = false, aiWeb = false }: { stats: Record<string, string>; center?: boolean; aiWeb?: boolean }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [focus, setFocus] = useState(false);
@@ -155,6 +158,24 @@ export function HeroSearch({ stats, center = false }: { stats: Record<string, st
               >
                 {`See all results for “${trimmed}” →`}
               </Link>
+            </li>
+            <li>
+              {aiWeb ? (
+                <Link
+                  href={`/search?q=${encodeURIComponent(trimmed)}&ai=1`}
+                  onMouseDown={() => router.push(`/search?q=${encodeURIComponent(trimmed)}&ai=1`)}
+                  className="hv-suggest sw-ai-row"
+                >
+                  <span aria-hidden="true">✦</span>
+                  <span>{`Get an AI overview of “${trimmed}” from the web`}</span>
+                </Link>
+              ) : (
+                <span className="sw-ai-row is-soon">
+                  <span aria-hidden="true">✦</span>
+                  <span>AI overview from the web</span>
+                  <span className="sw-soon-tag">Coming soon</span>
+                </span>
+              )}
             </li>
             <li style={{ padding: "12px 20px 10px", borderTop: "1px solid rgb(var(--fg-rgb) / .12)" }}>
               <CreateTopicLink tone="dark" onOpen={() => setCreateOpen(true)} />

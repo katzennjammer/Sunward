@@ -319,6 +319,12 @@ await throws(as(db, C, (t) => t.query(`select public.start_conversation($1)`, [D
 await throws(as(db, C, (t) => t.query(`update public.profiles set is_demo = true where id = $1`, [C])), "people can't mark themselves as an example");
 await throws(as(db, C, (t) => t.query(`update public.profiles set avatar_path = 'demo/01.svg' where id = $1`, [C])), "only example profiles use the drawn faces");
 
+// "In short": the whole topic's summary is side -1; anyone can read it, nothing below -1 is allowed
+await db.query(`insert into public.side_summaries (topic_slug, side, summary, answers_used) values ('coffee', -1, 'Most say a few cups are fine.', 12)`);
+ok((await as(db, null, (t) => t.query(`select count(*)::int n from public.side_summaries where topic_slug = 'coffee' and side = -1`))).rows[0].n === 1, "anyone can read a topic's In short");
+await throws(db.query(`insert into public.side_summaries (topic_slug, side, summary) values ('coffee', -2, 'x')`), "no side below -1");
+await throws(as(db, C, (t) => t.query(`insert into public.side_summaries (topic_slug, side, summary) values ('sleep', -1, 'x')`)), "only editors write summaries");
+
 // Delete my account: everything of theirs goes, nobody else's
 await throws(as(db, null, (t) => t.query(`select public.delete_my_account()`)), "signed-out can't delete an account");
 const people = (await db.query(`select count(*)::int n from public.profiles`)).rows[0].n;

@@ -2,13 +2,18 @@
 
 The AI service does two things:
 
-1. **Summaries of each side:** editors ask it to summarise what the people on
-   each side of a topic said (Admin → Topics → ✦ AI summaries). The topic page
-   labels them "AI summary of N answers".
+1. **Summaries:** editors ask it to summarise a topic (Admin → Topics → ✦ AI
+   summaries): one or two sentences per side, and an "In short" for the whole
+   topic. An editor checks them before saving; then the topic page shows
+   "In short" near the top and each side's summary with that side, labelled
+   "AI summary of N answers". Until one is saved, "In short" says it's coming.
 2. **AI overview from the web (optional, `AI_WEB_SEARCH=on`):** it searches the
    web and sums up what outside sources say, with a numbered link to every
-   source. It shows on every topic page, and on the search page behind a
-   "Get an AI overview" button for signed-in members (up to 20 a day each).
+   source. It sits at the top of the search page ("What does the web say?"),
+   and the big search box offers "Get an AI overview of … from the web",
+   which opens the search page and starts it. Signed-in members only (up to
+   20 a day each); signed-out visitors are asked to sign in. Until it's
+   switched on, both places say "Coming soon".
    It's always labelled as AI and never counted as a Sunward answer; if the
    service returns no sources, nothing is shown.
 
@@ -68,8 +73,9 @@ Cost: one request per topic each time an editor presses the button (up to 40
 answers per side are sent), so it costs very little.
 
 ## Database
-Run `supabase/migrations/20261016000000_summaries.sql` in Supabase's SQL
-Editor once (see SUPABASE_SETUP.md).
+Run `supabase/migrations/20261016000000_summaries.sql` and
+`supabase/editor/in_short.sql` in Supabase's SQL Editor once (see
+SUPABASE_SETUP.md).
 
 ## The AI overview from the web (Alibaba Cloud Model Studio)
 Use the **Singapore** region: Alibaba documents web search for Singapore,
@@ -80,8 +86,8 @@ The site works out the web-search address from it.
 
 Cost: Alibaba charges per web search (about US$10 per 1,000 searches in
 Singapore, plus the model's normal token price). Each question is searched
-at most once a day: topic pages cost about one search per topic per day, and
-search-page overviews only run when a signed-in member presses the button.
+at most once a day, and overviews only run when a signed-in member asks for
+one.
 To keep testing free, turn on "Free Quota Only" in Model Studio.
 
 Check the model: Alibaba's list of models that support web search changes

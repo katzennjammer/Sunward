@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
 import type { WebOverview } from "@/lib/ai-web";
 
-const box: CSSProperties = { marginTop: 40, padding: "20px 22px", borderRadius: 12 };
+const box: CSSProperties = { marginTop: 28, padding: "20px 22px", borderRadius: 12 };
 
 /** "[2][3]" markers become small links to those sources. */
 function Point({ text, sources }: { text: string; sources: WebOverview["sources"] }) {

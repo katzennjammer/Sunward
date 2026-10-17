@@ -21,8 +21,11 @@ export const metadata: Metadata = { title: "Search · Sunward", robots: { index:
 
 /** Search results: matching topics, "Ask it as a question", and what outside sources say. */
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
-  const raw = (await searchParams).q;
+  const params = await searchParams;
+  const raw = params.q;
   const q = (Array.isArray(raw) ? raw[0] : raw ?? "").trim().slice(0, 200);
+  // ?ai=1: came from the search box's "Get an AI overview" row, so start it straight away.
+  const autoAi = params.ai === "1";
   const [topics, stats] = q ? await Promise.all([getTopics(), getTopicStats()]) : [[], {}];
   const bySlug = new Map(topics.map((t) => [t.slug, t]));
   const hits = q ? searchTopics(topics, q) : [];
@@ -108,6 +111,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         <p style={{ margin: "8px 0 0" }}>
           <CreateTopicPrompt query={q} tone="dark" />
         </p>
+        {q && <WebOverviewButton key={`ai-${q}`} query={q} ready={webSearchConfigured} autoStart={autoAi} />}
         {q && !hits.length && (
           <div style={{ width: "min(340px, 80vw)", aspectRatio: "500/280", marginTop: 24, color: "var(--fg)" }}>
             <Drawing {...lookScene()} />
@@ -130,7 +134,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           </ol>
         )}
 
-        {q && webSearchConfigured && <WebOverviewButton key={`ai-${q}`} query={q} />}
         {q && (
           <Suspense key={q} fallback={<ExternalResultsLoading />}>
             <ExternalResults query={q} health={!!(hits[0] && bySlug.get(hits[0].slug)?.health)} />

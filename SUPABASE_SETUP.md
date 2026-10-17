@@ -11,7 +11,7 @@ About 15 minutes.
    Sunward doesn't need it).
 
 ## 2. Create the tables
-In the project, open **SQL Editor → New query** and run these fourteen files,
+In the project, open **SQL Editor → New query** and run these fifteen files,
 in this order (paste the whole file, click **Run**, wait for "Success"):
 
 1. `supabase/migrations/20261003000000_init.sql`: accounts, answers, agrees, follows.
@@ -51,7 +51,10 @@ in this order (paste the whole file, click **Run**, wait for "Success"):
    profiles (left out of hard-truth numbers, can't be messaged). Editor-safe
    copy: `supabase/editor/demo.sql`. To add or remove the 50 example
    profiles themselves, see `supabase/demo/README.md`.
-14. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
+14. `supabase/migrations/20261025000000_in_short.sql`: lets the AI summary
+   of a whole topic ("In short") be saved next to the sides' own. Editor-safe
+   copy: `supabase/editor/in_short.sql`.
+15. `supabase/seed/topics.sql`: the 17 starting topics. Running it again adds
    topics that are new in the file and leaves the ones you have alone.
 
 Make sure nothing is highlighted in the editor when you click **Run** (with
