@@ -75,7 +75,7 @@ export function TopicArt({
   const base = new Pen();
   base.ground(0, W, GROUND, 18);
   base.sun(W / 2, 52, 22, 12, 2);
-  const ramps = base.tower(W / 2, GROUND - 16, 112, 92, 5, 2);
+  const ramps = base.tower(W / 2, GROUND - 16, 128, 92, 5, 2, false);
   [[1, 0.5], [3, 0.4]].forEach(([r, t]) => {
     const p = Pen.onRamp(ramps[r], t);
     base.person(p.x, p.y, { s: 0.5 - r * 0.05, dir: 1 });

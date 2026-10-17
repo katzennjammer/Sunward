@@ -183,7 +183,7 @@ export class Pen {
    * A spiral tower: tiers stepping in, each with a ledge and a stretch of
    * ramp. Returns the ramps so people can be put on them.
    */
-  tower(cx: number, baseY: number, topY: number, baseHalf: number, tiers = 5, w?: number) {
+  tower(cx: number, baseY: number, topY: number, baseHalf: number, tiers = 5, w?: number, flag = true) {
     const h = (baseY - topY) / tiers;
     const step = (baseHalf - baseHalf * 0.28) / tiers;
     let wb = baseHalf;
@@ -201,14 +201,55 @@ export class Pen {
       const y2 = yt + h * 0.32;
       this.line(`M${f(x1)} ${f(y1)} Q${cx} ${f((y1 + y2) / 2 + h * 0.12)} ${f(x2)} ${f(y2)}`, w);
       ramps.push({ x1, y1, x2, y2 });
+      // Two little arched windows: one above the ramp on the left, one below it on the right.
+      if (h >= 24) {
+        const mid = (wb + wt) / 2;
+        const ww = Math.max(2.5, h * 0.07);
+        const arch = (x: number, top: number, bottom: number) =>
+          this.line(`M${f(x - ww)} ${f(bottom)} V${f(top + ww)} A${f(ww)} ${f(ww)} 0 0 1 ${f(x + ww)} ${f(top + ww)} V${f(bottom)} Z`, 1.6);
+        arch(cx - mid * 0.76, yt + h * 0.2, yt + h * 0.46);
+        if (i > 0) arch(cx + mid * 0.55, yb - h * 0.44, yb - h * 0.16);
+      }
       wb = wt - step * 0.65;
     }
-    // Crown and door.
+    // The top: the rim closed all round, a small turret with battlements and a window, and a flag (left off where the sun sits just above).
     const tw = wb + step * 0.65;
-    this.line(`M${f(cx - tw * 0.8)} ${f(topY + 3)} L${f(cx - tw * 0.7)} ${f(topY - h * 0.45)} M${f(cx + tw * 0.8)} ${f(topY + 3)} L${f(cx + tw * 0.7)} ${f(topY - h * 0.45)}`, w);
+    const ry = 5 + tw * 0.05;
+    const rim = topY + 3;
+    this.line(`M${f(cx - tw - 4)} ${f(rim)} A${f(tw + 4)} ${f(ry)} 0 0 1 ${f(cx + tw + 4)} ${f(rim)}`, w);
+    const tq = tw * 0.56;
+    const tt = topY - h * 0.55;
+    const hm = h * 0.16;
+    this.line(`M${f(cx - tq)} ${f(rim + ry * 0.55)} V${f(tt)} M${f(cx + tq)} ${f(rim + ry * 0.55)} V${f(tt)}`, w);
+    const x0 = cx - tq - 3;
+    const sw = (2 * tq + 6) / 5;
+    this.line(`M${f(x0)} ${f(tt)} V${f(tt - hm)} H${f(x0 + sw)} V${f(tt)} H${f(x0 + 2 * sw)} V${f(tt - hm)} H${f(x0 + 3 * sw)} V${f(tt)} H${f(x0 + 4 * sw)} V${f(tt - hm)} H${f(x0 + 5 * sw)} V${f(tt)} Z`, w);
+    const ww = Math.max(2.5, tq * 0.18);
+    this.line(`M${f(cx - ww)} ${f(tt + h * 0.5)} V${f(tt + h * 0.2 + ww)} A${f(ww)} ${f(ww)} 0 0 1 ${f(cx + ww)} ${f(tt + h * 0.2 + ww)} V${f(tt + h * 0.5)} Z`, 1.6);
+    const fx = x0 + 4.5 * sw;
+    const fy = tt - hm - h * 0.85;
+    if (flag) this.line(`M${f(fx)} ${f(tt - hm)} V${f(fy)} M${f(fx)} ${f(fy)} Q${f(fx + h * 0.22)} ${f(fy + h * 0.02)} ${f(fx + h * 0.45)} ${f(fy + h * 0.14)} Q${f(fx + h * 0.22)} ${f(fy + h * 0.2)} ${f(fx)} ${f(fy + h * 0.3)}`, w);
+    // Door.
     const dw = baseHalf * 0.1;
     this.line(`M${f(cx - dw)} ${f(baseY + 4)} V${f(baseY - h * 0.45)} Q${cx} ${f(baseY - h * 0.75)} ${f(cx + dw)} ${f(baseY - h * 0.45)} V${f(baseY + 4)}`, w);
-    return ramps;
+    // Where someone can stand on top (a battlement on the left).
+    return Object.assign(ramps, { top: { x: x0 + 0.5 * sw, y: tt - hm } });
+  }
+
+  /** A small cloud: a flat bottom and three bumps. */
+  cloud(x: number, y: number, s = 1) {
+    return this.line(
+      `M${f(x - 30 * s)} ${f(y)} H${f(x + 30 * s)} Q${f(x + 38 * s)} ${f(y - 10 * s)} ${f(x + 24 * s)} ${f(y - 14 * s)} Q${f(x + 20 * s)} ${f(y - 30 * s)} ${f(x + 2 * s)} ${f(y - 26 * s)} Q${f(x - 10 * s)} ${f(y - 38 * s)} ${f(x - 20 * s)} ${f(y - 20 * s)} Q${f(x - 38 * s)} ${f(y - 18 * s)} ${f(x - 30 * s)} ${f(y)}`,
+      1.8,
+    );
+  }
+
+  /** A kite flying at (x, y) on a string down to (hx, hy), with a bow-tied tail. */
+  kite(x: number, y: number, hx: number, hy: number, s = 1) {
+    this.line(`M${f(x)} ${f(y - 18 * s)} L${f(x + 12 * s)} ${f(y)} L${f(x)} ${f(y + 22 * s)} L${f(x - 12 * s)} ${f(y)} Z M${f(x)} ${f(y - 18 * s)} V${f(y + 22 * s)} M${f(x - 12 * s)} ${f(y)} H${f(x + 12 * s)}`, 1.8);
+    this.line(`M${f(x)} ${f(y + 22 * s)} Q${f(x - 10 * s)} ${f(y + 36 * s)} ${f(x + 2 * s)} ${f(y + 48 * s)} T${f(x - 4 * s)} ${f(y + 70 * s)}`, 1.4);
+    this.line(`M${f(x - 4 * s)} ${f(y + 36 * s)} l${f(-5 * s)} ${f(-3 * s)} v${f(6 * s)} Z M${f(x)} ${f(y + 52 * s)} l${f(5 * s)} ${f(-3 * s)} v${f(6 * s)} Z`, 1.3);
+    return this.line(`M${f(x)} ${f(y + 22 * s)} Q${f((x + hx) / 2 + 40 * s)} ${f((y + hy) / 2 + 30 * s)} ${f(hx)} ${f(hy)}`, 1.1, 0.8);
   }
 
   /** Where along a ramp (0 to 1) someone stands. */

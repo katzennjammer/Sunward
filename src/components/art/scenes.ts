@@ -60,7 +60,7 @@ export const COVER_SCENES: Record<string, { title: string; make: () => Scene }> 
     make: () => {
       const p = new Pen();
       p.ground(0, CW, 380, 8).sun(1180, 90, 32, 12);
-      const ramps = p.tower(800, 378, 70, 210, 6);
+      const ramps = p.tower(800, 378, 110, 210, 6);
       [[0, 0.3], [1, 0.6], [2, 0.35], [3, 0.7], [4, 0.45], [5, 0.55]].forEach(([r, t], i) => {
         const pt = Pen.onRamp(ramps[r], t);
         p.person(pt.x, pt.y, { s: 0.8 - r * 0.07, dir: 1, arms: i > 3 ? "one" : "down" });
@@ -160,8 +160,8 @@ export const shareScene = () =>
     const p = new Pen();
     const W = 600;
     const H = 800;
-    p.sun(440, 110, 46, 14);
-    const ramps = p.tower(430, 560, 230, 110, 5, 2);
+    p.sun(440, 96, 40, 14);
+    const ramps = p.tower(430, 560, 230, 110, 5, 2, false);
     [[1, 0.5], [2, 0.3], [3, 0.6], [4, 0.5]].forEach(([r, t], i) => {
       const pt = Pen.onRamp(ramps[r], t);
       p.person(pt.x, pt.y, { s: 0.55 - r * 0.04, dir: 1, arms: i === 3 ? "one" : "down" });
@@ -190,7 +190,7 @@ export const babelScene = () =>
     const p = new Pen();
     const W = 1000;
     const H = 800;
-    const ramps = p.tower(500, 700, 140, 230, 6);
+    const ramps = p.tower(500, 700, 190, 230, 6);
     [[0, 0.4], [1, 0.7], [2, 0.3], [3, 0.6], [4, 0.4]].forEach(([r, t]) => {
       const pt = Pen.onRamp(ramps[r], t);
       p.person(pt.x, pt.y, { s: 0.85 - r * 0.08, dir: 1 });
@@ -337,7 +337,7 @@ export const heroScene = () =>
     const G = 560;
     p.ground(0, W, G, 10);
     // The tower, with people walking up the ramps; the one at the top reaches for the sun.
-    const ramps = p.tower(600, G - 6, 150, 170, 6, 2.2);
+    const ramps = p.tower(600, G - 6, 190, 170, 6, 2.2);
     ([
       [0, 0.25, 1, "down"],
       [0, 0.7, 1, "down"],
@@ -350,8 +350,9 @@ export const heroScene = () =>
       const pt = Pen.onRamp(ramps[r], t);
       p.person(pt.x, pt.y, { s: 1.02 - r * 0.09, dir, arms, holds: i === 2 ? "book" : "none", hat: i === 4 ? "cap" : "none" });
     });
-    const top = Pen.onRamp(ramps[5], 0.5);
-    p.person(top.x, top.y, { s: 0.55, dir: 0, arms: "both" });
+    p.person(Pen.onRamp(ramps[5], 0.5).x, Pen.onRamp(ramps[5], 0.5).y, { s: 0.55, dir: 1 });
+    // Someone on the turret, waving at the sun.
+    p.person(ramps.top.x, ramps.top.y, { s: 0.5, dir: 0, arms: "both" });
 
     // The crowd at the foot: everyone facing the tower, a few speaking.
     const ground = (x: number) => G - 20 * (1 - Math.pow((x - W / 2) / (W / 2), 2)) + 1;
@@ -375,8 +376,11 @@ export const heroScene = () =>
     const s = p.bubble(1100, 400, [34, 34], 28, { blank: true });
     p.sun(s.cx, 416, 5, 8, 1.4);
 
-    // Air: birds and a few plants.
-    p.bird(250, 150, 10).bird(300, 120, 7).bird(940, 170, 9).bird(985, 145, 6);
+    // Air: clouds, birds, a kite flown from the crowd, and a few plants.
+    p.cloud(150, 120, 1.3).cloud(1060, 90, 1).cloud(330, 250, 0.8);
+    p.bird(250, 170, 10).bird(300, 145, 7).bird(420, 110, 6).bird(900, 190, 9).bird(945, 165, 6).bird(780, 70, 7);
+    // The kite's string ends in the raised hand of the person at x = 1050 (arms: "one", facing left).
+    p.kite(1140, 200, 1050 - 15 * 1.6, ground(1050) - 45 * 1.6, 1.1);
     [30, 385, 815, 1185].forEach((x, i) => p.plant(x, ground(x), 0.7 + (i % 2) * 0.25));
     return { pen: p, width: W, height: H, label: "Line drawing: people climbing a spiral tower toward the sun, and a crowd at its foot, each with a viewpoint" };
   });
