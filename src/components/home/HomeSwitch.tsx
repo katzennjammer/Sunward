@@ -22,6 +22,8 @@ type Props = {
   signedInHint: boolean;
   initialTab?: FeedTab;
   initialCat?: string | null;
+  /** The AI web overview is switched on (else the search box shows it as coming soon). */
+  aiWeb?: boolean;
 };
 
 /**
@@ -34,7 +36,7 @@ type Props = {
 // The home page uses more of wide screens than other pages.
 const wide = { ...container, maxWidth: 1600 };
 
-export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, initialCat }: Props) {
+export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, initialCat, aiWeb = false }: Props) {
   const { user, ready } = usePrefs();
   const signedIn = ready ? !!user : signedInHint;
   const stats = Object.fromEntries(topics.map((t) => [t.slug, topicStatLine(t)]));
@@ -51,7 +53,7 @@ export function HomeSwitch({ hero, footer, topics, signedInHint, initialTab, ini
               <Drawing {...sunScene()} animate />
             </span>
             <Greeting center />
-            <HeroSearch stats={stats} center />
+            <HeroSearch stats={stats} center aiWeb={aiWeb} />
           </section>
         </>
       ) : (

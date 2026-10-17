@@ -16,10 +16,14 @@ export type SideAnswers = { side: number; name: string; claim: string; answers: 
 
 const SYSTEM = `You summarise what ordinary people said on one question, side by side, for a website where everyone's experience counts.
 For each side, write 1 or 2 plain sentences (at most 45 words) saying what the people on that side say and why.
+Then write "overall": 2 or 3 plain sentences (at most 70 words) on the whole question: where the sides agree, where they differ.
 Rules: use only what is in their answers; add no facts, advice or opinions of your own; no names; neutral, simple words;
-if they disagree among themselves, say so. Reply with JSON only: {"sides":[{"side":1,"summary":"..."}]}.`;
+if they disagree among themselves, say so. Reply with JSON only: {"overall":"...","sides":[{"side":1,"summary":"..."}]}.`;
 
-/** Asks the AI for one summary per side that has answers. */
+/** The whole-topic summary ("In short" on the topic page) is stored as side -1, next to the sides' own. */
+export const OVERALL = -1;
+
+/** Asks the AI for one summary per side that has answers, plus one for the whole topic (side OVERALL). */
 export async function summariseSides(question: string, sides: SideAnswers[]): Promise<{ side: number; summary: string }[]> {
   if (!aiConfigured) throw new Error("AI is not connected (AI_BASE_URL, AI_API_KEY and AI_MODEL are not set).");
   const withAnswers = sides.filter((s) => s.answers.length);
@@ -56,9 +60,11 @@ export async function summariseSides(question: string, sides: SideAnswers[]): Pr
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start < 0 || end < start) throw new Error("The AI didn't reply with summaries. Please try again.");
-  const parsed = JSON.parse(text.slice(start, end + 1)) as { sides?: { side: number; summary: string }[] };
+  const parsed = JSON.parse(text.slice(start, end + 1)) as { overall?: string; sides?: { side: number; summary: string }[] };
   const known = new Set(withAnswers.map((s) => s.side));
-  return (parsed.sides ?? [])
+  const out = (parsed.sides ?? [])
     .map((s) => ({ side: Number(s.side) - 1, summary: String(s.summary ?? "").trim().slice(0, 600) }))
     .filter((s) => known.has(s.side) && s.summary);
+  const overall = String(parsed.overall ?? "").trim().slice(0, 600);
+  return overall ? [{ side: OVERALL, summary: overall }, ...out] : out;
 }

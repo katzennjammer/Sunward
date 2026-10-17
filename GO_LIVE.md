@@ -15,7 +15,7 @@ Copy a file in PowerShell from the project folder:
 Get-Content supabase/editor/messages.sql -Raw | Set-Clipboard
 ```
 
-Change the file name for each one (file 9 is `supabase/demo/add.sql`).
+Change the file name for each one (file 10 is `supabase/demo/add.sql`).
 
 | # | File (editor-safe copy) | What it adds |
 |---|---|---|
@@ -27,7 +27,8 @@ Change the file name for each one (file 9 is `supabase/demo/add.sql`).
 | 6 | `supabase/editor/photos.sql` | profile photos |
 | 7 | `supabase/editor/live_chat.sql` | live chat: instant messages, "Seen" and "typing…" |
 | 8 | `supabase/editor/demo.sql` | rules for example profiles |
-| 9 | `supabase/demo/add.sql` | optional: 50 example profiles with answers (remove later with `supabase/demo/remove.sql`) |
+| 9 | `supabase/editor/in_short.sql` | "In short": the AI summary of a whole topic, at the top of its page |
+| 10 | `supabase/demo/add.sql` | optional: 50 example profiles with answers (remove later with `supabase/demo/remove.sql`) |
 
 Already ran some? Skip them. Every file is safe to run again if unsure.
 

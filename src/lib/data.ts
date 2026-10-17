@@ -199,15 +199,22 @@ export async function getTopicTruth(topic: TopicData, answers: Answer[]): Promis
   return { people: r.people, backing: r.backing, disagree: r.disagree, status: r.truth_status, since: r.truth_status_since };
 }
 
-/** AI summaries of each side (index = side), null where there is none; empty before the summaries migration. */
-export async function getSideSummaries(topic: TopicData): Promise<(SideSummary | null)[]> {
+/**
+ * A topic's AI summaries, checked by an editor: each side's (index = side, null where there is none) and the
+ * whole topic's "In short" (stored as side -1). Empty before the summaries migration.
+ */
+export async function getTopicSummaries(topic: TopicData): Promise<{ sides: (SideSummary | null)[]; inShort: SideSummary | null }> {
+  const sides: (SideSummary | null)[] = topic.groups.map(() => null);
   const client = await live();
-  if (!client) return [];
+  if (!client) return { sides, inShort: null };
   const { data, error } = await client.from("side_summaries").select("side, summary, answers_used, updated_at").eq("topic_slug", topic.slug);
-  if (error || !data) return [];
-  const out: (SideSummary | null)[] = topic.groups.map(() => null);
-  for (const r of data as SideSummary[]) if (r.side < out.length) out[r.side] = r;
-  return out;
+  if (error || !data) return { sides, inShort: null };
+  let inShort: SideSummary | null = null;
+  for (const r of data as SideSummary[]) {
+    if (r.side === -1) inShort = r;
+    else if (r.side >= 0 && r.side < sides.length) sides[r.side] = r;
+  }
+  return { sides, inShort };
 }
 
 export type TopicUpdate = { id: number; kind: string; title: string; body: string | null; created_at: string };

@@ -13,7 +13,7 @@ import { TopicView } from "@/components/topic/TopicView";
 import { categoryHref } from "@/data/content";
 import { plain } from "@/data/topics/stats";
 import { timeAgo } from "@/data/topics/list";
-import { getSideSummaries, getTopic, getTopicAnswers, getTopicTruth, getTopicUpdates } from "@/lib/data";
+import { getTopicSummaries, getTopic, getTopicAnswers, getTopicTruth, getTopicUpdates } from "@/lib/data";
 import { SERIF, borderTop18, eyebrow, tilde } from "@/lib/styles";
 import { AnswerLink } from "@/components/AnswerLink";
 
@@ -37,7 +37,7 @@ const topicH1: CSSProperties = {
 export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) {
   const topic = await getTopic((await params).slug);
   if (!topic) notFound();
-  const [answers, updates, summaries] = await Promise.all([getTopicAnswers(topic), getTopicUpdates(topic.slug), getSideSummaries(topic)]);
+  const [answers, updates, summaries] = await Promise.all([getTopicAnswers(topic), getTopicUpdates(topic.slug), getTopicSummaries(topic)]);
   const truth = await getTopicTruth(topic, answers);
   const shareHref = `/share?t=${topic.slug}`;
 
@@ -69,7 +69,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[slug]">) 
         </div>
         {topic.health && <HealthNote />}
         <div style={{ marginTop: 28 }}>
-          <TopicView topic={topic} initialAnswers={answers} initialTruth={truth} summaries={summaries} />
+          <TopicView topic={topic} initialAnswers={answers} initialTruth={truth} summaries={summaries.sides} inShort={summaries.inShort} />
         </div>
         {/* Outside the site: the AI overview of the web (when switched on), then Wikipedia and research reviews. Never counted as Sunward answers. */}
         <Suspense fallback={null}>

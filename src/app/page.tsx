@@ -10,6 +10,7 @@ import { toListItem, topicStatLine } from "@/data/topics/list";
 import { getFeedPeople, getTopicStats, getTopics } from "@/lib/data";
 import { SERIF, borderTop18, container } from "@/lib/styles";
 import { HeroSun, HeroTower } from "@/components/art/HeroArt";
+import { webSearchConfigured } from "@/lib/ai-web";
 
 const TABS: FeedTab[] = ["foryou", "hot", "new", "top", "reliable", "disputed", "following"];
 
@@ -37,7 +38,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <h1 id="hero-title" className="sr-only">
           Sunward: ask what you want to know
         </h1>
-        <HeroSearch stats={statLines} center />
+        <HeroSearch stats={statLines} center aiWeb={webSearchConfigured} />
       </div>
       <HeroTower className="sw-hero2-tower" />
     </section>
@@ -72,6 +73,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         signedInHint={signedInHint}
         initialTab={initialTab}
         initialCat={initialCat}
+        aiWeb={webSearchConfigured}
       />
     </div>
   );

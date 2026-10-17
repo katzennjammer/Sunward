@@ -447,3 +447,30 @@ export function categoryScene(name: string): Scene {
     return { pen: p, width: 200, height: 140, label: "" };
   });
 }
+
+/* ------------------------------------------------------------------- search */
+/** A globe with a magnifying glass: the web, looked into (the AI overview card). */
+export const webScene = () =>
+  once("web", () => {
+    const p = new Pen();
+    p.circle(30, 30, 20);
+    p.line("M30 10 A9 20 0 1 0 30 50 A9 20 0 1 0 30 10 M10 30 H50 M13 21 H47 M13 39 H47", 1.6);
+    p.circle(50, 48, 10, 2.2);
+    p.line("M57.5 55.5 L67 65", 3);
+    return { pen: p, width: 72, height: 72, label: "" };
+  });
+
+/** "What other sources say": a stack of books, a globe on its stand, and a reader between them. */
+export const sourcesScene = () =>
+  once("sources", () => {
+    const p = new Pen();
+    const G = 112;
+    p.line(`M6 ${G} H214`, 1.8);
+    p.line(`M14 ${G} H84 V${G - 12} H14 Z M20 ${G - 12} H78 V${G - 24} H20 Z M10 ${G - 24} H74 V${G - 36} H10 Z M24 ${G - 36} H70 V${G - 46} H24 Z`, 1.8);
+    p.line(`M30 ${G - 6} H56 M28 ${G - 18} H60 M20 ${G - 30} H44`, 1.3);
+    p.person(118, G, { s: 1.5, dir: 1, glasses: true, holds: "book" });
+    p.circle(182, 58, 20);
+    p.line("M182 38 A9 20 0 1 0 182 78 A9 20 0 1 0 182 38 M162 58 H202", 1.5);
+    p.line(`M160 46 A26 26 0 0 0 194 84 M182 80 V${G} M168 ${G} H196`, 1.8);
+    return { pen: p, width: 220, height: 120, label: "" };
+  });

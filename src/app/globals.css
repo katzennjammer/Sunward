@@ -578,6 +578,122 @@ html:has(.toi-home) {
   text-overflow: ellipsis;
 }
 /*
+ * AI on the user side: "In short" on topic pages, the web overview at the top
+ * of search results and its row in the search box. Until the AI is switched
+ * on (or an editor has saved a summary) each shows as "coming soon": a dashed
+ * outline and quieter text, so the place is visible but nothing breaks.
+ */
+.sw-soon-tag {
+  display: inline-block;
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg3);
+  border: 1.5px dashed currentColor;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.sw-ai-card {
+  margin-top: 28px;
+  padding: 16px 20px;
+  border: 1.5px solid var(--fg);
+  border-radius: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.sw-ai-art {
+  flex: none;
+  display: block;
+  width: 44px;
+  height: 44px;
+  color: var(--fg);
+}
+.sw-ai-card.is-soon .sw-ai-art {
+  opacity: 0.45;
+}
+.sw-ai-card.is-soon,
+.sw-inshort.is-soon {
+  border-style: dashed;
+  border-color: rgb(var(--fg-rgb) / 0.4);
+}
+.sw-ai-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.sw-ai-row.is-soon {
+  font-weight: 500;
+  color: var(--fg3);
+  cursor: default;
+}
+.sw-ai-row .sw-soon-tag {
+  margin-left: auto;
+}
+.sw-inshort {
+  margin-top: 24px;
+  padding: 18px 22px;
+  border: 1.5px solid var(--fg);
+  border-radius: 18px;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+.sw-inshort-art {
+  display: block;
+  width: 84px;
+  aspect-ratio: 100 / 84;
+  color: var(--fg);
+}
+.sw-inshort.is-soon .sw-inshort-art {
+  opacity: 0.45;
+}
+.sw-inshort-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg3);
+}
+.sw-inshort-text {
+  margin: 6px 0 0;
+  font-family: var(--font-serif), serif;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.3;
+  color: var(--fg);
+}
+.sw-inshort.is-soon .sw-inshort-text {
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--fg3);
+}
+.sw-inshort-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--fg3);
+}
+@media (max-width: 559.98px) {
+  .sw-inshort {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  .sw-inshort-art {
+    width: 56px;
+  }
+}
+
+/*
  * Daily game: four people on a ground line, each saying something in a
  * speech bubble; you pick who is right. After the reveal the one telling the
  * truth cheers under a little sun and their bubble turns solid ink.
@@ -765,6 +881,14 @@ html:has(.toi-home) {
   width: 300px;
   aspect-ratio: 360 / 220;
   color: var(--fg);
+}
+.sw-ix-head-art.is-look {
+  width: 340px;
+  aspect-ratio: 500 / 280;
+}
+.sw-ix-head-art.is-sources {
+  width: 220px;
+  aspect-ratio: 220 / 120;
 }
 .sw-ix-head-art.is-cat {
   width: 220px;

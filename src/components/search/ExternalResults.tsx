@@ -5,6 +5,8 @@ import {
   type ExternalResult,
 } from "@/lib/external";
 import { HEADER_SERIF, borderTop18, eyebrow } from "@/lib/styles";
+import { Drawing } from "@/components/art/Drawing";
+import { sourcesScene } from "@/components/art/scenes";
 
 /**
  * "From elsewhere" on the search page: Wikipedia, plus PubMed reviews for
@@ -31,33 +33,40 @@ export async function ExternalResults({
       aria-labelledby="elsewhere-title"
       style={{ marginTop: 56, paddingTop: 36, borderTop: borderTop18 }}
     >
-      <p style={{ ...eyebrow, margin: "0 0 10px" }}>From elsewhere</p>
-      <h2
-        id="elsewhere-title"
-        style={{
-          margin: 0,
-          fontFamily: HEADER_SERIF,
-          fontWeight: 400,
-          fontSize: "clamp(32px,3.4vw,46px)",
-          lineHeight: 1,
-        }}
-      >
-        What other sources say
-      </h2>
-      <p
-        style={{
-          margin: "12px 0 0",
-          maxWidth: 680,
-          fontSize: 16,
-          color: "var(--fg3)",
-        }}
-      >
-        These aren&apos;t Sunward answers and don&apos;t count toward any hard
-        truth. They&apos;re from outside sites, so you can read more.
-        {withResearch
-          ? " Research reviews summarise many studies; they're not medical advice for you."
-          : ""}
-      </p>
+      <div className="sw-ix-head">
+        <div style={{ minWidth: 0 }}>
+          <p style={{ ...eyebrow, margin: "0 0 10px" }}>From elsewhere</p>
+          <h2
+            id="elsewhere-title"
+            style={{
+              margin: 0,
+              fontFamily: HEADER_SERIF,
+              fontWeight: 400,
+              fontSize: "clamp(32px,3.4vw,46px)",
+              lineHeight: 1,
+            }}
+          >
+            What other sources say
+          </h2>
+          <p
+            style={{
+              margin: "12px 0 0",
+              maxWidth: 680,
+              fontSize: 16,
+              color: "var(--fg3)",
+            }}
+          >
+            These aren&apos;t Sunward answers and don&apos;t count toward any hard
+            truth. They&apos;re from outside sites, so you can read more.
+            {withResearch
+              ? " Research reviews summarise many studies; they're not medical advice for you."
+              : ""}
+          </p>
+        </div>
+        <div className="sw-ix-head-art is-sources">
+          <Drawing {...sourcesScene()} />
+        </div>
+      </div>
       <ul
         style={{
           listStyle: "none",

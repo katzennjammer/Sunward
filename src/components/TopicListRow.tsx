@@ -18,11 +18,11 @@ export function TopicListRow({
   return (
     <li className="sw-stretch-card sw-row" style={{ borderTop: "1px solid rgb(var(--fg-rgb) / .22)", padding: "24px 0" }}>
       <div style={{ display: "grid", gridTemplateColumns: "auto minmax(0,1fr)", gap: "6px 18px" }}>
-        <span style={{ fontFamily: HEADER_SERIF, fontSize: 28, lineHeight: 1.1, color: "var(--accent-text)" }}>
+        <span className="sw-ix-num" style={{ minWidth: 44 }}>
           {String(index + 1).padStart(2, "0")}
         </span>
         <div style={{ minWidth: 0 }}>
-          <Link href={topicHref(topic.slug)} className="hv-color sw-stretch" style={{ fontSize: 26, lineHeight: 1.25, color: "var(--fg)" }}>
+          <Link href={topicHref(topic.slug)} className="hv-color sw-stretch" style={{ fontFamily: HEADER_SERIF, fontSize: "clamp(26px,2.4vw,32px)", lineHeight: 1.1, color: "var(--fg)" }}>
             {topic.title}
           </Link>
           <p style={{ margin: "8px 0 0", fontSize: 18, color: "var(--fg2)", textWrap: "pretty" }}>
