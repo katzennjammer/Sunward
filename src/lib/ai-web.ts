@@ -8,16 +8,14 @@
  * at most once a day (cached). See AI_SETUP.md.
  */
 import { unstable_cache } from "next/cache";
+import { dashScopeUrl } from "./ai-config";
 
-const KEY = process.env.AI_API_KEY ?? "";
-const BASE = (process.env.AI_BASE_URL ?? "").replace(/\/+$/, "");
-/** The DashScope text-generation address: set it, or it's worked out from an Alibaba AI_BASE_URL (".../compatible-mode/v1"). */
-const URL_ =
-  process.env.AI_WEB_SEARCH_URL ||
-  (BASE.endsWith("/compatible-mode/v1") ? BASE.replace(/\/compatible-mode\/v1$/, "/api/v1/services/aigc/text-generation/generation") : "");
-const MODEL = process.env.AI_WEB_SEARCH_MODEL || process.env.AI_MODEL || "";
+const KEY = (process.env.AI_API_KEY ?? "").trim();
+/** The DashScope text-generation address: from AI_WEB_SEARCH_URL, or worked out from AI_BASE_URL (see ai-config.ts). */
+const URL_ = dashScopeUrl();
+const MODEL = (process.env.AI_WEB_SEARCH_MODEL || process.env.AI_MODEL || "").trim();
 
-export const webSearchConfigured = process.env.AI_WEB_SEARCH === "on" && Boolean(KEY && URL_ && MODEL);
+export const webSearchConfigured = (process.env.AI_WEB_SEARCH ?? "").trim().toLowerCase() === "on" && Boolean(KEY && URL_ && MODEL);
 
 export type WebSource = { n: number; title: string; url: string };
 export type WebOverview = {

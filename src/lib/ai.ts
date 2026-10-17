@@ -4,9 +4,11 @@
  * Cloud Qwen / Model Studio, Azure OpenAI, DeepSeek, OpenRouter, …), set on
  * Vercel as AI_BASE_URL, AI_API_KEY and AI_MODEL. See AI_SETUP.md.
  */
-const BASE = (process.env.AI_BASE_URL ?? "").replace(/\/+$/, "");
-const KEY = process.env.AI_API_KEY ?? "";
-export const AI_MODEL = process.env.AI_MODEL ?? "";
+import { openAiBase } from "./ai-config";
+
+const BASE = openAiBase();
+const KEY = (process.env.AI_API_KEY ?? "").trim();
+export const AI_MODEL = (process.env.AI_MODEL ?? "").trim();
 
 export const aiConfigured = Boolean(BASE && KEY && AI_MODEL);
 
