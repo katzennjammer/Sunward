@@ -15,6 +15,9 @@ import { Avatar } from "@/components/explore/panels";
 import { FeedVote, MoreAnswers, PostShare, TopAnswer } from "./PostParts";
 import { PaintingDot } from "./PaintingDot";
 import { AnswerLink } from "@/components/AnswerLink";
+import { TopicArt } from "@/components/art/TopicArt";
+import { Drawing } from "@/components/art/Drawing";
+import { lookScene } from "@/components/art/scenes";
 
 export type FeedTab = FeedSort | "following" | "foryou";
 type View = "foryou" | "all" | "following";
@@ -334,8 +337,11 @@ const linkBtn: CSSProperties = {
 
 function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="sw-card" style={{ borderRadius: 14, padding: "26px 24px", fontSize: 18, color: "var(--fg2)" }}>
-      {children}
+    <div className="sw-card" style={{ borderRadius: 14, padding: "26px 24px", fontSize: 18, color: "var(--fg2)", display: "flex", alignItems: "center", gap: 20 }}>
+      <span style={{ flex: "none", width: 120, aspectRatio: "500/280", color: "var(--fg)" }}>
+        <Drawing {...lookScene()} />
+      </span>
+      <span>{children}</span>
     </div>
   );
 }
@@ -394,6 +400,11 @@ function TopicPost({ t, lead = false }: { t: TopicListItem; lead?: boolean }) {
             {t.title}
           </Link>
         </h3>
+        {lead && t.groups > 0 && (
+          <div className="sw-lead-art" aria-hidden="true">
+            <TopicArt slug={t.slug} sides={t.sideNames.map((name, i) => ({ name, count: t.perSide[i] ?? 0 }))} still />
+          </div>
+        )}
 
         <blockquote className="sw-rpost-truth">
           <span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 4 }}>

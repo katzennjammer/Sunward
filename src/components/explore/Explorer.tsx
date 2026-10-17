@@ -395,7 +395,7 @@ export function Explorer({
           <p style={{ ...eyebrow, fontSize: 13, margin: "0 0 14px" }}>What the lines mean</p>
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 10, fontSize: 16, color: "var(--fg2)" }}>
             <LineKey color="var(--maze-line)" label="One person's answer" />
-            <LineKey color="#ff2d1f" thick label="The hard truth, running across every side" />
+            <LineKey color="var(--fg)" thick label="The hard truth, running across every side" />
             <LineKey color="var(--key0)" label={`An answer that mentions ${topic.key0.word} (with “Show the hard truth” on)`} />
             <LineKey color="var(--maze-hover)" label="The answer under your pointer" />
           </ul>

@@ -71,6 +71,12 @@ export class Pen {
     return this.line(`M${x} ${y - s} V${y + s} M${x - s} ${y} H${x + s}`, 1.6);
   }
 
+  /** A hand-drawn question mark centred near (x, y); `s` 1 is about 20 units tall. */
+  ask(x: number, y: number, s = 1) {
+    this.line(`M${f(x - 5 * s)} ${f(y - 6 * s)} Q${f(x - 5 * s)} ${f(y - 12 * s)} ${f(x)} ${f(y - 12 * s)} Q${f(x + 5 * s)} ${f(y - 12 * s)} ${f(x + 5 * s)} ${f(y - 6 * s)} Q${f(x + 5 * s)} ${f(y - 2 * s)} ${f(x)} ${f(y)} V${f(y + 3 * s)}`);
+    return this.dot(x, y + 8 * s, 1.3 * s);
+  }
+
   /** A bird: two arcs. */
   bird(x: number, y: number, s = 8) {
     return this.line(`M${x - s} ${y} Q${x - s / 2} ${y - s * 0.7} ${x} ${y} Q${x + s / 2} ${y - s * 0.7} ${x + s} ${y}`, 1.8);

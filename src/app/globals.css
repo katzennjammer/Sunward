@@ -1477,6 +1477,15 @@ html:has(.toi-home) {
     max-height: none;
   }
 }
+/* The lead post's small picture of its sides around the tower. */
+.sw-lead-art {
+  margin: 12px 0 4px;
+  color: var(--fg);
+}
+.sw-topic-art.is-still {
+  width: 100%;
+  max-height: 240px;
+}
 .sw-topic-art-side {
   cursor: pointer;
   outline: none;

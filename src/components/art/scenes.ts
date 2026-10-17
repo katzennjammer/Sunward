@@ -270,3 +270,54 @@ export const sunScene = () =>
     p.sun(50, 50, 18, 12, 2.4);
     return { pen: p, width: 100, height: 100, label: "" };
   });
+
+/* ------------------------------------------------- small pictures elsewhere */
+/** Page not found: someone at a signpost, not sure which way. */
+export const lostScene = () =>
+  once("lost", () => {
+    const p = new Pen();
+    p.ground(0, 400, 300, 4);
+    p.line("M262 302 V140");
+    p.line("M262 152 H332 L348 166 L332 180 H262 Z M262 196 H192 L176 210 L192 224 H262 Z", 2);
+    p.person(130, 298, { s: 2, dir: 1, arms: "one" });
+    p.ask(150, 158, 1.6);
+    p.sun(60, 64, 16, 12);
+    return { pen: p, width: 400, height: 320, label: "Line drawing: someone at a signpost, not sure which way to go" };
+  });
+
+/** Nothing found: someone looking through a spyglass at the tower far away. */
+export const lookScene = () =>
+  once("look", () => {
+    const p = new Pen();
+    p.ground(0, 500, 262, 4);
+    p.person(120, 260, { s: 2, dir: 1 });
+    p.line("M134 172 L178 162 L180 173 L136 181 Z M136 210 L150 180", 2);
+    p.tower(410, 256, 160, 40, 4, 1.8);
+    p.sun(452, 62, 16, 12);
+    p.bird(300, 90, 7).bird(330, 74, 5);
+    return { pen: p, width: 500, height: 280, label: "Line drawing: someone looking for something through a spyglass" };
+  });
+
+/** No chats yet: two people, one bubble still empty. */
+export const chatsScene = () =>
+  once("chats", () => {
+    const p = new Pen();
+    p.ground(20, 380, 244, 3);
+    p.person(120, 242, { s: 1.8, dir: 1 });
+    p.person(280, 242, { s: 1.8, dir: -1, hat: "bun" });
+    p.bubble(118, 52, [44, 30], 22);
+    p.line("M220 96 H286 Q296 96 296 106 V122 Q296 132 286 132 H262 L256 142 L252 132 H220 Q210 132 210 122 V106 Q210 96 220 96 Z", 1.8, 1, "4 6");
+    return { pen: p, width: 400, height: 260, label: "Line drawing: two people starting a chat" };
+  });
+
+/** Daily game: someone thinking it over. */
+export const thinkScene = () =>
+  once("think", () => {
+    const p = new Pen();
+    p.ground(0, 360, 280, 4);
+    p.person(110, 278, { s: 2, dir: 1, arms: "one" });
+    p.circle(158, 168, 4, 1.6).circle(176, 146, 7, 1.6);
+    p.circle(236, 92, 50, 2);
+    p.ask(236, 92, 2.6);
+    return { pen: p, width: 360, height: 300, label: "Line drawing: someone thinking, with a question mark" };
+  });

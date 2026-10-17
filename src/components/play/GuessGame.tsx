@@ -7,6 +7,8 @@ import { ClaimBadge, TruthBadge } from "@/components/explore/claims";
 import { accentBtn, linkBtn, pillBtn } from "@/components/explore/panels";
 import { useStored } from "@/lib/useStored";
 import { HEADER_SERIF, SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
+import { Drawing } from "@/components/art/Drawing";
+import { thinkScene } from "@/components/art/scenes";
 
 export type GameClaim = { name: string; summary: string; claim: ClaimKind; note: string };
 export type GameTopic = {
@@ -100,13 +102,20 @@ export function GuessGame({ topics }: { topics: GameTopic[] }) {
 
   return (
     <section aria-labelledby="game-title" style={{ padding: "56px 0 100px" }}>
-      <p style={{ ...eyebrow, margin: "0 0 14px" }}>{practice ? "Practice round" : `Daily game · #${number}`}</p>
-      <h1 id="game-title" style={sectionH2}>
-        Spot the hard truth <span style={tilde}>~</span>
-      </h1>
-      <p style={{ margin: "18px 0 0", maxWidth: 680, fontSize: 19, color: "var(--fg2)" }}>
-        People hear all of these. Only one of them is backed by the evidence. Which is it?
-      </p>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
+        <div>
+          <p style={{ ...eyebrow, margin: "0 0 14px" }}>{practice ? "Practice round" : `Daily game · #${number}`}</p>
+          <h1 id="game-title" style={sectionH2}>
+            Spot the hard truth <span style={tilde}>~</span>
+          </h1>
+          <p style={{ margin: "18px 0 0", maxWidth: 680, fontSize: 19, color: "var(--fg2)" }}>
+            People hear all of these. Only one of them is backed by the evidence. Which is it?
+          </p>
+        </div>
+        <div className="sw-hide-phone" style={{ flex: "none", width: 200, aspectRatio: "360/300", color: "var(--fg)" }}>
+          <Drawing {...thinkScene()} animate />
+        </div>
+      </div>
       <Round
         key={`${day}-${practice}`}
         topic={topic}

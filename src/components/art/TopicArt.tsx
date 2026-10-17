@@ -33,7 +33,7 @@ function hash(s: string) {
 
 type Spot = { x: number; y: number; dir: 1 | -1; bx: number; by: number };
 
-function layout(n: number): Spot[] {
+function layout(n: number, spread = 380): Spot[] {
   // Alternate left and right of the tower, nearest first, along the curved ground.
   const spots: Spot[] = [];
   const left = Math.ceil(n / 2);
@@ -42,7 +42,7 @@ function layout(n: number): Spot[] {
   const place = (count: number, side: -1 | 1) => {
     for (let i = 0; i < count; i++) {
       const t = count === 1 ? 0.5 : i / (count - 1);
-      const x = side < 0 ? 470 - t * 380 : 730 + t * 380;
+      const x = side < 0 ? 470 - t * spread : 730 + t * spread;
       const y = ground(x) + 2;
       spots.push({ x, y, dir: side < 0 ? 1 : -1, bx: x - 26, by: y - 128 - (i % 2) * 26 });
     }
@@ -63,11 +63,14 @@ export function TopicArt({
   sides,
   selected,
   onPick,
+  still = false,
 }: {
   slug: string;
   sides: { name: string; count: number }[];
   selected?: number | null;
   onPick?: (g: number) => void;
+  /** A small picture that fits its box (feed cards): no sideways scrolling on phones. */
+  still?: boolean;
 }) {
   const base = new Pen();
   base.ground(0, W, GROUND, 18);
@@ -78,7 +81,7 @@ export function TopicArt({
     base.person(p.x, p.y, { s: 0.5 - r * 0.05, dir: 1 });
   });
   const seed = hash(slug);
-  const spots = layout(sides.length);
+  const spots = layout(sides.length, still ? 190 : 380);
   // Phones: the drawing is wider than the screen and scrolls sideways; start on the tower.
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -86,9 +89,8 @@ export function TopicArt({
     if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
   }, []);
 
-  return (
-    <div ref={box} className="sw-topic-art-scroll">
-    <svg viewBox={`0 0 ${W} ${H}`} className="sw-topic-art" role="group" aria-label="Every side, as people around the tower. Pick one to read it." fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+  const svg = (
+    <svg viewBox={still ? `230 0 740 ${H - 20}` : `0 0 ${W} ${H}`} className={`sw-topic-art${still ? " is-still" : ""}`} role="group" aria-label="Every side, as people around the tower. Pick one to read it." fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
       <g aria-hidden="true">
         {base.strokes.map((s, i) => (
           <path key={i} d={s.d} strokeWidth={s.w} opacity={s.o} />
@@ -149,6 +151,11 @@ export function TopicArt({
         );
       })}
     </svg>
+  );
+  if (still) return svg;
+  return (
+    <div ref={box} className="sw-topic-art-scroll">
+      {svg}
     </div>
   );
 }
