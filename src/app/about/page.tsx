@@ -5,25 +5,17 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ArrowUpRight } from "@/components/icons";
 import { RevealOnScroll } from "@/components/home/RevealOnScroll";
+import { Drawing } from "@/components/art/Drawing";
+import { PORTRAITS, babelScene, bigSunScene, fishermanScene, icarusScene, professorScene, type Scene } from "@/components/art/scenes";
 import { CONTRIBUTORS } from "@/data/content";
 import { SERIF, borderTop18, container, eyebrow, sectionH2, tilde } from "@/lib/styles";
 
-/* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing and hover transforms */
 
 export const metadata: Metadata = {
   title: "About · Sunward",
   description: "Why Sunward exists, where the name comes from, and how a question becomes a hard truth.",
 };
 
-const IMG = "/assets/images/";
-const cover = (pos?: string, extra?: CSSProperties): CSSProperties => ({
-  width: "100%",
-  height: "100%",
-  objectFit: "cover",
-  ...(pos ? { objectPosition: pos } : null),
-  display: "block",
-  ...extra,
-});
 const bodyCopy: CSSProperties = { fontSize: 21, color: "var(--fg2)", textWrap: "pretty" };
 const nameP: CSSProperties = { margin: "16px 0 0", fontSize: 20, color: "var(--fg2)", textWrap: "pretty" };
 const howCard: CSSProperties = { display: "flex", flexDirection: "column", padding: 24, borderRadius: 12 };
@@ -68,11 +60,9 @@ export default function AboutPage() {
       {/* How it works: three plain cards over the sun */}
       <section id="how" aria-labelledby="how-title" className="sw-force-dark" style={{ position: "relative", overflow: "hidden", scrollMarginTop: 0 }}>
         <div aria-hidden="true" style={{ position: "absolute", inset: 0 }}>
-          <img
-            src={IMG + "nasa-sdo-sun-filament.jpg"}
-            alt=""
-            style={{ position: "absolute", left: "50%", bottom: "-58%", width: "max(1400px,140%)", transform: "translateX(-50%)", opacity: 0.55 }}
-          />
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "75%", color: "var(--fg)", opacity: 0.35 }}>
+            <Drawing {...bigSunScene()} fit="slice" />
+          </div>
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,#000 0%,rgba(0,0,0,.7) 45%,rgba(0,0,0,.35) 100%)" }} />
         </div>
         <div style={{ ...container, position: "relative", display: "flex", flexDirection: "column", minHeight: "100svh", padding: "96px clamp(20px,4vw,56px) 40px" }}>
@@ -163,11 +153,7 @@ export default function AboutPage() {
             alignSelf: "start",
           }}
         >
-          <img
-            src={IMG + "jean-francois-millet-gleaners-google-art-project-2.jpg"}
-            alt="Millet's The Gleaners: three women gathering wheat in a field"
-            style={cover("30% 60%")}
-          />
+          <Drawing {...fishermanScene()} />
         </div>
         <div data-reveal="" style={{ textAlign: "center" }}>
           <p style={{ ...eyebrow, margin: "0 0 24px" }}>Our mission</p>
@@ -201,11 +187,7 @@ export default function AboutPage() {
           data-reveal=""
           style={{ aspectRatio: "2/3", borderRadius: "50%", overflow: "hidden", background: "var(--surface)", alignSelf: "end" }}
         >
-          <img
-            src={IMG + "johannes-vermeer-the-astronomer-1668.jpg"}
-            alt="Vermeer's The Astronomer: a scholar touching a celestial globe"
-            style={cover("45% 40%")}
-          />
+          <Drawing {...professorScene()} />
         </div>
       </section>
       {/* Who shares */}
@@ -250,7 +232,7 @@ export default function AboutPage() {
                   padding: 6,
                 }}
               >
-                <img src={c.img} alt="" style={cover(c.pos, { borderRadius: "50%" })} />
+                <Drawing {...PORTRAITS[c.label]()} label={undefined} />
               </div>
               <div
                 style={{
@@ -273,7 +255,7 @@ export default function AboutPage() {
         style={{ padding: "110px 0", borderTop: borderTop18, scrollMarginTop: 20 }}
       >
         <div style={{ textAlign: "center", marginBottom: 72 }} data-reveal="">
-          <p style={{ ...eyebrow, margin: "0 0 16px" }}>Two paintings, one idea</p>
+          <p style={{ ...eyebrow, margin: "0 0 16px" }}>Two stories, one idea</p>
           <h2 id="name-title" style={sectionH2}>
             About the name <span style={tilde}>~</span>
           </h2>
@@ -289,20 +271,17 @@ export default function AboutPage() {
             num="01"
             title="Babel"
             radius="999px 999px 0 0"
-            img={IMG + "pieter-bruegel-the-elder-the-tower-of-babel-vienna-google-art-project-.jpg"}
-            alt="Bruegel’s Tower of Babel (Vienna): a huge tower of arches rising over a harbour town, with the king and stonemasons in front"
+            scene={babelScene()}
             normal="In the old story, people building a tower to the sky were split apart by different languages and could no longer understand each other. Knowledge is split the same way today, between experts and everyone else, between the city and the village. We bring it back together in one place."
-            credit="Pieter Bruegel the Elder, The Tower of Babel, 1563"
+            credit="After the old story of the Tower of Babel"
           />
           <NameArticle
             num="02"
             title="Icarus"
             radius="50%"
-            img={IMG + "pieter-bruegel-de-oude-de-val-van-icarus.jpg"}
-            pos="60% 50%"
-            alt="Landscape with the Fall of Icarus: a ploughman and a ship by the sea, with Icarus' legs splashing into the water"
+            scene={icarusScene()}
             normal="Icarus flew toward the sun on wings of wax. For us the sun stands for the truth: bright, hard to reach, and worth reaching for. One person flying alone falls. Many people sharing what they know can get much closer. That is where our name comes from: Sunward means ‘toward the sun,’ reaching, like Icarus, for the truth."
-            credit="After Pieter Bruegel the Elder, Landscape with the Fall of Icarus, c. 1560"
+            credit="After the Greek myth of Icarus"
           />
         </div>
       </section>
@@ -317,16 +296,14 @@ function NameArticle(props: {
   num: string;
   title: string;
   radius: string;
-  img: string;
-  pos?: string;
-  alt: string;
+  scene: Scene;
   normal: string;
   credit: string;
 }) {
   return (
     <article data-reveal="">
       <div style={{ aspectRatio: "5/4", borderRadius: props.radius, overflow: "hidden", background: "var(--surface)" }}>
-        <img src={props.img} alt={props.alt} style={cover(props.pos)} />
+        <Drawing {...props.scene} />
       </div>
       <div style={{ display: "flex", gap: 20, marginTop: 30 }}>
         <span style={{ fontFamily: SERIF, fontSize: 34, lineHeight: 1, color: "var(--accent-text)" }}>{props.num}</span>

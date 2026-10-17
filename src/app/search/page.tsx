@@ -14,6 +14,8 @@ import { searchTopics } from "@/data/topics/search";
 import { getTopicStats, getTopics } from "@/lib/data";
 import { toListItem } from "@/data/topics/list";
 import { eyebrow, sectionH2, tilde } from "@/lib/styles";
+import { Drawing } from "@/components/art/Drawing";
+import { lookScene } from "@/components/art/scenes";
 
 export const metadata: Metadata = { title: "Search · Sunward", robots: { index: false } };
 
@@ -106,6 +108,11 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         <p style={{ margin: "8px 0 0" }}>
           <CreateTopicPrompt query={q} tone="dark" />
         </p>
+        {q && !hits.length && (
+          <div style={{ width: "min(340px, 80vw)", aspectRatio: "500/280", marginTop: 24, color: "var(--fg)" }}>
+            <Drawing {...lookScene()} />
+          </div>
+        )}
 
         {hits.length > 0 && (
           <ol style={{ listStyle: "none", margin: "28px 0 0", padding: 0 }}>

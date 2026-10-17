@@ -9,6 +9,8 @@ import { usePrefs } from "@/components/PrefsProvider";
 import { MessageButton } from "@/components/chat/MessageButton";
 import { useBlock } from "@/components/chat/Thread";
 import { Avatar, FollowButton } from "@/components/explore/panels";
+import { Drawing } from "@/components/art/Drawing";
+import { coverScene } from "@/components/art/scenes";
 import { COVERS, coverFor } from "@/data/covers";
 import { countryName } from "@/data/countries";
 import { getSupabase } from "@/lib/supabase/client";
@@ -155,7 +157,7 @@ function MoreMenu({ person }: { person: ProfilePerson }) {
   );
 }
 
-/** Edit name, what you do, country, bio and cover painting. */
+/** Edit name, what you do, country, bio and cover drawing. */
 function EditProfileDialog({ person, onClose, focus }: { person: ProfilePerson; onClose: () => void; focus?: "bio" | "details" }) {
   const { refreshProfile } = usePrefs();
   const router = useRouter();
@@ -233,13 +235,14 @@ function EditProfileDialog({ person, onClose, focus }: { person: ProfilePerson; 
         </div>
         <form onSubmit={save} style={{ display: "grid", gap: 16 }}>
           <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
-            <legend style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>Cover painting</legend>
+            <legend style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>Cover drawing</legend>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(104px,1fr))", gap: 8 }}>
               {COVERS.map((c) => (
-                <label key={c.key} title={`${c.title}, ${c.artist}`} style={{ position: "relative", display: "block", cursor: "pointer", borderRadius: 12, overflow: "hidden", outline: cover === c.key ? "3px solid var(--accent)" : "1px solid rgb(var(--fg-rgb) / .2)", outlineOffset: cover === c.key ? 1 : 0 }}>
+                <label key={c.key} title={c.title} style={{ position: "relative", display: "block", cursor: "pointer", borderRadius: 12, overflow: "hidden", outline: cover === c.key ? "3px solid var(--accent)" : "1px solid rgb(var(--fg-rgb) / .2)", outlineOffset: cover === c.key ? 1 : 0 }}>
                   <input type="radio" name="cover" value={c.key} checked={cover === c.key} onChange={() => setCover(c.key)} className="sr-only" />
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small local thumbnails */}
-                  <img src={c.file} alt={c.title} loading="lazy" style={{ display: "block", width: "100%", height: 64, objectFit: "cover" }} />
+                  <span style={{ display: "block", height: 64, color: "var(--fg)" }}>
+                    <Drawing {...coverScene(c.key)} label={c.title} fit="slice" />
+                  </span>
                 </label>
               ))}
             </div>
@@ -343,7 +346,7 @@ export function PeopleYouMayKnow({ owner }: { owner: string }) {
             <button
               type="button"
               onClick={() => follows.togglePerson(p.id, p.display_name)}
-              style={{ width: "100%", font: "inherit", fontSize: 14, fontWeight: 700, color: follows.people.has(p.id) ? "var(--fg)" : "var(--accent-text)", background: follows.people.has(p.id) ? "rgb(var(--fg-rgb) / .08)" : "rgb(255 122 77 / .14)", border: 0, borderRadius: 10, padding: "8px 0", cursor: "pointer" }}
+              style={{ width: "100%", font: "inherit", fontSize: 14, fontWeight: 700, color: follows.people.has(p.id) ? "var(--fg)" : "var(--accent-text)", background: follows.people.has(p.id) ? "rgb(var(--fg-rgb) / .08)" : "rgb(var(--accent-rgb) / .14)", border: 0, borderRadius: 10, padding: "8px 0", cursor: "pointer" }}
             >
               {follows.people.has(p.id) ? "Following ✓" : "+ Follow"}
             </button>

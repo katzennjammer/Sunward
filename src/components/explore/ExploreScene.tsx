@@ -60,43 +60,43 @@ const PALETTES = {
     stage: "#050505",
     face: "#141414",
     band: "rgba(0,0,0,.22)",
-    bandLine: "rgba(255,122,77,.55)",
-    number: "#ff7a4d",
+    bandLine: "rgba(247,244,238,.55)",
+    number: "#f7f4ee",
     name: "#f7f4ee",
     meta: "#b9b6b0",
     frame: "rgba(255,255,255,.22)",
     cap: "#0c0c0c",
-    capTitle: "#ff7a4d",
+    capTitle: "#f7f4ee",
     popularPill: { bg: "#f7f4ee", fg: "#111111" },
     outlineOpacity: 0.6,
     line: col("#cfcac0"),
     dim: col("#3b3b3b"),
-    key0: col("#ff9d8a"),
-    hover: col("#ffd166"),
-    selected: col("#ff7a4d"),
-    truth: col("#e0392b"),
-    truthOn: col("#ff2d1f"),
+    key0: col("#bdb9b1"),
+    hover: col("#e6e2da"),
+    selected: col("#ffffff"),
+    truth: col("#f7f4ee"),
+    truthOn: col("#ffffff"),
   },
   light: {
     stage: "#ebe4d4",
     face: "#fbf7ee",
     band: "rgba(23,35,28,.06)",
-    bandLine: "rgba(255,122,77,.8)",
-    number: "#b4431a",
+    bandLine: "rgba(23,35,28,.7)",
+    number: "#17231c",
     name: "#17231c",
     meta: "#4d5a50",
     frame: "rgba(23,35,28,.22)",
     cap: "#f1ead9",
-    capTitle: "#b4431a",
+    capTitle: "#17231c",
     popularPill: { bg: "#17231c", fg: "#f3eee2" },
     outlineOpacity: 0.85,
     line: col("#3f5a4a"),
     dim: col("#d3d6ca"),
-    key0: col("#c94a35"),
-    hover: col("#d98e00"),
-    selected: col("#ff6a33"),
-    truth: col("#d42a1c"),
-    truthOn: col("#ff2d1f"),
+    key0: col("#5c665d"),
+    hover: col("#34433a"),
+    selected: col("#000000"),
+    truth: col("#17231c"),
+    truthOn: col("#000000"),
   },
 };
 type Palette = (typeof PALETTES)["dark"];
@@ -497,7 +497,7 @@ function Shape3D({
         </mesh>
       )}
       <lineSegments geometry={outline}>
-        <lineBasicMaterial color="#ff7a4d" transparent opacity={P.outlineOpacity} />
+        <lineBasicMaterial color={P.selected} transparent opacity={P.outlineOpacity} />
       </lineSegments>
     </>
   );

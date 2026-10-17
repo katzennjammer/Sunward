@@ -7,6 +7,8 @@ import { PageShell } from "@/components/PageShell";
 import { usePrefs } from "@/components/PrefsProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
+import { Drawing } from "@/components/art/Drawing";
+import { shareScene, thanksScene } from "@/components/art/scenes";
 import { ClaimBadge } from "@/components/explore/claims";
 import { topicHref } from "@/data/content";
 import { CountrySelect } from "@/components/CountrySelect";
@@ -16,7 +18,6 @@ import { getSupabase } from "@/lib/supabase/client";
 import { SERIF, eyebrow, tilde } from "@/lib/styles";
 import { TopicCombo } from "./TopicCombo";
 
-/* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
 
 const field: CSSProperties = { display: "flex", flexDirection: "column", gap: 10 };
 const label: CSSProperties = { fontSize: 19, fontWeight: 700 };
@@ -294,7 +295,7 @@ export function ShareView({
                             textAlign: "left",
                             font: "inherit",
                             color: "var(--fg)",
-                            background: on ? "rgb(255 122 77 / .14)" : undefined,
+                            background: on ? "rgb(var(--accent-rgb) / .14)" : undefined,
                             border: on ? "1px solid var(--accent)" : 0,
                             borderRadius: 16,
                             padding: "12px 14px",
@@ -421,25 +422,9 @@ export function ShareView({
             </form>
           </div>
 
-          <aside aria-label="Painting" style={{ display: "flex", flexDirection: "column", gap: 36, paddingTop: 12 }}>
-            <div style={{ maxWidth: 420, width: "100%", alignSelf: "center" }}>
-              <div
-                style={{
-                  aspectRatio: "3/4",
-                  borderRadius: "999px 999px 0 0",
-                  overflow: "hidden",
-                  background: "var(--surface)",
-                }}
-              >
-                <img
-                  src="/assets/images/jean-francois-millet-el-angelus-museo-de-orsay-1857-1859-oleo-sobre-li.jpg"
-                  alt="Millet's The Angelus: two farm workers pausing in a field at dusk"
-                  style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 50%", display: "block" }}
-                />
-              </div>
-              <p style={{ margin: "12px 0 0", fontSize: 15, color: "var(--fg3)" }}>
-                Jean-François Millet, The Angelus, 1857–59
-              </p>
+          <aside aria-label="Drawing" style={{ display: "flex", flexDirection: "column", gap: 36, paddingTop: 12 }}>
+            <div style={{ maxWidth: 420, width: "100%", alignSelf: "center", aspectRatio: "3/4", color: "var(--fg)" }}>
+              <Drawing {...shareScene()} animate />
             </div>
           </aside>
         </section>
@@ -453,24 +438,10 @@ export function ShareView({
               width: 220,
               aspectRatio: "1",
               margin: "0 auto 40px",
-              borderRadius: "50%",
-              overflow: "hidden",
-              border: "1px solid rgb(255 122 77 / .6)",
-              padding: 8,
+              color: "var(--fg)",
             }}
           >
-            <img
-              src="/assets/images/pieter-bruegel-de-oude-de-val-van-icarus.jpg"
-              alt=""
-              style={{
-                width: "100%",
-                height: "100%",
-                borderRadius: "50%",
-                objectFit: "cover",
-                objectPosition: "70% 40%",
-                display: "block",
-              }}
-            />
+            <Drawing {...thanksScene()} animate />
           </div>
           <h1
             style={{

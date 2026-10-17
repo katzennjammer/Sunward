@@ -73,6 +73,7 @@ export function TopicCombo({
         aria-autocomplete="list"
         aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
         autoComplete="off"
+        placeholder="Pick a question, or type your own"
         value={value}
         onChange={(e) => {
           onChange(e.target.value);

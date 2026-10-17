@@ -9,11 +9,7 @@ import { HomeSwitch } from "@/components/home/HomeSwitch";
 import { toListItem, topicStatLine } from "@/data/topics/list";
 import { getFeedPeople, getTopicStats, getTopics } from "@/lib/data";
 import { SERIF, borderTop18, container } from "@/lib/styles";
-
-/* eslint-disable @next/next/no-img-element -- plain <img> keeps the design's exact sizing */
-
-const IMG = "/assets/images/";
-
+import { HeroSun, HeroTower } from "@/components/art/HeroArt";
 
 const TABS: FeedTab[] = ["foryou", "hot", "new", "top", "reliable", "disputed", "following"];
 
@@ -28,26 +24,22 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const list = topics.map((t) => ({ ...toListItem(t, stats[t.slug]), top: people[t.slug]?.top ?? null, voices: people[t.slug]?.voices ?? [] }));
   const statLines = Object.fromEntries(list.map((t) => [t.slug, topicStatLine(t)]));
 
-  // Hero (signed-out visitors): as simple as a search page. The sun (the truth) at the top, the question box in the
-  // middle, and Bruegel's tower (everyone's knowledge, built together) rising toward it from below.
+  // Hero (signed-out visitors): as simple as a search page, drawn in ink. The sun (the truth) at the top, the question
+  // box in the middle, and the tower (everyone's knowledge, built together) below, with people climbing it and a crowd
+  // round its foot, each with a viewpoint.
   const hero = (
-    <section aria-labelledby="hero-title" className="sw-hero2 sw-force-dark">
+    <section aria-labelledby="hero-title" className="sw-hero2">
       <div style={container}>
         <SiteHeader shareHref="/share" search={false} />
       </div>
       <div className="sw-hero2-main" style={container}>
-        <span className="sw-hero2-sun" aria-hidden="true">
-          <img src={IMG + "nasa-sdo-sun-disc.jpg"} alt="" />
-        </span>
+        <HeroSun className="sw-hero2-sun" />
         <h1 id="hero-title" className="sr-only">
           Sunward: ask what you want to know
         </h1>
         <HeroSearch stats={statLines} center />
       </div>
-      <div className="sw-hero2-tower" aria-hidden="true">
-        <img src={IMG + "pieter-bruegel-little-tower-of-babel-rotterdam-900.jpg"} alt="" />
-      </div>
-      <p className="sw-hero2-credit">Sun: NASA/SDO · Tower: Pieter Bruegel the Elder, c. 1563</p>
+      <HeroTower className="sw-hero2-tower" />
     </section>
   );
   const footer = (

@@ -2,6 +2,7 @@
 
 import Form from "next/form";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { CreateTopicDialog } from "./CreateTopic";
 import { AccountMenu } from "./AccountMenu";
@@ -125,6 +126,7 @@ function HeaderSearch({ autoFocus }: { autoFocus?: boolean }) {
  */
 export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
   const { user, ready, openSignin, signOut } = usePrefs();
+  const router = useRouter();
   const topics = useTopics();
   const [open, setOpen] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
@@ -213,7 +215,8 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
       type="button"
       onClick={() => {
         close();
-        openSignin();
+        // The header's Sign in leads to your dashboard (the home page when signed in), wherever you started.
+        openSignin({ next: "/", onSignedIn: () => window.location.pathname !== "/" && router.push("/") });
       }}
       style={signInStyle}
     >

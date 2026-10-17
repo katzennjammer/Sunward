@@ -307,7 +307,7 @@ export function TruthToggle({ on, set }: { on: boolean; set: (fn: (v: boolean) =
         fontWeight: 700,
         color: "var(--fg)",
         background: on ? "rgba(224,57,43,.18)" : "transparent",
-        border: `1px solid ${on ? "#e0392b" : "rgb(var(--fg-rgb) / .3)"}`,
+        border: `1px solid ${on ? "var(--fg)" : "rgb(var(--fg-rgb) / .3)"}`,
         borderRadius: 999,
         padding: "8px 16px 8px 10px",
         cursor: "pointer",
@@ -320,7 +320,7 @@ export function TruthToggle({ on, set }: { on: boolean; set: (fn: (v: boolean) =
           width: 40,
           height: 24,
           borderRadius: 999,
-          background: on ? "#e0392b" : "rgb(var(--fg-rgb) / .25)",
+          background: on ? "var(--fg)" : "rgb(var(--fg-rgb) / .25)",
           transition: "background .2s",
           flex: "none",
         }}

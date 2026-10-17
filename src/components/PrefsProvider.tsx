@@ -15,6 +15,8 @@ export type SigninOptions = {
   intro?: ReactNode;
   /** Runs once the person is signed in (not after Google, which leaves the page). */
   onSignedIn?: (user: User) => void;
+  /** Where Google sign-in and the email link land afterwards (default: this page). */
+  next?: string;
   /** Runs if they close the dialog without signing in. */
   onClose?: () => void;
 };

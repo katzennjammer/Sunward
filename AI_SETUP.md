@@ -27,6 +27,26 @@ changes):
 - **Microsoft Azure OpenAI**: Microsoft has said it serves eligible Hong Kong
   customers through regions outside Hong Kong.
 
+## From the Alibaba console's key details
+
+The key details Alibaba gives you (id, apiKey, apiHost, openAiCompatible,
+dashScope, description, workspaceName, workspaceId) map to these settings:
+
+| Alibaba field | Setting | Notes |
+|---|---|---|
+| `apiKey` | `AI_API_KEY` | secret, starts with `sk-` |
+| `openAiCompatible` | `AI_BASE_URL` | the address ending in `/compatible-mode/v1` (if only `apiHost` is given, that works too) |
+| `dashScope` | `AI_WEB_SEARCH_URL` | optional: it's worked out from `AI_BASE_URL` when left out |
+| (not in the sheet) | `AI_MODEL` | `qwen-plus` is a good start |
+| (not in the sheet) | `AI_WEB_SEARCH` | `on` to show "What other sources say" |
+
+`id`, `description`, `workspaceName` and `workspaceId` aren't needed.
+
+**Check it on your computer first:** put those lines in `.env.local` (that
+file is never uploaded), then run `npm run ai:check`. It sends one tiny
+request to each address and says ✓ or ✗ with Alibaba's reason, without
+printing the key.
+
 ## Setting it up (Vercel)
 Project → **Settings → Environment Variables**, add (Production and Preview),
 then redeploy:

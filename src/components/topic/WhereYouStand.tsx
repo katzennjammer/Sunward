@@ -33,7 +33,7 @@ const optionBtn = (on: boolean): CSSProperties => ({
   textAlign: "left",
   font: "inherit",
   color: "var(--fg)",
-  background: on ? "rgb(255 122 77 / .12)" : "var(--surface)",
+  background: on ? "rgb(var(--accent-rgb) / .12)" : "var(--surface)",
   border: `1px solid ${on ? "var(--accent)" : "rgb(var(--fg-rgb) / .2)"}`,
   borderRadius: 16,
   padding: "12px 14px",
@@ -107,9 +107,9 @@ export function WhereYouStand({
     ? {}
     : {
         padding: "clamp(20px,3vw,32px)",
-        border: "1px solid rgb(255 122 77 / .55)",
+        border: "1px solid rgb(var(--accent-rgb) / .55)",
         borderRadius: 16,
-        background: "rgb(255 122 77 / .06)",
+        background: "rgb(var(--accent-rgb) / .06)",
       };
 
   if (stand) {

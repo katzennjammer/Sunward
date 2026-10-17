@@ -7,6 +7,8 @@ import { countryName } from "@/data/countries";
 import { shortTime, type Conv } from "@/lib/chat";
 import { getSupabase } from "@/lib/supabase/client";
 import { useChat, type ChatPerson } from "./ChatProvider";
+import { Drawing } from "@/components/art/Drawing";
+import { chatsScene } from "@/components/art/scenes";
 
 type Filter = "all" | "unread" | "requests";
 
@@ -15,7 +17,7 @@ const chip = (on: boolean): CSSProperties => ({
   fontSize: 14,
   fontWeight: 600,
   color: on ? "var(--accent-text)" : "var(--fg)",
-  background: on ? "rgb(255 122 77 / .16)" : "rgb(var(--fg-rgb) / .07)",
+  background: on ? "rgb(var(--accent-rgb) / .16)" : "rgb(var(--fg-rgb) / .07)",
   border: 0,
   borderRadius: 999,
   padding: "6px 12px",
@@ -153,6 +155,11 @@ export function ChatList({ onPick, selected, big }: { onPick: (c: Conv) => void;
               : term
                 ? "No chats with that name."
                 : "No chats yet. Open someone's profile and press Message, or start one with the pencil above."}
+          {filter === "all" && !term && (
+            <span style={{ display: "block", width: "min(240px, 70%)", aspectRatio: "400/260", margin: "14px auto 0", color: "var(--fg)" }}>
+              <Drawing {...chatsScene()} />
+            </span>
+          )}
         </p>
       ) : (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 2 }}>

@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
-import { TopicCard } from "@/components/home/TopicFeed";
-import { sortTopics, type FeedSort, type TopicListItem } from "@/data/topics/list";
-import { TRUTH_STATUS, type TruthStatus } from "@/data/topics/types";
-import { eyebrow } from "@/lib/styles";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { AnswerLink } from "@/components/AnswerLink";
+import { TruthBadge } from "@/components/explore/claims";
+import { categoryHref, topicHref } from "@/data/content";
+import { sortTopics, timeAgo, type FeedSort, type TopicListItem } from "@/data/topics/list";
+import { MIN_ANSWERS, TRUTH_STATUS, type TruthStatus } from "@/data/topics/types";
 
 type Sort = FeedSort | "az";
 const SORTS: [Sort, string][] = [
@@ -16,59 +18,47 @@ const SORTS: [Sort, string][] = [
   ["az", "A to Z"],
 ];
 const STATUSES: TruthStatus[] = ["hard_truth", "popular", "disputed", "draft"];
+const fmt = (n: number) => n.toLocaleString("en-US");
 
-const chip = (on: boolean): CSSProperties => ({
-  flex: "none",
-  font: "inherit",
-  fontSize: 14,
-  fontWeight: 500,
-  border: 0,
-  borderRadius: 999,
-  padding: "7px 14px",
-  cursor: "pointer",
-  whiteSpace: "nowrap",
-  color: on ? "var(--bg)" : "var(--fg)",
-  background: on ? "var(--fg)" : undefined,
-});
-const field: CSSProperties = {
-  font: "inherit",
-  fontSize: 16,
-  color: "var(--field-fg)",
-  background: "var(--field-bg)",
-  border: "1px solid rgb(var(--fg-rgb) / .18)",
-  borderRadius: 999,
-  padding: "10px 16px",
-};
-
-/** Topics with a search box, category and standing filters, and a sort: scales as topics grow. */
-export function TopicBrowser({ topics, fixedCategory }: { topics: TopicListItem[]; fixedCategory?: string }) {
+/**
+ * Topics as a numbered index (like a book's contents): one quiet line of
+ * filters (words, standing, sort), then each question with its hard truth.
+ * Categories are browsed from the drawings above it, not from chips here.
+ */
+export function TopicBrowser({ topics }: { topics: TopicListItem[] }) {
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState<string | null>(null);
   const [status, setStatus] = useState<TruthStatus | null>(null);
   const [sort, setSort] = useState<Sort>("hot");
-  const categories = useMemo(() => [...new Set(topics.map((t) => t.category))], [topics]);
 
   const list = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
     const l = topics.filter(
-      (t) =>
-        (!cat || t.category === cat) &&
-        (!status || t.status === status) &&
-        words.every((w) => `${t.title} ${t.hardTruth} ${t.sideNames.join(" ")} ${t.category}`.toLowerCase().includes(w)),
+      (t) => (!status || t.status === status) && words.every((w) => `${t.title} ${t.hardTruth} ${t.sideNames.join(" ")} ${t.category}`.toLowerCase().includes(w)),
     );
     return sort === "az" ? [...l].sort((a, b) => a.title.localeCompare(b.title)) : sortTopics(l, sort);
-  }, [topics, q, cat, status, sort]);
+  }, [topics, q, status, sort]);
 
   return (
     <div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
-        <label style={{ flex: "1 1 260px", maxWidth: 480 }}>
+      <div className="sw-ix-bar">
+        <label className="sw-ix-search">
           <span className="sr-only">Filter topics</span>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter topics…" style={{ ...field, width: "100%" }} />
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 4.5 4.5" />
+          </svg>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a question…" />
         </label>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, color: "var(--fg3)" }}>
+        <div className="sw-ix-tabs" role="group" aria-label="Standing">
+          {[null, ...STATUSES].map((st) => (
+            <button key={st ?? "any"} type="button" aria-pressed={status === st} title={st ? TRUTH_STATUS[st].explain : undefined} onClick={() => setStatus(st)}>
+              {st ? TRUTH_STATUS[st].label : "All"}
+            </button>
+          ))}
+        </div>
+        <label className="sw-ix-sort">
           Sort
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} style={field}>
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
             {SORTS.map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
@@ -77,44 +67,72 @@ export function TopicBrowser({ topics, fixedCategory }: { topics: TopicListItem[
           </select>
         </label>
       </div>
-      {!fixedCategory && categories.length > 1 && (
-        <div className="sw-chips" role="group" aria-label="Category" style={{ marginTop: 14 }}>
-          {[null, ...categories].map((c) => (
-            <button key={c ?? "all"} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} className={cat === c ? undefined : "sw-card"} style={chip(cat === c)}>
-              {c ?? "All categories"}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="sw-chips" role="group" aria-label="Standing" style={{ marginTop: 10 }}>
-        {[null, ...STATUSES].map((st) => (
-          <button
-            key={st ?? "any"}
-            type="button"
-            aria-pressed={status === st}
-            title={st ? TRUTH_STATUS[st].explain : undefined}
-            onClick={() => setStatus(st)}
-            className={status === st ? undefined : "sw-card"}
-            style={chip(status === st)}
-          >
-            {st ? TRUTH_STATUS[st].label : "Any standing"}
-          </button>
-        ))}
-      </div>
-      <p role="status" style={{ ...eyebrow, margin: "22px 0 0" }}>
-        {list.length === topics.length ? `${topics.length} ${topics.length === 1 ? "topic" : "topics"}` : `${list.length} of ${topics.length} topics`}
+      <p role="status" className="sw-ix-count">
+        {list.length === topics.length ? `${topics.length} ${topics.length === 1 ? "question" : "questions"}` : `${list.length} of ${topics.length} questions`}
       </p>
       {list.length === 0 ? (
-        <p style={{ fontSize: 18, color: "var(--fg2)" }}>No topics match. Try fewer words or another filter.</p>
+        <p style={{ fontSize: 18, color: "var(--fg2)" }}>No questions match. Try fewer words or another filter.</p>
       ) : (
-        <ol className="sw-mag-grid">
-          {list.map((t) => (
+        <ol className="sw-ix-list">
+          {list.map((t, i) => (
             <li key={t.slug}>
-              <TopicCard t={t} />
+              <IndexRow t={t} n={i + 1} />
             </li>
           ))}
         </ol>
       )}
     </div>
+  );
+}
+
+function IndexRow({ t, n }: { t: TopicListItem; n: number }) {
+  const href = topicHref(t.slug);
+  const when = t.lastActivity ? `Last answer ${timeAgo(t.lastActivity)}` : "Waiting for its first answer";
+  return (
+    <article className="sw-ix-row sw-stretch-card" aria-labelledby={`ix-${t.slug}`}>
+      <span className="sw-ix-num" aria-hidden="true">
+        {String(n).padStart(2, "0")}
+      </span>
+      <div style={{ minWidth: 0 }}>
+        <p className="sw-ix-meta">
+          <Link href={categoryHref(t.category)}>{t.category}</Link>
+          <span aria-hidden="true">·</span>
+          <span suppressHydrationWarning>{when}</span>
+        </p>
+        <h3 id={`ix-${t.slug}`} className="sw-ix-title">
+          <Link href={href} className="sw-stretch">
+            {t.title}
+          </Link>
+        </h3>
+        <p className="sw-ix-truth">
+          <span className="sw-clamp-2">{t.hardTruth}</span>
+        </p>
+        <p className="sw-ix-foot">
+          <TruthBadge status={t.status} style={{ fontSize: 10, padding: "2px 7px" }} />
+          <span title={TRUTH_STATUS[t.status].explain}>{t.status === "draft" ? `${fmt(t.people)}/${MIN_ANSWERS} people to measure` : `${t.agreePct}% back it`}</span>
+          <span className="sw-ix-sides" title={`${t.groups} sides: ${t.sideNames.join(", ")}`}>
+            <Sides n={t.groups} />
+            {`${t.groups} sides`}
+          </span>
+          <span>{`${fmt(t.answers)} ${t.answers === 1 ? "answer" : "answers"}`}</span>
+          <AnswerLink href={`/share?t=${t.slug}`} className="sw-ix-answer">
+            Answer →
+          </AnswerLink>
+        </p>
+      </div>
+    </article>
+  );
+}
+
+/** One tiny drawn person per side (up to six). */
+function Sides({ n }: { n: number }) {
+  const k = Math.min(n, 6);
+  return (
+    <svg width={k * 9 + 2} height="14" viewBox={`0 0 ${k * 9 + 2} 14`} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
+      {Array.from({ length: k }, (_, i) => {
+        const x = 5 + i * 9;
+        return <path key={i} d={`M${x + 2.2} 3.2 a2.2 2.2 0 1 0 -4.4 0 a2.2 2.2 0 1 0 4.4 0 M${x - 3} 10 Q${x - 3} 6.6 ${x} 6.6 Q${x + 3} 6.6 ${x + 3} 10 Z M${x - 1.2} 10 V13 M${x + 1.2} 10 V13`} />;
+      })}
+    </svg>
   );
 }

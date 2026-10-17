@@ -10,6 +10,8 @@ import { ClaimBadge } from "@/components/explore/claims";
 import { Avatar } from "@/components/explore/panels";
 import { Connections, ConnectionsPreview } from "@/components/profile/Connections";
 import { EditCoverButton, IntroEditButton, PeopleYouMayKnow, ProfileActions, ProfilePhoto, type ProfilePerson } from "@/components/profile/ProfileParts";
+import { Drawing } from "@/components/art/Drawing";
+import { coverScene } from "@/components/art/scenes";
 import { coverFor } from "@/data/covers";
 import { countryName } from "@/data/countries";
 import { timeAgo } from "@/data/topics/list";
@@ -144,7 +146,7 @@ function Part({ contribution }: { contribution: Contribution }) {
       {badges.length > 0 && (
         <ul aria-label="Badges" style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
           {badges.map((b) => (
-            <li key={b.name} title={b.why} style={{ fontSize: 14, fontWeight: 600, padding: "5px 12px", borderRadius: 999, background: "rgb(255 122 77 / .14)", color: "var(--accent-text)" }}>
+            <li key={b.name} title={b.why} style={{ fontSize: 14, fontWeight: 600, padding: "5px 12px", borderRadius: 999, background: "rgb(var(--accent-rgb) / .14)", color: "var(--accent-text)" }}>
               {`☀ ${b.name}`}
             </li>
           ))}
@@ -210,7 +212,7 @@ function Answers({ person, answers, bySlug }: { person: Profile; answers: Person
 }
 
 /**
- * A person's profile, laid out like Facebook's: cover painting, big avatar,
+ * A person's profile, laid out like Facebook's: cover drawing, big avatar,
  * name with follower counts, Follow / Message (or Edit profile on your own),
  * and tabs: Answers (Intro on the left, answers in the middle, followers on
  * the right), About, Followers and Following.
@@ -244,9 +246,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/p
 
       <section aria-labelledby="person-name" className="sw-profile-top">
         <div className="sw-profile-cover">
-          {/* eslint-disable-next-line @next/next/no-img-element -- local public-domain painting */}
-          <img src={cover.file} alt="" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
-          <span className="sw-profile-credit">{`${cover.title} · ${cover.artist}`}</span>
+          <Drawing {...coverScene(cover.key)} fit="slice" />
           <EditCoverButton person={p} />
         </div>
         <div className="sw-profile-id">

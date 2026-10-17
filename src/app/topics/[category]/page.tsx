@@ -8,6 +8,8 @@ import { TopicBrowser } from "@/components/TopicBrowser";
 import { categorySlug } from "@/data/content";
 import { getTopicListWithPeople } from "@/lib/data";
 import { sectionH2, tilde } from "@/lib/styles";
+import { Drawing } from "@/components/art/Drawing";
+import { categoryScene } from "@/components/art/scenes";
 
 async function find(slug: string) {
   const topics = await getTopicListWithPeople();
@@ -34,14 +36,29 @@ export default async function CategoryPage({ params }: PageProps<"/topics/[categ
         <span aria-hidden="true">/</span>
         <span style={{ color: "var(--fg)" }}>{c.name}</span>
       </nav>
-      <section aria-labelledby="cat-title" style={{ padding: "36px 0 100px" }}>
-        <h1 id="cat-title" style={sectionH2}>
-          {c.name} <span style={tilde}>~</span>
-        </h1>
-        <p style={{ margin: "18px 0 36px", fontSize: 19, color: "var(--fg2)" }}>
-          {`${c.topics.length} ${c.topics.length === 1 ? "topic" : "topics"} · ${answers.toLocaleString("en-US")} answers · ${truths} ${truths === 1 ? "hard truth" : "hard truths"}`}
-        </p>
-        <TopicBrowser topics={c.topics} fixedCategory={c.name} />
+      <section aria-labelledby="cat-title" style={{ padding: "28px 0 100px" }}>
+        <div className="sw-ix-head">
+          <div>
+            <h1 id="cat-title" style={sectionH2}>
+              {c.name} <span style={tilde}>~</span>
+            </h1>
+            <p className="sw-ix-stats">
+              <span>
+                <b>{c.topics.length}</b> {c.topics.length === 1 ? "question" : "questions"}
+              </span>
+              <span>
+                <b>{answers.toLocaleString("en-US")}</b> answers
+              </span>
+              <span>
+                <b>{truths}</b> {truths === 1 ? "hard truth" : "hard truths"}
+              </span>
+            </p>
+          </div>
+          <div className="sw-ix-head-art is-cat">
+            <Drawing {...categoryScene(c.name)} animate />
+          </div>
+        </div>
+        <TopicBrowser topics={c.topics} />
       </section>
       <CompactFooter />
     </PageShell>

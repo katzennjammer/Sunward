@@ -4,42 +4,66 @@ import { PageShell } from "@/components/PageShell";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CompactFooter } from "@/components/SiteFooter";
 import { TopicBrowser } from "@/components/TopicBrowser";
+import { Drawing } from "@/components/art/Drawing";
+import { categoryScene, indexScene } from "@/components/art/scenes";
 import { categoryHref, topicCategories } from "@/data/content";
 import { getTopicListWithPeople } from "@/lib/data";
-import { HEADER_SERIF, eyebrow, sectionH2, tilde } from "@/lib/styles";
+import { eyebrow, sectionH2, tilde } from "@/lib/styles";
 
 export const metadata: Metadata = { title: "All topics · Sunward" };
 
-/** Every topic, with filters, and the categories to browse. */
+/** Every topic like a book's contents: the categories as little drawings, then a numbered index with filters. */
 export default async function TopicsPage() {
   const topics = await getTopicListWithPeople();
   const categories = topicCategories(topics);
+  const answers = topics.reduce((n, t) => n + t.answers, 0);
+  const truths = topics.filter((t) => t.status === "hard_truth").length;
   return (
     <PageShell wide>
       <SiteHeader navBase="/" shareHref="/share" />
-      <section aria-labelledby="topics-title" style={{ padding: "64px 0 100px" }}>
-        <h1 id="topics-title" style={sectionH2}>
-          All topics <span style={tilde}>~</span>
-        </h1>
-        <p style={{ margin: "20px 0 0", maxWidth: 640, fontSize: 19, color: "var(--fg2)" }}>
-          Every question people are answering, with its hard truth and where it stands.
-        </p>
+      <section aria-labelledby="topics-title" style={{ padding: "48px 0 100px" }}>
+        <div className="sw-ix-head">
+          <div>
+            <p style={{ ...eyebrow, margin: "0 0 12px" }}>The index</p>
+            <h1 id="topics-title" style={sectionH2}>
+              All topics <span style={tilde}>~</span>
+            </h1>
+            <p style={{ margin: "18px 0 0", maxWidth: 560, fontSize: 19, color: "var(--fg2)" }}>
+              Every question people are answering, with its hard truth and where it stands.
+            </p>
+            <p className="sw-ix-stats">
+              <span>
+                <b>{topics.length}</b> questions
+              </span>
+              <span>
+                <b>{answers.toLocaleString("en-US")}</b> answers
+              </span>
+              <span>
+                <b>{truths}</b> {truths === 1 ? "hard truth" : "hard truths"}
+              </span>
+            </p>
+          </div>
+          <div className="sw-ix-head-art">
+            <Drawing {...indexScene()} animate />
+          </div>
+        </div>
 
-        <h2 style={{ ...eyebrow, margin: "40px 0 12px" }}>Browse by category</h2>
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,200px),1fr))", gap: 12 }}>
+        <h2 className="sr-only">Categories</h2>
+        <ul className="sw-chapters">
           {categories.map((c) => (
             <li key={c.name}>
-              <Link href={categoryHref(c.name)} className="sw-card" style={{ display: "block", borderRadius: 12, padding: "16px 18px", color: "var(--fg)" }}>
-                <span style={{ display: "block", fontFamily: HEADER_SERIF, fontSize: 26, lineHeight: 1.1 }}>{c.name}</span>
-                <span style={{ fontSize: 14, color: "var(--fg3)" }}>{`${c.count} ${c.count === 1 ? "topic" : "topics"} →`}</span>
+              <Link href={categoryHref(c.name)} className="sw-chapter">
+                <span className="sw-chapter-art">
+                  <Drawing {...categoryScene(c.name)} />
+                </span>
+                <span className="sw-chapter-name">{c.name}</span>
+                <span className="sw-chapter-count">{`${c.count} ${c.count === 1 ? "question" : "questions"} →`}</span>
               </Link>
             </li>
           ))}
         </ul>
 
-        <div style={{ marginTop: 48 }}>
-          <TopicBrowser topics={topics} />
-        </div>
+        <TopicBrowser topics={topics} />
       </section>
       <CompactFooter />
     </PageShell>
