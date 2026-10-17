@@ -397,3 +397,64 @@ export const heroSunRays = (cx: number, cy: number, r: number, n = 16) => {
   }
   return out;
 };
+
+/* ------------------------------------------------------------ topics index */
+/** The All topics page: someone reading the index beside the tower. */
+export const indexScene = () =>
+  once("index", () => {
+    const p = new Pen();
+    p.ground(0, 360, 210, 4);
+    p.person(110, 208, { s: 2.2, dir: 1, glasses: true, holds: "book" });
+    p.tower(270, 206, 70, 48, 4, 1.8);
+    p.sun(60, 50, 14, 12);
+    p.bird(170, 70, 7).bird(195, 56, 5);
+    return { pen: p, width: 360, height: 220, label: "Line drawing: someone reading beside the tower" };
+  });
+
+/** Each category's little picture; a category without one gets the tower and the sun. */
+export function categoryScene(name: string): Scene {
+  return once(`cat:${name.toLowerCase()}`, () => {
+    const p = new Pen();
+    const G = 128;
+    p.line(`M10 ${G} H190`, 1.8);
+    switch (name.toLowerCase()) {
+      case "health":
+        p.person(78, G, { s: 1.6, dir: 1, pose: "walk", arms: "out" });
+        p.line("M28 84 H48 M22 96 H44 M30 108 H46", 1.6);
+        p.heart(148, 62, 1.4);
+        p.line("M118 40 l-6 -6 M178 40 l6 -6 M148 28 v-8", 1.6);
+        break;
+      case "learning":
+        p.person(66, G, { s: 1.6, dir: 1, glasses: true, holds: "book" });
+        p.line(`M114 ${G} H184 V${G - 12} H114 Z M120 ${G - 12} H178 V${G - 24} H120 Z M110 ${G - 24} H174 V${G - 36} H110 Z`, 1.8);
+        p.line(`M126 ${G - 6} H150 M128 ${G - 18} H160 M118 ${G - 30} H142`, 1.3);
+        p.star(150, 44, 6).star(176, 62, 4);
+        break;
+      case "money": {
+        p.person(60, G, { s: 1.6, dir: 1, arms: "one" });
+        const top = 76;
+        p.line(`M118 ${top} V${G - 4} M162 ${top} V${G - 4}`, 1.8);
+        p.line(`M118 ${top} A22 6 0 1 0 162 ${top} A22 6 0 1 0 118 ${top}`, 1.8);
+        for (let y = top + 10; y <= G - 4; y += 10) p.line(`M118 ${y} A22 6 0 0 0 162 ${y}`, 1.5);
+        p.line(`M172 ${G - 4} A12 4 0 1 0 196 ${G - 4} A12 4 0 1 0 172 ${G - 4}`, 1.5);
+        break;
+      }
+      case "life":
+        p.person(72, G, { s: 1.6, dir: 1 });
+        p.person(128, G, { s: 1.6, dir: -1, hat: "bun" });
+        p.heart(100, 40, 0.9);
+        p.line("M86 64 Q100 52 114 64", 1.4, 1, "2 5");
+        break;
+      case "garden":
+        p.person(56, G, { s: 1.6, dir: 1, hat: "brim", holds: "hoe" });
+        p.plant(118, G, 1.2).plant(146, G, 1.5).plant(174, G, 1.1);
+        p.sun(168, 34, 10, 10);
+        break;
+      default:
+        p.tower(100, G - 2, 46, 44, 4, 1.8, false);
+        p.sun(162, 34, 10, 10);
+        p.person(40, G, { s: 1.4, dir: 1 });
+    }
+    return { pen: p, width: 200, height: 140, label: "" };
+  });
+}

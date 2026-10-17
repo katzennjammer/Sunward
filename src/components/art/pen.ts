@@ -236,6 +236,11 @@ export class Pen {
     return Object.assign(ramps, { top: { x: x0 + 0.5 * sw, y: tt - hm } });
   }
 
+  /** A heart, about 24 units across at s = 1, centred on (x, y). */
+  heart(x: number, y: number, s = 1, w?: number) {
+    return this.line(`M${f(x)} ${f(y + 11 * s)} C${f(x - 20 * s)} ${f(y - 2 * s)} ${f(x - 13 * s)} ${f(y - 19 * s)} ${f(x)} ${f(y - 8 * s)} C${f(x + 13 * s)} ${f(y - 19 * s)} ${f(x + 20 * s)} ${f(y - 2 * s)} ${f(x)} ${f(y + 11 * s)} Z`, w ?? 1.8);
+  }
+
   /** A small cloud: a flat bottom and three bumps. */
   cloud(x: number, y: number, s = 1) {
     return this.line(
