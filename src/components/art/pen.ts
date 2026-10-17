@@ -106,7 +106,7 @@ export class Pen {
    * A speech bubble: rounded box with a tail toward its speaker, holding a
    * few short lines of "words" (or squiggles, for other languages).
    */
-  bubble(x: number, y: number, words: number[], tail: number, opts: { squiggle?: boolean; w?: number } = {}) {
+  bubble(x: number, y: number, words: number[], tail: number, opts: { squiggle?: boolean; blank?: boolean; w?: number } = {}) {
     const bw = Math.max(...words) + 22;
     const h = 14 + words.length * 9;
     const r = 10;
@@ -115,7 +115,7 @@ export class Pen {
       `M${x + r} ${y} H${x + bw - r} Q${x + bw} ${y} ${x + bw} ${y + r} V${y + h - r} Q${x + bw} ${y + h} ${x + bw - r} ${y + h} H${x + t + 10} L${x + t} ${y + h + 11} L${x + t - 2} ${y + h} H${x + r} Q${x} ${y + h} ${x} ${y + h - r} V${y + r} Q${x} ${y} ${x + r} ${y} Z`,
       opts.w ?? 1.8,
     );
-    words.forEach((len, i) => {
+    if (!opts.blank) words.forEach((len, i) => {
       const yy = y + 12 + i * 9;
       if (opts.squiggle) {
         let d = `M${x + 11} ${yy}`;

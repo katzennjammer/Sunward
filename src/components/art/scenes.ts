@@ -3,7 +3,7 @@
  * plus its size and a short description. They replace the old paintings:
  * profile covers, the Share page, the About page.
  */
-import { Pen } from "./pen";
+import { Pen, type PersonOpts } from "./pen";
 
 export type Scene = { pen: Pen; width: number; height: number; label: string };
 
@@ -321,3 +321,75 @@ export const thinkScene = () =>
     p.ask(236, 92, 2.6);
     return { pen: p, width: 360, height: 300, label: "Line drawing: someone thinking, with a question mark" };
   });
+
+/* --------------------------------------------------------------- landing page */
+/**
+ * The landing page: the spiral tower everyone builds together, people
+ * climbing it toward the sun (drawn separately, above the question box), and
+ * a crowd around its foot, each saying what they know: plain words, other
+ * languages, a question, a drawing.
+ */
+export const heroScene = () =>
+  once("hero", () => {
+    const p = new Pen();
+    const W = 1200;
+    const H = 600;
+    const G = 560;
+    p.ground(0, W, G, 10);
+    // The tower, with people walking up the ramps; the one at the top reaches for the sun.
+    const ramps = p.tower(600, G - 6, 150, 170, 6, 2.2);
+    ([
+      [0, 0.25, 1, "down"],
+      [0, 0.7, 1, "down"],
+      [1, 0.45, 1, "down"],
+      [2, 0.2, 1, "down"],
+      [2, 0.75, 1, "down"],
+      [3, 0.5, 1, "down"],
+      [4, 0.35, 1, "down"],
+    ] as const).forEach(([r, t, dir, arms], i) => {
+      const pt = Pen.onRamp(ramps[r], t);
+      p.person(pt.x, pt.y, { s: 1.02 - r * 0.09, dir, arms, holds: i === 2 ? "book" : "none", hat: i === 4 ? "cap" : "none" });
+    });
+    const top = Pen.onRamp(ramps[5], 0.5);
+    p.person(top.x, top.y, { s: 0.55, dir: 0, arms: "both" });
+
+    // The crowd at the foot: everyone facing the tower, a few speaking.
+    const ground = (x: number) => G - 20 * (1 - Math.pow((x - W / 2) / (W / 2), 2)) + 1;
+    const crowd: [number, 1 | -1, PersonOpts][] = [
+      [70, 1, { hat: "brim", holds: "hoe" }],
+      [150, 1, { glasses: true }],
+      [235, 1, { hat: "bun", arms: "one" }],
+      [320, 1, { holds: "book" }],
+      [880, -1, { hat: "cap" }],
+      [965, -1, { glasses: true, hat: "bun" }],
+      [1050, -1, { arms: "one" }],
+      [1130, -1, { hat: "brim" }],
+    ];
+    crowd.forEach(([x, dir, o], i) => p.person(x, ground(x), { s: i % 3 === 1 ? 1.75 : 1.6, dir, ...o }));
+    // Their viewpoints: words, words in other languages, a question, a little sun.
+    p.bubble(96, 360, [58, 40, 26], 50);
+    p.bubble(232, 392, [44, 30], 26, { squiggle: true });
+    p.bubble(866, 372, [50, 34], 30, { squiggle: true });
+    const q = p.bubble(1000, 340, [30, 30], 40, { blank: true });
+    p.ask(q.cx, 357, 0.75);
+    const s = p.bubble(1100, 400, [34, 34], 28, { blank: true });
+    p.sun(s.cx, 416, 5, 8, 1.4);
+
+    // Air: birds and a few plants.
+    p.bird(250, 150, 10).bird(300, 120, 7).bird(940, 170, 9).bird(985, 145, 6);
+    [30, 385, 815, 1185].forEach((x, i) => p.plant(x, ground(x), 0.7 + (i % 2) * 0.25));
+    return { pen: p, width: W, height: H, label: "Line drawing: people climbing a spiral tower toward the sun, and a crowd at its foot, each with a viewpoint" };
+  });
+
+/** The landing page sun: a ring and long and short rays (the rays turn slowly, see HeroArt). */
+export const heroSunRays = (cx: number, cy: number, r: number, n = 16) => {
+  const out: string[] = [];
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 - Math.PI / 2;
+    const r1 = r * 1.32;
+    const r2 = r * (k % 2 ? 1.62 : 2);
+    const c = (v: number) => Math.round(v * 10) / 10;
+    out.push(`M${c(cx + Math.cos(a) * r1)} ${c(cy + Math.sin(a) * r1)} L${c(cx + Math.cos(a) * r2)} ${c(cy + Math.sin(a) * r2)}`);
+  }
+  return out;
+};
