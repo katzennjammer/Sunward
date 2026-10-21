@@ -68,3 +68,36 @@ export async function summariseSides(question: string, sides: SideAnswers[]): Pr
   const overall = String(parsed.overall ?? "").trim().slice(0, 600);
   return overall ? [{ side: OVERALL, summary: overall }, ...out] : out;
 }
+
+const TRANSLATE = `Translate each text into Traditional Chinese as written in Hong Kong (standard written Chinese, not Cantonese slang).
+Keep names, numbers, links and emoji as they are. Keep the meaning and tone; don't add or explain anything.
+Reply with JSON only: {"t":["...", "..."]}, one translation per text, in the same order.`;
+
+/** People's own words (answers, replies, new topics) in Chinese, for the 中 toggle. Null where a text failed. */
+export async function translateToChinese(texts: string[]): Promise<(string | null)[]> {
+  if (!aiConfigured) throw new Error("AI is not connected.");
+  const res = await fetch(`${BASE}/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${KEY}` },
+    body: JSON.stringify({
+      model: AI_MODEL,
+      temperature: 0.1,
+      messages: [
+        { role: "system", content: TRANSLATE },
+        { role: "user", content: JSON.stringify({ texts }) },
+      ],
+    }),
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (!res.ok) throw new Error(`The AI service said ${res.status}`);
+  const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const text = json.choices?.[0]?.message?.content ?? "";
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end < start) throw new Error("No translation came back.");
+  const parsed = JSON.parse(text.slice(start, end + 1)) as { t?: unknown[] };
+  return texts.map((_, i) => {
+    const v = parsed.t?.[i];
+    return typeof v === "string" && v.trim() ? v.trim().slice(0, 2000) : null;
+  });
+}

@@ -10,6 +10,7 @@ import { NotificationBell } from "./NotificationBell";
 import { ChatButton } from "./chat/ChatButton";
 import { usePrefs } from "./PrefsProvider";
 import { ThemeToggle } from "./ThemeToggle";
+import { LangToggle } from "./LangToggle";
 import { categoryHref, topicCategories } from "@/data/content";
 import { useTopics } from "./TopicsProvider";
 import { HEADER_SERIF } from "@/lib/styles";
@@ -371,6 +372,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
       <div className="sw-header-center">{search && <HeaderSearch />}</div>
 
       <div className="sw-header-actions">
+        <LangToggle />
         <ThemeToggle />
         {user && <ChatButton />}
         {user && <NotificationBell userId={user.id} />}
@@ -378,6 +380,7 @@ export function SiteHeader({ navBase = "", shareHref, search = true }: Props) {
       </div>
 
       <div className="sw-header-phone">
+        <LangToggle />
         {user && <ChatButton />}
         {user && <NotificationBell userId={user.id} />}
         {search && (

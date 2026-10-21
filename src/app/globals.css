@@ -2022,3 +2022,27 @@ html:has(.toi-home) {
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
 }
+
+/* The 中 / EN language toggle in the header (components/LangToggle.tsx). */
+.sw-lang-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--fg);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+/* Chosen Chinese: hidden until the translator's first pass (the head script lifts it after 1.5 s at most). */
+html.sw-zh-pending body {
+  visibility: hidden;
+}
+/* A highlighted word whose Chinese went into the rest of its sentence. */
+[data-sw-empty] {
+  display: none !important;
+}

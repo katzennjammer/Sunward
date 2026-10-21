@@ -16,6 +16,11 @@ The AI service does two things:
    switched on, both places say "Coming soon".
    It's always labelled as AI and never counted as a Sunward answer; if the
    service returns no sources, nothing is shown.
+3. **Chinese view (the 中 button in the header):** the site's own text is
+   translated from a built-in dictionary (src/i18n), so it works without
+   the AI. What people write (answers, replies, new topics) is sent to the
+   AI to translate (Traditional Chinese, as written in Hong Kong) once it's
+   connected; until then it stays in English. No extra setting needed.
 
 Answers are never written by AI.
 

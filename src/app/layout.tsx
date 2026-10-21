@@ -6,6 +6,8 @@ import { PrefsProvider } from "@/components/PrefsProvider";
 import { TopicsProvider } from "@/components/TopicsProvider";
 import { getTopics } from "@/lib/data";
 import { THEME_SCRIPT } from "@/lib/theme-script";
+import { LANG_SCRIPT } from "@/lib/lang-script";
+import { Translator } from "@/components/Translator";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,6 +30,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Runs before paint so the page never flashes the wrong theme. */}
         <InlineScript html={THEME_SCRIPT} />
+        {/* Chinese chosen with the 中 toggle: mark the page and hide it until translated (no flash of English). */}
+        <InlineScript html={LANG_SCRIPT} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font -- App Router root layout; intentional, see note above */}
@@ -42,6 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <ChatProvider>{children}</ChatProvider>
           </PrefsProvider>
         </TopicsProvider>
+        <Translator />
         <Analytics />
       </body>
     </html>
