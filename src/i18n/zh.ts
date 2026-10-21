@@ -1,8 +1,10 @@
 /**
  * Chinese (Traditional, as used in Hong Kong) for the 中 toggle. Loaded only
  * when someone switches to Chinese. Three sources, in this order:
- *  1. the dictionary: every fixed piece of English on the site (zh-ui.json)
- *     and the starting topics (zh-topics.json), hand-written;
+ *  1. the dictionary: every fixed piece of English on the site (zh-ui.json),
+ *     the starting topics (zh-topics.json) and the example profiles' answers,
+ *     replies, bios and cities (zh-demo.json, from supabase/demo/build.mjs),
+ *     hand-written;
  *  2. patterns for sentences with numbers or names in them ("12 answers",
  *     "Chat with Ka Yan"), below;
  *  3. the AI (/api/translate), for what people write, once it's switched on.
@@ -10,6 +12,7 @@
  */
 import UI from "./zh-ui.json";
 import TOPICS from "./zh-topics.json";
+import DEMO from "./zh-demo.json";
 import { COUNTRIES } from "@/data/countries";
 
 type Tr = (en: string) => string | null;
@@ -66,6 +69,51 @@ const NOUNS: Record<string, string> = {
   thing: "件事",
   badge: "個徽章",
 };
+/** Languages people list on their profile ("Cantonese, English, some Mandarin"). */
+const LANGS: Record<string, string> = {
+  Cantonese: "廣東話",
+  English: "英文",
+  Mandarin: "普通話",
+  Hakka: "客家話",
+  Japanese: "日文",
+  French: "法文",
+  Tagalog: "他加祿語",
+  Ilocano: "伊洛卡諾語",
+  Indonesian: "印尼文",
+  Javanese: "爪哇語",
+  Hindi: "印地語",
+  Punjabi: "旁遮普語",
+  Tamil: "泰米爾語",
+  Urdu: "烏爾都語",
+  Taiwanese: "台語",
+  Korean: "韓文",
+  Vietnamese: "越南文",
+  Malay: "馬來文",
+  Yoruba: "約魯巴語",
+  Spanish: "西班牙文",
+  Portuguese: "葡萄牙文",
+  Thai: "泰文",
+  German: "德文",
+  Italian: "意大利文",
+  Arabic: "阿拉伯文",
+  Nepali: "尼泊爾語",
+  Sinhala: "僧伽羅語",
+  Burmese: "緬甸語",
+  Russian: "俄文",
+  Dutch: "荷蘭文",
+  Teochew: "潮州話",
+  Hokkien: "福建話",
+  Shanghainese: "上海話",
+};
+function languages(s: string): string | null {
+  const parts = s.split(/,\s*/).map((p) => {
+    const m = p.trim().match(/^(some |a little )?([A-Za-z]+)$/i);
+    const zh = m ? LANGS[m[2][0].toUpperCase() + m[2].slice(1).toLowerCase()] : undefined;
+    return zh ? (m![1] ? `少許${zh}` : zh) : null;
+  });
+  return parts.every((p) => p) ? parts.join("、") : null;
+}
+
 const noun = (w: string) => NOUNS[w] ?? NOUNS[w.replace(/(ies)$/, "y").replace(/s$/, "")] ?? null;
 
 /** "{0} answers on “{1}”" style: English with {} holes → a regular expression and the Chinese. */
@@ -284,6 +332,7 @@ export function makeDict() {
   };
   add(UI as Record<string, string>);
   add(TOPICS as Record<string, string>);
+  add(DEMO as Record<string, string>);
   try {
     const names = new Intl.DisplayNames(["zh-Hant-HK"], { type: "region" });
     for (const [code, name] of COUNTRIES) {
@@ -304,6 +353,8 @@ export function makeDict() {
         if (out) return out;
       }
     }
+    const langs = languages(key);
+    if (langs) return langs;
     // Quoted: “Small plates and daily walks” → 「…」
     const quoted = key.match(/^“(.+)”$/);
     if (quoted) {
