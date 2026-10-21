@@ -3,16 +3,16 @@
 import { useSyncExternalStore } from "react";
 import { LANG_KEY } from "./lang-script";
 
-/** The visitor's language: English, or Chinese (Traditional, as used in Hong Kong). */
+/** The visitor's language: Chinese (Traditional, as used in Hong Kong) unless they picked English. */
 export type Lang = "en" | "zh";
 
 const listeners = new Set<() => void>();
 
 export function getLang(): Lang {
   try {
-    return localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en";
+    return localStorage.getItem(LANG_KEY) === "en" ? "en" : "zh";
   } catch {
-    return "en";
+    return "zh";
   }
 }
 

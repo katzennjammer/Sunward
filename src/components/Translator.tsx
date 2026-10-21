@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { useLang } from "@/lib/lang";
 
 /**
- * Shows the whole site in Chinese (Traditional, Hong Kong) when the visitor
- * picks 中 in the header. The pages stay written in English; this swaps each
+ * Shows the whole site in Chinese (Traditional, Hong Kong), the default,
+ * until the visitor picks EN in the header. The pages stay written in English; this swaps each
  * piece of text for its Chinese from a hand-written dictionary as it appears
  * (and swaps it back for English). Text people write (answers, new topics)
  * isn't in the dictionary: once the site's AI is switched on it is translated

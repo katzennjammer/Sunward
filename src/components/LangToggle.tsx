@@ -2,7 +2,7 @@
 
 import { setLang, useLang } from "@/lib/lang";
 
-/** 中 / EN button in the header: shows the whole site in Chinese (Traditional, Hong Kong) or English. */
+/** EN / 中 button in the header: the site opens in Chinese (Traditional, Hong Kong); EN switches to English and back. */
 export function LangToggle() {
   const lang = useLang();
   const zh = lang === "zh";
